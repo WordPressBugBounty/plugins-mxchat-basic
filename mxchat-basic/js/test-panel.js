@@ -259,6 +259,15 @@ handleTestingData(testingData) {
     this.updateApprovedUrls(testingData.approved_urls || []);
     
     this.updateTopMatches(testingData.top_matches || [], testingData.similarity_threshold || 0.75, testingData.sources_used || 0, testingData.total_chunks_used || 0);
+    if (testingData.keyword_search) {
+        const keywordHeader = this.panel.querySelector('#similarity-scores .matches-header');
+        if (keywordHeader) {
+            const keywordLine = document.createElement('div');
+            keywordLine.className = 'matches-subheader';
+            keywordLine.textContent = testingData.keyword_search;
+            keywordHeader.appendChild(keywordLine);
+        }
+    }
     
     // NEW: Update action matches
     this.updateActionMatches(testingData.action_matches || []);

@@ -211,6 +211,7 @@ class MxChat_Pinecone_Documents {
             $args['body'] = wp_json_encode($body);
         }
         $response = wp_remote_request($url, $args);
+        if (class_exists('MxChat_Provider_Health')) { MxChat_Provider_Health::observe($url, $response, $args); } // plan 9fcfb4
         if (is_wp_error($response)) {
             return array('code' => 0, 'data' => null, 'raw' => '', 'error' => $response->get_error_message());
         }
@@ -303,7 +304,7 @@ class MxChat_Pinecone_Documents {
      *
      * @return array|WP_Error
      */
-    public static function search(array $score_by, $top_k, $filter, array $cfg, $include_fields = null) {
+    public static function search(array $score_by, $top_k, $filter, array $cfg, $include_fields = null, $timeout = 30) {
         $ok = self::require_cfg($cfg);
         if (is_wp_error($ok)) {
             return $ok;
@@ -317,7 +318,7 @@ class MxChat_Pinecone_Documents {
         if (!empty($filter) && is_array($filter)) {
             $body['filter'] = $filter;
         }
-        $res = self::request('POST', self::data_url($cfg, 'search'), $body, $cfg['api_key'], 30);
+        $res = self::request('POST', self::data_url($cfg, 'search'), $body, $cfg['api_key'], $timeout);
         if ($res['error'] !== '') {
             return new WP_Error('pinecone_api', $res['error']);
         }
@@ -330,17 +331,17 @@ class MxChat_Pinecone_Documents {
         return $matches;
     }
 
-    public static function search_dense(array $vector, $top_k, $filter, array $cfg, $include_fields = null) {
+    public static function search_dense(array $vector, $top_k, $filter, array $cfg, $include_fields = null, $timeout = 30) {
         return self::search(
             array(array('type' => 'dense_vector', 'fields' => array(self::VECTOR_FIELD), 'values' => array_values($vector))),
-            $top_k, $filter, $cfg, $include_fields
+            $top_k, $filter, $cfg, $include_fields, $timeout
         );
     }
 
-    public static function search_text($query, $top_k, $filter, array $cfg, $include_fields = null) {
+    public static function search_text($query, $top_k, $filter, array $cfg, $include_fields = null, $timeout = 30) {
         return self::search(
             array(array('type' => 'text', 'fields' => array(self::TEXT_FIELD), 'query' => (string) $query)),
-            $top_k, $filter, $cfg, $include_fields
+            $top_k, $filter, $cfg, $include_fields, $timeout
         );
     }
 
@@ -902,6 +903,760 @@ class MxChat_Pinecone_Documents {
         }
         $filter = (!empty($body['filter']) && is_array($body['filter'])) ? $body['filter'] : null;
         return array('top_k' => $top_k, 'filter' => $filter);
+    }
+
+    // =====================================================================
+    // Word and phrase leg (plan e758fd)
+    // =====================================================================
+    //
+    // Only for questions that hold NO part number; the code path above is not
+    // touched. Two ways in beside the dense search:
+    //   phrase  words the visitor put in quotation marks → $match_phrase filter
+    //   words   the question's own words → Pinecone's BM25 index (search_text)
+    // What the dense leg chose keeps its place, its order and its chunks. A hit
+    // found by words has to pass admit_word_hit(); it then takes a free place
+    // under the RAG Sources Limit or, when none is free, one place after the last.
+    //
+    // Tokenising follows the index, which is the same for every language it
+    // knows: runs of letters, marks and digits, lower-cased (full-text search
+    // docs, "Text processing", read 2026-11-23). The index analyses the query
+    // itself, so the language chosen when it was created applies by itself; its
+    // stemming and stop-word options are off on every index MxChat creates.
+    // Chinese and Japanese are not segmented by Pinecone: a run between two
+    // punctuation marks is one token there, so the pieces built below only
+    // match text that stands on its own (a heading, a list item, 「…」).
+
+    /**
+     * The one switch of the leg. Empty: the numbers in WORD_RULE are careful
+     * guesses, the leg is OFF, and a site searches, answers and reads (the
+     * boost's own text included) as it did before the leg existed. Set it to
+     * the date, the embedding model and the index the numbers were measured on
+     * (tools/rigs/measure-e758fd.php), together with the numbers, and the leg
+     * is on.
+     */
+    const WORD_RULE_MEASURED = '';
+
+    /** The admission rule's numbers. Filter: mxchat_pinecone_word_rule. */
+    const WORD_RULE = array(
+        // Follows the switch above; never write true here. A site or a rig can
+        // set true or false (the booleans) through the filter.
+        'enabled'            => self::WORD_RULE_MEASURED !== '',
+        // A word in at least this share of the dense leg's sources is not sent …
+        'universal_share'    => 0.8,
+        // … and one in at least this share does not count as a content word.
+        'common_share'       => 0.5,
+        'common_min_sources' => 5,     // shares mean nothing on fewer sources than this
+        // A rare word, or a rare pair of neighbouring words: in at most this
+        // many sources, and at most this share of the sources seen on this turn.
+        'rare_max_sources'   => 3,
+        'rare_max_share'     => 0.1,
+        'rare_min_chars'     => 3,
+        'rare_min_coverage'  => 0.3,   // of the question's content words, the hit must hold this share
+        'rare_floor'         => 0.6,   // and a dense score of this share of the similarity threshold
+        'pair_floor'         => 0.85,  // the same for two ordinary words that rarely stand together
+        // A quoted phrase counts while this few sources hold it.
+        'phrase_max_sources' => 5,
+        'phrase_floor'       => 0.5,
+        // Several ordinary content words, with a dense score just under the threshold.
+        'words_min'          => 3,
+        'words_min_coverage' => 0.75,
+        'words_floor'        => 0.85,
+        'weight'             => 0.5,   // reciprocal-rank weight; the dense leg's is 1
+        'extra_sources'      => 1,     // above the RAG Sources Limit; never for 'words'
+        'max_sources'        => 2,     // per turn, free places included
+        'max_chunks'         => 2,     // per source found by words
+    );
+
+    const WORD_LEG_K       = 30;  // documents asked for, each request
+    const WORD_TIMEOUT     = 6;   // seconds; the dense leg has already answered
+    const WORD_SAMPLE      = 60;  // dense hits read for what this site says everywhere (a site may ask for 1,000)
+    const WORD_MAX_WORDS   = 24;  // a longer question is not a look-up
+    const WORD_MAX_TERMS   = 40;
+    const WORD_MAX_CHARS   = 40;  // Pinecone refuses a query token over 1,024 bytes
+    const PHRASE_MAX       = 3;
+    const PHRASE_MAX_WORDS = 20;
+
+    /** The numbers with $rule on top. Anything but a plain true leaves the leg off. */
+    public static function word_rule(array $rule = array()) {
+        $rule = array_merge(self::WORD_RULE, array_intersect_key($rule, self::WORD_RULE));
+        $rule['enabled'] = ($rule['enabled'] === true);
+        return $rule;
+    }
+
+    /** The rule a bot's questions are answered by, filter applied. */
+    public static function bot_word_rule($bot_id = 'default') {
+        $rule = apply_filters('mxchat_pinecone_word_rule', self::WORD_RULE, $bot_id);
+        return self::word_rule(is_array($rule) ? $rule : array());
+    }
+
+    /** Are questions without a part number searched by their words? (The boost's text on the Knowledge screen asks.) */
+    public static function word_leg_on($bot_id = 'default') {
+        $rule = self::bot_word_rule($bot_id);
+        return $rule['enabled'];
+    }
+
+    /**
+     * May a hit found by words enter the context? THE rule (pure): the kind of
+     * evidence that lets it in ('phrase' | 'rare' | 'pair' | 'words'), or '' for no.
+     *
+     * A hit whose dense score is not known never enters: rank alone is no reason.
+     *
+     * @param array $evidence phrase (bool), rare and pair (int: the rare words, and the
+     *                        rare pairs of ordinary words, it holds that no source already
+     *                        chosen holds), words (int: content words it holds), content
+     *                        (int: content words of the question found anywhere), score
+     *                        (float|null: cosine), threshold (float)
+     */
+    public static function admit_word_hit(array $evidence, array $rule = array()) {
+        $rule = self::word_rule($rule);
+        if (!isset($evidence['score']) || !is_numeric($evidence['score'])) {
+            return '';
+        }
+        $score     = (float) $evidence['score'];
+        $threshold = (float) ($evidence['threshold'] ?? 0);
+        $content   = (int) ($evidence['content'] ?? 0);
+        $words     = (int) ($evidence['words'] ?? 0);
+        $coverage  = $content > 0 ? $words / $content : 0.0;
+
+        if (!empty($evidence['phrase']) && $score >= $rule['phrase_floor'] * $threshold) {
+            return 'phrase';
+        }
+        if ((int) ($evidence['rare'] ?? 0) >= 1 && $coverage >= $rule['rare_min_coverage'] && $score >= $rule['rare_floor'] * $threshold) {
+            return 'rare';
+        }
+        if ((int) ($evidence['pair'] ?? 0) >= 1 && $coverage >= $rule['rare_min_coverage'] && $score >= $rule['pair_floor'] * $threshold) {
+            return 'pair';
+        }
+        if ($words >= $rule['words_min'] && $coverage >= $rule['words_min_coverage'] && $score >= $rule['words_floor'] * $threshold) {
+            return 'words';
+        }
+        return '';
+    }
+
+    /** Lower case in every script the index knows, with or without mbstring. */
+    public static function lower($text) {
+        $text = (string) $text;
+        if (!preg_match('//u', $text)) {
+            return $text; // not UTF-8: no token is found in it, with or without mbstring
+        }
+        $text = function_exists('mb_strtolower') ? mb_strtolower($text, 'UTF-8') : self::lower_without_mbstring($text);
+        return strtr($text, array("\xCF\x82" => "\xCF\x83")); // Greek final sigma
+    }
+
+    /** Latin (with the accents of the index languages), Greek and Cyrillic capitals; other scripts have no case. */
+    private static function lower_without_mbstring($text) {
+        $text = strtr($text, 'ABCDEFGHIJKLMNOPQRSTUVWXYZ', 'abcdefghijklmnopqrstuvwxyz');
+        return (string) preg_replace_callback('/[\xC3-\xD4][\x80-\xBF]/', function ($m) {
+            $cp = ((ord($m[0][0]) & 0x1F) << 6) | (ord($m[0][1]) & 0x3F);
+            $to = $cp;
+            if ($cp >= 0xC0 && $cp <= 0xDE && $cp !== 0xD7) {
+                $to = $cp + 32;
+            } elseif ($cp === 0x130) {
+                return "i\xCC\x87";
+            } elseif ($cp === 0x178) {
+                $to = 0xFF;
+            } elseif (($cp >= 0x139 && $cp <= 0x148) || ($cp >= 0x179 && $cp <= 0x17E)) {
+                $to = $cp + ($cp % 2);
+            } elseif (($cp >= 0x100 && $cp <= 0x137) || ($cp >= 0x14A && $cp <= 0x177) || ($cp >= 0x200 && $cp <= 0x21F) || ($cp >= 0x460 && $cp <= 0x481) || ($cp >= 0x48A && $cp <= 0x4BF) || ($cp >= 0x4D0 && $cp <= 0x52F)) {
+                $to = $cp + 1 - ($cp % 2);
+            } elseif ($cp === 0x386) {
+                $to = 0x3AC;
+            } elseif ($cp >= 0x388 && $cp <= 0x38A) {
+                $to = $cp + 37;
+            } elseif ($cp === 0x38C) {
+                $to = 0x3CC;
+            } elseif ($cp === 0x38E || $cp === 0x38F) {
+                $to = $cp + 63;
+            } elseif ($cp >= 0x391 && $cp <= 0x3AB && $cp !== 0x3A2) {
+                $to = $cp + 32;
+            } elseif ($cp >= 0x400 && $cp <= 0x40F) {
+                $to = $cp + 80;
+            } elseif ($cp >= 0x410 && $cp <= 0x42F) {
+                $to = $cp + 32;
+            }
+            return $to === $cp ? $m[0] : chr(0xC0 | ($to >> 6)) . chr(0x80 | ($to & 0x3F));
+        }, $text);
+    }
+
+    /** The tokens of a text as the index cuts them: runs of letters, marks and digits, lower-cased. */
+    public static function tokens($text) {
+        return self::cut(self::lower($text));
+    }
+
+    private static function cut($low) {
+        return preg_match_all('/[\p{L}\p{N}\p{M}]+/u', $low, $m) ? $m[0] : array();
+    }
+
+    private static function char_count($text) {
+        return (int) preg_match_all('/./us', (string) $text, $m);
+    }
+
+    /** Tags out, entities back to characters ("Marks &amp; Spencer" must not search for "amp"). */
+    private static function plain_question($text) {
+        return html_entity_decode(strip_tags((string) $text), ENT_QUOTES | ENT_HTML5, 'UTF-8');
+    }
+
+    /**
+     * A Chinese or Japanese run cut into what could stand alone in a text: one
+     * list per word. Kanji / Han runs whole, and when longer than four
+     * characters also every piece of four, three and two; katakana runs whole;
+     * hiragana (grammar) left out; Latin or digits in between as a plain word.
+     *
+     * @return array [ ['kind' => 'part'|'word', 'list' => [...]], … ]
+     */
+    private static function cjk_words($token) {
+        $out = array();
+        if (!preg_match_all('/[\p{Han}]+|[\p{Katakana}\x{30FC}]+|[^\p{Han}\p{Hiragana}\p{Katakana}\x{30FC}]+/u', $token, $runs)) {
+            return $out;
+        }
+        foreach ($runs[0] as $run) {
+            $chars = preg_split('//u', $run, -1, PREG_SPLIT_NO_EMPTY);
+            $n     = count($chars);
+            if ($n < 2) {
+                continue;
+            }
+            if (!preg_match('/[\p{Han}\p{Katakana}]/u', $run)) {
+                if (preg_match('/\p{L}/u', $run)) {
+                    $out[] = array('kind' => 'word', 'list' => array($run));
+                }
+                continue;
+            }
+            $list = $n <= self::WORD_MAX_CHARS ? array($run) : array();
+            if ($n > 4 && preg_match('/^\p{Han}/u', $run)) {
+                for ($len = 4; $len >= 2; $len--) {
+                    for ($i = 0; $i + $len <= $n; $i++) {
+                        $list[] = implode('', array_slice($chars, $i, $len));
+                    }
+                }
+            }
+            if (!empty($list)) {
+                $out[] = array('kind' => 'part', 'list' => array_slice($list, 0, self::WORD_MAX_TERMS));
+            }
+        }
+        return $out;
+    }
+
+    /**
+     * WordPress's own search stop words (translated with the site's language
+     * pack, filter wp_search_stopwords) plus their English originals, so an
+     * English question on an Arabic site loses them too. No list of ours: what
+     * a site says everywhere is read off the dense leg instead (word_leg()).
+     */
+    private static function stop_words() {
+        static $map = null;
+        if ($map === null) {
+            $list = explode(',', 'about,an,are,as,at,be,by,com,for,from,how,in,is,it,of,on,or,that,the,this,to,was,what,when,where,who,will,with,www');
+            if (class_exists('WP_Query')) {
+                $query = new class extends WP_Query {
+                    public function mxchat_stop_words() {
+                        return $this->get_search_stopwords();
+                    }
+                };
+                $list = array_merge($list, (array) $query->mxchat_stop_words());
+            }
+            $map = array();
+            foreach ($list as $word) {
+                $map[self::lower(trim((string) $word))] = true;
+            }
+        }
+        return $map;
+    }
+
+    /**
+     * The words of a question that can be looked for, and the pairs of words
+     * that stand next to each other in it. Numbers and stop words are left out
+     * (a part number never gets here: it is the code path's).
+     *
+     * @return array{words:array,pairs:array,count:int} terms are ['t' => text, 'w' => word number, 'kind' => word|part|pair]
+     */
+    public static function question_terms($question) {
+        $stop  = self::stop_words();
+        $words = array();
+        $pairs = array();
+        $count = 0;
+        $prev  = null;
+        foreach (self::tokens(self::plain_question($question)) as $token) {
+            if (preg_match('/[\p{Han}\p{Hiragana}\p{Katakana}]/u', $token)) {
+                $prev = null;
+                foreach (self::cjk_words($token) as $word) {
+                    $new = false;
+                    foreach ($word['list'] as $text) {
+                        if (!isset($words[$text])) {
+                            $words[$text] = array('t' => $text, 'w' => $count, 'kind' => $word['kind']);
+                            $new = true;
+                        }
+                    }
+                    $count += $new ? 1 : 0;
+                }
+                continue;
+            }
+            $chars = self::char_count($token);
+            if ($chars < 2 || $chars > self::WORD_MAX_CHARS || isset($stop[$token]) || !preg_match('/\p{L}/u', $token)) {
+                $prev = null;
+                continue;
+            }
+            if (!isset($words[$token])) {
+                $words[$token] = array('t' => $token, 'w' => $count, 'kind' => 'word');
+                $count++;
+            }
+            if ($prev !== null && $prev !== $token) {
+                $pairs[$prev . ' ' . $token] = array('t' => $prev . ' ' . $token, 'w' => -1, 'kind' => 'pair');
+            }
+            $prev = $token;
+        }
+        return array('words' => array_values($words), 'pairs' => array_values($pairs), 'count' => $count);
+    }
+
+    /**
+     * What the visitor put in quotation marks: straight, curly, German, French
+     * and Arabic («…» and »…«), 「…」 『…』 《…》 and full-width. Two words or
+     * more (or four characters of Chinese / Japanese); one quoted word is just a
+     * word. An inch mark after a number does not open a quote.
+     *
+     * @return array each phrase as its tokens, joined by spaces, the way the index sees it
+     */
+    public static function quoted_phrases($question) {
+        $text     = self::plain_question($question);
+        $phrases  = array();
+        $patterns = array(
+            '/(?<![\p{L}\p{N}])"([^"\r\n]{2,200})"(?![\p{L}\p{N}])/u',
+            '/[\x{201C}-\x{201F}]([^\x{201C}-\x{201F}\r\n]{2,200})[\x{201C}-\x{201F}]/u',
+            '/\x{00AB}([^\x{00AB}\x{00BB}\r\n]{2,200})\x{00BB}/u',
+            '/\x{00BB}([^\x{00AB}\x{00BB}\r\n]{2,200})\x{00AB}/u',
+            '/\x{2039}([^\x{2039}\x{203A}\r\n]{2,200})\x{203A}/u',
+            '/[\x{300C}\x{300E}\x{300A}]([^\x{300A}-\x{300F}\r\n]{2,200})[\x{300D}\x{300F}\x{300B}]/u',
+            '/\x{FF02}([^\x{FF02}\r\n]{2,200})\x{FF02}/u',
+        );
+        foreach ($patterns as $pattern) {
+            $text = (string) preg_replace_callback($pattern, function ($m) use (&$phrases) {
+                $tokens = self::tokens($m[1]);
+                $alone  = count($tokens) === 1 && preg_match('/[\p{Han}\p{Hiragana}\p{Katakana}]/u', $tokens[0]) && self::char_count($tokens[0]) >= 4;
+                if ((count($tokens) >= 2 || $alone) && count($tokens) <= self::PHRASE_MAX_WORDS) {
+                    $phrases[implode(' ', $tokens)] = true;
+                }
+                return ' ';
+            }, $text);
+        }
+        return array_slice(array_map('strval', array_keys($phrases)), 0, self::PHRASE_MAX);
+    }
+
+    /** Which of the terms a text holds: whole words and neighbouring pairs, Chinese / Japanese pieces anywhere. */
+    public static function matched_terms(array $terms, $text) {
+        $low    = self::lower($text);
+        $tokens = self::cut($low);
+        $set    = array_fill_keys($tokens, true);
+        if (preg_match('/[\p{Han}\p{Hiragana}\p{Katakana}]/u', $low)) {
+            foreach (array_keys($set) as $token) {
+                foreach (preg_match('/[\p{Han}\p{Hiragana}\p{Katakana}]/u', (string) $token) ? self::cjk_words((string) $token) : array() as $word) {
+                    if ($word['kind'] === 'word') {
+                        $set[$word['list'][0]] = true;
+                    }
+                }
+            }
+        }
+        $line = ' ' . implode(' ', $tokens) . ' ';
+        $out  = array();
+        foreach ($terms as $term) {
+            if ($term['kind'] === 'part') {
+                $hit = strpos($low, $term['t']) !== false;
+            } elseif ($term['kind'] === 'pair') {
+                $hit = strpos($line, ' ' . $term['t'] . ' ') !== false;
+            } else {
+                $hit = isset($set[$term['t']]);
+            }
+            if ($hit) {
+                $out[] = $term['t'];
+            }
+        }
+        return $out;
+    }
+
+    /** The source a hit belongs to, keyed the way the context groups them. */
+    public static function source_key(array $hit) {
+        $url = (string) ($hit['metadata']['source_url'] ?? '');
+        return $url !== '' ? $url : '_manual_' . $hit['id'];
+    }
+
+    /** Terms per hit (cached by id) and, per term, the sources that hold it. */
+    private static function term_sources(array $terms, array $hits, array &$cache) {
+        $by_term = array();
+        $sources = array();
+        foreach ($hits as $hit) {
+            $key = self::source_key($hit);
+            $sources[$key] = true;
+            if (!isset($cache[$hit['id']])) {
+                $cache[$hit['id']] = self::matched_terms($terms, (string) ($hit['metadata'][self::TEXT_FIELD] ?? ''));
+            }
+            foreach ($cache[$hit['id']] as $t) {
+                $by_term[$t][$key] = true;
+            }
+        }
+        return array('sources' => $sources, 'by_term' => $by_term);
+    }
+
+    /**
+     * The word and phrase leg of one question. Requests: none without a usable
+     * word; a phrase search when something is quoted, and only when that finds
+     * nothing the BM25 search; a third search to check a rare word. A request
+     * that fails or times out leaves the turn as the dense leg made it.
+     *
+     * @param array $dense  the dense leg's hits, best first (they show which words this site uses everywhere)
+     * @param array $pinned source key => true for the sources the dense leg already put in the context
+     * @return array{ran:string,words:array,phrases:array,rare:array,pairs:array,looked_at:int,hits:array,requests:int,error:string}
+     *         hits carry 'score' (cosine) and 'word' => reason, terms, rank; the caller still checks access
+     */
+    public static function word_leg($question, array $vector, array $dense, $threshold, array $pinned, $user_filter, array $cfg, array $rule = array()) {
+        $rule = self::word_rule($rule);
+        $out  = array('ran' => 'none', 'words' => array(), 'phrases' => array(), 'rare' => array(), 'pairs' => array(), 'looked_at' => 0, 'hits' => array(), 'requests' => 0, 'error' => '');
+        if (empty($rule['enabled'])) {
+            $out['ran'] = 'off';
+            return $out;
+        }
+        $scores = array();
+        foreach ($dense as $hit) {
+            $scores[$hit['id']] = (float) $hit['score'];
+        }
+        $base = array('threshold' => (float) $threshold);
+        $fail = function ($error) use (&$out) {
+            $out['error'] = $error->get_error_message();
+            error_log('MxChat Pinecone (document index): word search failed, answered from the meaning search alone. ' . $out['error']);
+        };
+
+        // ----- phrase -----
+        $out['phrases'] = self::quoted_phrases($question);
+        if (!empty($out['phrases'])) {
+            $terms   = array();
+            $clauses = array();
+            foreach ($out['phrases'] as $i => $phrase) {
+                $terms[]   = array('t' => $phrase, 'w' => $i, 'kind' => 'pair');
+                $clauses[] = array(self::TEXT_FIELD => array('$match_phrase' => $phrase));
+            }
+            $filter = count($clauses) === 1 ? $clauses[0] : array('$or' => $clauses);
+            $found  = self::search_dense($vector, self::WORD_LEG_K, self::merge_filters($user_filter, $filter), $cfg, null, self::WORD_TIMEOUT);
+            $out['ran'] = 'phrase';
+            $out['requests']++;
+            if (is_wp_error($found)) {
+                $fail($found);
+                return $out;
+            }
+            $cache = array();
+            $stats = self::term_sources($terms, $found, $cache);
+            $full  = count($found) >= self::WORD_LEG_K;
+            $rank  = 0;
+            foreach ($found as $hit) {
+                $rank++;
+                $held = array();
+                foreach ($cache[$hit['id']] as $phrase) {
+                    $sources = count($stats['by_term'][$phrase]);
+                    $served  = !empty(array_intersect_key($stats['by_term'][$phrase], $pinned));
+                    if (!$full && !$served && $sources <= $rule['phrase_max_sources']) {
+                        $held[] = $phrase;
+                    }
+                }
+                $reason = self::admit_word_hit($base + array('phrase' => !empty($held), 'score' => (float) $hit['score']), $rule);
+                if ($reason !== '') {
+                    $hit['word']   = array('reason' => $reason, 'terms' => $held, 'rank' => $rank);
+                    $out['hits'][] = $hit;
+                }
+            }
+            $out['looked_at'] = count($found);
+            if (!empty($out['hits'])) {
+                return $out;
+            }
+        }
+
+        // ----- words -----
+        $asked = self::question_terms($question);
+        if ($asked['count'] < 1 || $asked['count'] > self::WORD_MAX_WORDS) {
+            return $out;
+        }
+        $terms = array_merge($asked['words'], $asked['pairs']);
+        $long  = 0;
+        foreach ($asked['words'] as $term) {
+            $long += self::char_count($term['t']) >= $rule['rare_min_chars'] ? 1 : 0;
+        }
+        if ($long === 0) {
+            return $out; // "ok", "hi": nothing in it could admit a page
+        }
+        $sample  = array();
+        $sampled = array();
+        foreach (array_values($dense) as $i => $hit) {
+            $key = self::source_key($hit);
+            if ($i < self::WORD_SAMPLE || (isset($pinned[$key]) && !isset($sampled[$key]))) {
+                $sample[]      = $hit;
+                $sampled[$key] = true;
+            }
+        }
+        $cache    = array();
+        $in_dense = self::term_sources($terms, $sample, $cache);
+        $n_dense  = count($in_dense['sources']);
+        $share    = function ($t) use ($in_dense, $n_dense, $rule) {
+            return $n_dense >= $rule['common_min_sources'] ? count($in_dense['by_term'][$t] ?? array()) / $n_dense : 0.0;
+        };
+        $sent    = array();
+        $counted = array(); // term => word number: what counts as a content word
+        foreach ($asked['words'] as $term) {
+            $s = $share($term['t']);
+            if ($s < $rule['universal_share'] && count($sent) < self::WORD_MAX_TERMS) {
+                $sent[] = $term['t'];
+            }
+            if ($s < $rule['common_share']) {
+                $counted[$term['t']] = $term['w'];
+            }
+        }
+        if (empty($sent)) {
+            return $out;
+        }
+        $out['ran']   = $out['ran'] === 'phrase' ? 'phrase+words' : 'words';
+        $out['words'] = $sent;
+        $bm25 = self::search_text(implode(' ', $sent), self::WORD_LEG_K, $user_filter, $cfg, null, self::WORD_TIMEOUT);
+        $out['requests']++;
+        if (is_wp_error($bm25)) {
+            $fail($bm25);
+            return $out;
+        }
+        if (empty($bm25)) {
+            return $out;
+        }
+        $in_bm25 = self::term_sources($terms, $bm25, $cache);
+
+        // What the chosen sources already hold needs no rescue.
+        $served = array();
+        foreach ($sample as $hit) {
+            if (isset($pinned[self::source_key($hit)])) {
+                foreach ($cache[$hit['id']] as $t) {
+                    $served[$t] = true;
+                }
+            }
+        }
+        // Rare-word candidates, read off the two lists; pairs only of words that
+        // are not rare by themselves and that not every source holds. When the
+        // BM25 list is full and still holds a word at its end, its count is not known.
+        $seen       = count($in_dense['sources'] + $in_bm25['sources']);
+        $rare_max   = min((int) $rule['rare_max_sources'], max(1, (int) floor($rule['rare_max_share'] * $seen)));
+        $last       = end($bm25);
+        $tail       = count($bm25) >= self::WORD_LEG_K ? array_fill_keys($cache[$last['id']], true) : array();
+        $candidates = array();
+        foreach ($terms as $term) {
+            $t = $term['t'];
+            $n = count(($in_dense['by_term'][$t] ?? array()) + ($in_bm25['by_term'][$t] ?? array()));
+            if (isset($served[$t]) || isset($tail[$t]) || empty($in_bm25['by_term'][$t]) || $n > $rare_max) {
+                continue;
+            }
+            $usable = self::char_count($t) >= $rule['rare_min_chars'];
+            if ($term['kind'] === 'pair') { // the words come before the pairs in $terms
+                foreach (explode(' ', $t) as $half) {
+                    $usable = $usable && !isset($candidates[$half]) && $share($half) < $rule['universal_share'];
+                }
+            }
+            if ($usable) {
+                $candidates[$t] = $term;
+            }
+        }
+        // Check them on the index itself: a filtered dense search returns every
+        // document that holds one, with its true cosine.
+        $rare    = array();
+        $pairs   = array();
+        $checked = array();
+        if (!empty($candidates)) {
+            $any     = array();
+            $clauses = array();
+            foreach ($candidates as $t => $term) {
+                if ($term['kind'] === 'pair') {
+                    if (count($clauses) < 6) {
+                        $clauses[] = array(self::TEXT_FIELD => array('$match_phrase' => (string) $t));
+                    }
+                } elseif (count($any) < 12) {
+                    $any[] = (string) $t;
+                }
+            }
+            if (!empty($any)) {
+                array_unshift($clauses, array(self::TEXT_FIELD => array('$match_any' => implode(' ', $any))));
+            }
+            $filter = count($clauses) === 1 ? $clauses[0] : array('$or' => $clauses);
+            $result = self::search_dense($vector, self::WORD_LEG_K, self::merge_filters($user_filter, $filter), $cfg, null, self::WORD_TIMEOUT);
+            $out['requests']++;
+            if (is_wp_error($result)) {
+                $fail($result);
+                return $out;
+            }
+            if (count($result) < self::WORD_LEG_K) {
+                $checked  = $result;
+                $in_check = self::term_sources($terms, $checked, $cache);
+                foreach ($candidates as $t => $term) {
+                    $n = count($in_check['by_term'][$t] ?? array());
+                    if ($n < 1 || $n > $rare_max) {
+                        continue;
+                    }
+                    if ($term['kind'] !== 'pair') {
+                        $rare[$t] = true;
+                        continue;
+                    }
+                    $pairs[$t] = true;
+                    foreach ($asked['words'] as $word) { // both its words count, however common each is
+                        if (in_array($word['t'], explode(' ', $t), true)) {
+                            $counted[$word['t']] = $word['w'];
+                        }
+                    }
+                }
+            }
+        }
+        $out['rare']  = array_map('strval', array_keys($rare));
+        $out['pairs'] = array_map('strval', array_keys($pairs));
+
+        // ----- evidence, hit by hit, in BM25 order -----
+        foreach ($checked as $hit) {
+            $scores[$hit['id']] = (float) $hit['score'];
+        }
+        $looked = array();
+        foreach (array_merge($bm25, $checked) as $hit) {
+            if (!isset($looked[$hit['id']])) {
+                $looked[$hit['id']] = $hit;
+            }
+        }
+        $words_of = function ($matched) use ($counted) {
+            return array_unique(array_values(array_intersect_key($counted, array_fill_keys($matched, true))));
+        };
+        $present = array();
+        foreach ($cache as $matched) {
+            $present = array_merge($present, $words_of($matched));
+        }
+        $content = count(array_unique($present));
+        $rank    = 0;
+        foreach ($looked as $id => $hit) {
+            $rank++;
+            $matched      = $cache[$id];
+            $hit['score'] = isset($scores[$id]) ? $scores[$id] : null;
+            $reason = self::admit_word_hit($base + array(
+                'rare'    => count(array_intersect_key($rare, array_fill_keys($matched, true))),
+                'pair'    => count(array_intersect_key($pairs, array_fill_keys($matched, true))),
+                'words'   => count($words_of($matched)),
+                'content' => $content,
+                'score'   => $hit['score'],
+            ), $rule);
+            if ($reason !== '') {
+                $why           = array_merge(array_intersect($matched, $out['rare']), array_intersect($matched, $out['pairs']), $matched);
+                $hit['word']   = array('reason' => $reason, 'terms' => array_values(array_unique($why)), 'rank' => $rank);
+                $out['hits'][] = $hit;
+            }
+        }
+        $out['looked_at'] += count($looked);
+        return $out;
+    }
+
+    /**
+     * Places for the admitted hits (pure). The dense leg's sources are not in
+     * play: a source that already has its place is skipped, the others are
+     * ordered by weighted reciprocal rank (dense 1, words $rule['weight'],
+     * k = 60), phrases and rare words or pairs first, and take the places the
+     * RAG Sources Limit leaves free. With none free those earn
+     * $rule['extra_sources'] more; several ordinary words do not.
+     *
+     * @param array $dense_ids ids above the threshold, best first
+     * @return array [ ['key', 'reason', 'hits' => the chunks to send, in page order, each with word.via], … ]
+     */
+    public static function word_seats(array $dense_ids, array $hits, array $pinned, $limit, array $rule = array()) {
+        $rule    = self::word_rule($rule);
+        $rank_of = array();
+        foreach (array_values($dense_ids) as $i => $id) {
+            $rank_of[$id] = $i + 1;
+        }
+        $groups = array();
+        foreach ($hits as $hit) {
+            $key = self::source_key($hit);
+            if (isset($pinned[$key])) {
+                continue;
+            }
+            $rrf  = $rule['weight'] / (60 + (int) $hit['word']['rank']);
+            $both = isset($rank_of[$hit['id']]);
+            if ($both) {
+                $rrf += 1 / (60 + $rank_of[$hit['id']]);
+            }
+            $hit['word']['via'] = $both ? 'both' : 'keyword';
+            $hit['word']['rrf'] = $rrf;
+            if (!isset($groups[$key])) {
+                $groups[$key] = array('key' => $key, 'reason' => $hit['word']['reason'], 'strong' => false, 'rrf' => 0.0, 'first' => count($groups), 'hits' => array());
+            }
+            if ($hit['word']['reason'] !== 'words') {
+                $groups[$key]['strong'] = true;
+                $groups[$key]['reason'] = $hit['word']['reason'];
+            }
+            $groups[$key]['rrf']    = max($groups[$key]['rrf'], $rrf);
+            $groups[$key]['hits'][] = $hit;
+        }
+        usort($groups, function ($a, $b) {
+            if ($a['strong'] !== $b['strong']) {
+                return $a['strong'] ? -1 : 1;
+            }
+            return $a['rrf'] !== $b['rrf'] ? ($b['rrf'] <=> $a['rrf']) : ($a['first'] <=> $b['first']);
+        });
+        $free  = max(0, (int) $limit - count($pinned));
+        $seats = array();
+        foreach ($groups as $group) {
+            $taken = count($seats);
+            $place = $free > 0 ? $taken < $free : ($group['strong'] && $taken < (int) $rule['extra_sources']);
+            if ($taken >= (int) $rule['max_sources'] || !$place) {
+                continue;
+            }
+            usort($group['hits'], function ($a, $b) {
+                return $b['word']['rrf'] <=> $a['word']['rrf'];
+            });
+            $chunks = array_slice($group['hits'], 0, max(1, (int) $rule['max_chunks']));
+            usort($chunks, function ($a, $b) {
+                return (int) ($a['metadata']['chunk_index'] ?? 0) <=> (int) ($b['metadata']['chunk_index'] ?? 0);
+            });
+            $seats[] = array('key' => $group['key'], 'reason' => $group['reason'], 'hits' => $chunks);
+        }
+        return $seats;
+    }
+
+    /**
+     * One plain sentence about the keyword search of a turn, for the Testing
+     * panel and Transcripts; '' when there is nothing to say (boost off, not a
+     * document index, or no part number while the word leg is off).
+     */
+    public static function keyword_summary($analysis) {
+        if (!is_array($analysis) || ($analysis['index_type'] ?? '') !== 'document' || empty($analysis['hybrid'])) {
+            return '';
+        }
+        $codes = implode(', ', (array) ($analysis['keyword_tokens'] ?? array()));
+        if ($codes !== '') {
+            if (($analysis['keyword_leg'] ?? '') === 'filter') {
+                /* translators: %s: product codes found in the visitor's question. */
+                return sprintf(__('Keyword search: records that hold the code %s.', 'mxchat'), $codes);
+            }
+            if (($analysis['keyword_leg'] ?? '') === 'bm25') {
+                /* translators: %s: product codes found in the visitor's question. */
+                return sprintf(__('Keyword search: no record holds the code %s, so the words of the question were searched.', 'mxchat'), $codes);
+            }
+            /* translators: %s: product codes found in the visitor's question. */
+            return sprintf(__('Keyword search: nothing found for the code %s.', 'mxchat'), $codes);
+        }
+        if (empty($analysis['word_leg']) || !is_array($analysis['word_leg']) || ($analysis['word_leg']['ran'] ?? 'off') === 'off') {
+            return ''; // the word leg is off: nothing ran, nothing to say
+        }
+        $leg = $analysis['word_leg'];
+        if (!empty($leg['error'])) {
+            return __('Keyword search: Pinecone did not answer, so only the meaning search was used.', 'mxchat');
+        }
+        if ($leg['ran'] === 'none') {
+            return __('Keyword search: not used, the question has no words to look for.', 'mxchat');
+        }
+        $looked = $leg['ran'] === 'phrase' ? (array) ($leg['phrases'] ?? array()) : (array) ($leg['words'] ?? array());
+        $looked = implode(', ', array_slice($looked, 0, 8));
+        $added  = (int) ($leg['added'] ?? 0);
+        if ($added > 0) {
+            return $leg['ran'] === 'phrase'
+                /* translators: 1: the quoted phrase, 2: number of sources. */
+                ? sprintf(_n('Keyword search: the phrase %1$s added %2$d source.', 'Keyword search: the phrase %1$s added %2$d sources.', $added, 'mxchat'), $looked, $added)
+                /* translators: 1: words of the visitor's question, 2: number of sources. */
+                : sprintf(_n('Keyword search: the words %1$s added %2$d source.', 'Keyword search: the words %1$s added %2$d sources.', $added, 'mxchat'), $looked, $added);
+        }
+        return $leg['ran'] === 'phrase'
+            /* translators: %s: the quoted phrase. */
+            ? sprintf(__('Keyword search: looked for the phrase %s and added nothing.', 'mxchat'), $looked)
+            /* translators: %s: words of the visitor's question. */
+            : sprintf(__('Keyword search: looked for the words %s and added nothing.', 'mxchat'), $looked);
     }
 
     // =====================================================================

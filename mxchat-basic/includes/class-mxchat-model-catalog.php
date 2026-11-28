@@ -41,6 +41,23 @@
  *   A model the provider has already shut down is not a catalog row at all —
  *   it lives in retired_model_map() with its replacement.
  *
+ * Optional request-shape fields per chat model (plans 01c828 and 2dded0), read
+ * through tools_endpoint(), omits_sampling() and gemini_thinking_config_if_high(),
+ * never by a name test where a request is built:
+ *   - 'tools_endpoint' => 'responses'
+ *                        the provider takes this model's function tools only on
+ *                        /v1/responses (as the loop sends them: Chat Completions
+ *                        refuses tools with any reasoning effort but 'none'): the
+ *                        AI Tools loop goes there. The plain chat path stays on
+ *                        Chat Completions.
+ *   - 'omit_sampling' => true
+ *                        leave temperature (and topP / topK) out of every
+ *                        request, the default value included.
+ *   - 'default_thinking' => 'high'
+ *                        a Gemini model that thinks at a high level unless the
+ *                        request says otherwise: the surfaces that send no
+ *                        thinking level of their own send one for it.
+ *
  * @package MxChat
  * @since   3.2.7
  */
@@ -85,7 +102,27 @@ class MxChat_Model_Catalog {
                     // 3.x), temperature accepted, OpenAI-compatible reasoning_effort
                     // low accepted. reasoning_effort_for() covers gemini-4 so it gets
                     // 'low' like the 3.x Flash models.
-                    'gemini-4-argon'                => array('label' => 'Gemini 4 Argon',            'description' => __('Newest Google flagship — strongest reasoning, priced above Flash', 'mxchat')),
+                    //
+                    // Gemini 4 Hydrogen, Neon and Carbon (plan 2dded0; released
+                    // 2026-11-12, -18 and -10, no shutdown date). Docs 2026-11-23,
+                    // probed live 2026-11-27 (tools/rigs/probe-models-20261123.php):
+                    // all three listed; thinkingLevel low|medium|high|xhigh on Hydrogen
+                    // and Neon, low and high on Carbon (xhigh 400, medium did not
+                    // answer within 120 s once), minimal 400 on all three; default
+                    // high on Hydrogen and Neon and medium on Carbon (docs). v1 and
+                    // v1beta both take thinkingConfig; AI Tools two hops with the thought
+                    // signature, google_search grounding and the OpenAI-compatible
+                    // endpoint with effort low all 200. Carbon is slow (6 to 80 s per
+                    // answer on the probe). Google says to leave temperature, topP and
+                    // topK out (in-range values answered 200, out-of-range ones answer
+                    // 400 per the docs), hence 'omit_sampling'. A history must not end
+                    // on a model turn (ours never does). Neon and Carbon are not on
+                    // Google's free tier. Dollars per million in/out: Hydrogen
+                    // 1.50/7.50, Neon 3/15, Carbon 2/10 (4/20 from 2026-12-01).
+                    'gemini-4-hydrogen'             => array('label' => 'Gemini 4 Hydrogen',         'description' => __('Newest Gemini for everyday work — fast, stronger and pricier than Flash', 'mxchat'), 'omit_sampling' => true, 'default_thinking' => 'high'),
+                    'gemini-4-neon'                 => array('label' => 'Gemini 4 Neon',             'description' => __('Newest Google frontier model — fast on hard questions, priced above Hydrogen (paid Google tier)', 'mxchat'), 'omit_sampling' => true, 'default_thinking' => 'high'),
+                    'gemini-4-carbon'               => array('label' => 'Gemini 4 Carbon',           'description' => __('Strongest Google reasoning, for demanding work (paid Google tier)', 'mxchat'), 'omit_sampling' => true),
+                    'gemini-4-argon'                => array('label' => 'Gemini 4 Argon',            'description' => __('Efficient Gemini 4 reasoning, priced above Flash', 'mxchat')),
                     'gemini-3.7-flash'              => array('label' => 'Gemini 3.7 Flash',          'description' => __('Stable — efficiency-first Flash', 'mxchat'), 'legacy' => true),
                     'gemini-3.6-flash'              => array('label' => 'Gemini 3.6 Flash',          'description' => __('Stable — previous Flash generation', 'mxchat'), 'legacy' => true),
                     'gemini-3.5-flash'              => array('label' => 'Gemini 3.5 Flash',          'description' => __('Stable — older Flash, priced above 3.8 Flash on every token', 'mxchat'), 'legacy' => true),
@@ -101,11 +138,21 @@ class MxChat_Model_Catalog {
                     // offered: 3.7 Flash and 3.5 Flash are answered by 3.8 Flash and
                     // 3.6 Flash (Google routes them; probed, modelVersion says so);
                     // 3.6 Flash and 3 Flash preview are older Flash models; the 2.5
-                    // trio answers 404 "no longer available to new users" (Google
-                    // lists no shutdown date, so sites that used them keep access).
+                    // trio answers 404 "no longer available to new users" (sites
+                    // that used them keep access).
+                    //
+                    // Plan 2dded0: Google's deprecations page now routes 2.5 Pro to
+                    // 3.8 Flash and 2.5 Flash to 3.5 Flash-Lite on 2026-12-01. The
+                    // rows are dated so the saved id moves too: until then the 2.5
+                    // ids send no thinking level, from that day 3.8 Flash sends
+                    // 'low' and Flash-Lite none (reasoning_effort_for()), instead of
+                    // the routed model thinking at its default on every turn. 2.5
+                    // Flash-Lite is not deprecated and stays legacy. 'legacy' stays
+                    // beside the date (here and on Claude Opus 4.5): the rows were
+                    // already hidden, and the app's model list tests only that.
                     'gemini-3.1-flash-lite'         => array('label' => 'Gemini 3.1 Flash-Lite',     'description' => __('Stable — cost-efficient, high throughput', 'mxchat'), 'deprecated_on' => '2027-05-07', 'replacement' => 'gemini-3.5-flash-lite'),
-                    'gemini-2.5-pro'                => array('label' => 'Gemini 2.5 Pro',            'description' => __('No longer offered by Google to new API users — pick Gemini 3.1 Pro', 'mxchat'), 'legacy' => true),
-                    'gemini-2.5-flash'              => array('label' => 'Gemini 2.5 Flash',          'description' => __('No longer offered by Google to new API users — pick Gemini 3.8 Flash', 'mxchat'), 'legacy' => true),
+                    'gemini-2.5-pro'                => array('label' => 'Gemini 2.5 Pro',            'description' => __('No longer offered by Google to new API users — Google answers it with Gemini 3.8 Flash from December 1, 2026', 'mxchat'), 'legacy' => true, 'deprecated_on' => '2026-12-01', 'replacement' => 'gemini-3.8-flash'),
+                    'gemini-2.5-flash'              => array('label' => 'Gemini 2.5 Flash',          'description' => __('No longer offered by Google to new API users — Google answers it with Gemini 3.5 Flash-Lite from December 1, 2026', 'mxchat'), 'legacy' => true, 'deprecated_on' => '2026-12-01', 'replacement' => 'gemini-3.5-flash-lite'),
                     'gemini-2.5-flash-lite'         => array('label' => 'Gemini 2.5 Flash-Lite',     'description' => __('No longer offered by Google to new API users — pick Gemini 3.5 Flash-Lite', 'mxchat'), 'legacy' => true),
                 ),
             ),
@@ -143,19 +190,67 @@ class MxChat_Model_Catalog {
                     // 'low' everywhere. There is no GPT-6.1 Astra or Luna.
                     // The recommended OpenAI model since direct task M1 (Maxwell,
                     // 2026-10-16): cheap, smart and fast for customer chat.
-                    'gpt-6.1-sol'          => array('label' => 'GPT-6.1 Sol',          'description' => __('Recommended — fast and affordable, close to GPT-6 Astra quality; suited to customer chat', 'mxchat')),
+                    //
+                    // AI Tools on Responses (live probe 2026-11-27, plan 01c828): with
+                    // tools and reasoning_effort low, Chat Completions answers 400
+                    // "Function tools with reasoning_effort are not supported for
+                    // <id> in /v1/chat/completions. To use function tools, use
+                    // /v1/responses or set reasoning_effort to 'none'" for GPT-6.1
+                    // Sol, GPT-6 Astra / Sol / Luna and GPT-5.6 Sol / Terra / Luna, so
+                    // in 3.2.29 an AI Tools turn on them fell back to a plain answer.
+                    // GPT-5.5 and GPT-5.4 (effort none), GPT-5.4 Mini (none sent) and
+                    // GPT-5.1 (effort low, older than 5.4) still take tools there and
+                    // stay. The seven send the AI Tools loop to /v1/responses with
+                    // their usual 'chat' effort, low: probed hop by hop on each (two
+                    // parallel calls, the items sent back, tool_choice none answers in
+                    // text, one call with parallel_tool_calls false), all 200.
+                    'gpt-6.1-sol'          => array('label' => 'GPT-6.1 Sol',          'description' => __('Recommended — fast and affordable, close to GPT-6 Astra quality; suited to customer chat', 'mxchat'), 'tools_endpoint' => 'responses'),
+                    // GPT-6.2 Astra and Sol (released 2026-11-17) and GPT-6.1 Terra
+                    // (2026-10-26), plan 01c828. Docs 2026-11-23, probed live on the
+                    // test site 2026-11-27 (tools/rigs/probe-models-20261123.php):
+                    //   - All three answer on Chat Completions and on Responses, but
+                    //     "tool calling requires Responses" (the GPT-6.2 guide for
+                    //     Astra and Sol, the model page for Terra): 'tools_endpoint'
+                    //     sends the AI Tools loop there, nothing else moves.
+                    //   - Reasoning effort: 6.2 rejects 'none', and its guide says to
+                    //     use 'low' where an app sent none or minimal; Terra takes
+                    //     none|low|medium|high|xhigh|max (default medium). 'low' in
+                    //     all three reasoning_effort_for() maps, as for their
+                    //     siblings.
+                    //   - The 6.2 guide says to leave temperature and top_p out.
+                    //     Terra's page is silent; leaving out the default value
+                    //     changes nothing, so it is left out there too.
+                    //   - Token parameter (max_completion_tokens), image input and
+                    //     web search as for the rest of the family.
+                    //   Measured 2026-11-27: all three listed; tools with effort low on
+                    //   Chat Completions 400 on all three; effort taken on Chat
+                    //   Completions low|medium|high|xhigh (Terra also none; minimal and
+                    //   max 400) and on Responses low to max (Terra also none);
+                    //   temperature 0.7 400, 1 accepted (left out all the same);
+                    //   max_tokens 400; streaming, prompt_cache_key, image input and
+                    //   web search 200. The AI Tools hops as the loop sends them, all
+                    //   200: two parallel calls, strict false and store false echoed,
+                    //   the items sent back with both results, tool_choice none answers
+                    //   in text, parallel_tool_calls false makes one call, and a call
+                    //   cut off at max_output_tokens (incomplete, arguments mid-JSON)
+                    //   goes back with an error as its output.
+                    // Dollars per million in/out: Astra 8/40, Sol 2/10, Terra 1/5
+                    // (more above 272K input tokens). Recommended stays gpt-6.1-sol.
+                    'gpt-6.2-astra'        => array('label' => 'GPT-6.2 Astra',        'description' => __('Newest OpenAI flagship — strongest reasoning, coding and agentic work', 'mxchat'), 'tools_endpoint' => 'responses', 'omit_sampling' => true),
+                    'gpt-6.2-sol'          => array('label' => 'GPT-6.2 Sol',          'description' => __('Newest Sol — strong reasoning on demanding questions at mid-tier cost', 'mxchat'), 'tools_endpoint' => 'responses', 'omit_sampling' => true),
+                    'gpt-6.1-terra'        => array('label' => 'GPT-6.1 Terra',        'description' => __('Balanced GPT-6.1 — strong capability at lower cost', 'mxchat'), 'tools_endpoint' => 'responses', 'omit_sampling' => true),
                     // GPT-6 (announced 2026-09-22; plan 45c22d). Probed live on
                     // 2026-09-27: all three need max_completion_tokens, reject any
                     // temperature but 1 and reject reasoning_effort 'minimal';
                     // Astra also rejects 'none'. Every "modern OpenAI" gate goes
                     // through is_modern_openai() so these ids are not sent legacy
                     // parameters (which 400 on the first message).
-                    'gpt-6-astra'          => array('label' => 'GPT-6 Astra',          'description' => __('Newest OpenAI flagship — strongest reasoning, coding and agentic work', 'mxchat')),
-                    'gpt-6-sol'            => array('label' => 'GPT-6 Sol',            'description' => __('Strong reasoning on demanding tasks at mid-tier cost', 'mxchat')),
-                    'gpt-6-luna'           => array('label' => 'GPT-6 Luna',           'description' => __('Fastest and cheapest GPT-6 for high-volume, repeatable work', 'mxchat')),
-                    'gpt-5.6-sol'          => array('label' => 'GPT-5.6 Sol',          'description' => __('Previous OpenAI flagship for reasoning, coding and chat', 'mxchat')),
-                    'gpt-5.6-terra'        => array('label' => 'GPT-5.6 Terra',        'description' => __('Balanced GPT-5.6 — strong capability at lower cost', 'mxchat')),
-                    'gpt-5.6-luna'         => array('label' => 'GPT-5.6 Luna',         'description' => __('Fastest and cheapest GPT-5.6 for lightweight tasks', 'mxchat')),
+                    'gpt-6-astra'          => array('label' => 'GPT-6 Astra',          'description' => __('Previous OpenAI flagship — strong reasoning, coding and agentic work', 'mxchat'), 'tools_endpoint' => 'responses'),
+                    'gpt-6-sol'            => array('label' => 'GPT-6 Sol',            'description' => __('Strong reasoning on demanding tasks at mid-tier cost', 'mxchat'), 'tools_endpoint' => 'responses'),
+                    'gpt-6-luna'           => array('label' => 'GPT-6 Luna',           'description' => __('Fastest and cheapest GPT-6 for high-volume, repeatable work', 'mxchat'), 'tools_endpoint' => 'responses'),
+                    'gpt-5.6-sol'          => array('label' => 'GPT-5.6 Sol',          'description' => __('Previous OpenAI flagship for reasoning, coding and chat', 'mxchat'), 'tools_endpoint' => 'responses'),
+                    'gpt-5.6-terra'        => array('label' => 'GPT-5.6 Terra',        'description' => __('Balanced GPT-5.6 — strong capability at lower cost', 'mxchat'), 'tools_endpoint' => 'responses'),
+                    'gpt-5.6-luna'         => array('label' => 'GPT-5.6 Luna',         'description' => __('Fastest and cheapest GPT-5.6 for lightweight tasks', 'mxchat'), 'tools_endpoint' => 'responses'),
                     'gpt-5.5'              => array('label' => 'GPT-5.5',              'description' => __('Previous flagship — powerful reasoning and coding model', 'mxchat')),
                     'gpt-5.4'              => array('label' => 'GPT-5.4',              'description' => __('Flagship reasoning and coding model', 'mxchat'), 'legacy' => true),
                     'gpt-5.4-mini'         => array('label' => 'GPT-5.4 Mini',         'description' => __('Fast and affordable with 400K context', 'mxchat'), 'legacy' => true),
@@ -195,23 +290,37 @@ class MxChat_Model_Catalog {
                     // daily/orchestrated/2026-10-16-M2.md.
                     'claude-haiku-5-5'            => array('label' => 'Claude Haiku 5.5',    'description' => __('Recommended — fastest and lowest-cost current Claude; answers customer questions well', 'mxchat')),
                     'claude-sonnet-5-5'           => array('label' => 'Claude Sonnet 5.5',   'description' => __('Newest Sonnet — best balance of speed and intelligence', 'mxchat')),
-                    'claude-fable-5-1'            => array('label' => 'Claude Fable 5.1',    'description' => __('Newest flagship — most capable Anthropic model, slower and priciest', 'mxchat')),
+                    // Fable 5.2 (released 2026-11-09, plan 2dded0). Docs 2026-11-23,
+                    // probed live 2026-11-27 (a thinking block, then the text;
+                    // temperature 400 "deprecated"; tools with tool_choice auto and
+                    // streaming 200): thinking is always on (so the 8192 token
+                    // group of mxchat_claude_max_tokens(), by prefix), temperature is
+                    // rejected (supports_temperature() lists it by exact id), forced
+                    // tool_choice any / tool answers 400 (we send auto). Dollars per
+                    // million in/out: 8/40, under Fable 5.1's 10/50.
+                    'claude-fable-5-2'            => array('label' => 'Claude Fable 5.2',    'description' => __('Newest flagship — most capable Anthropic model, slower and priced above Opus', 'mxchat')),
+                    'claude-fable-5-1'            => array('label' => 'Claude Fable 5.1',    'description' => __('Previous flagship', 'mxchat')),
                     'claude-opus-5-5'             => array('label' => 'Claude Opus 5.5',     'description' => __('Newest Opus — long-running agentic and knowledge work', 'mxchat')),
                     'claude-sonnet-5'             => array('label' => 'Claude Sonnet 5',     'description' => __('Previous Sonnet — fast, smart and affordable', 'mxchat')),
-                    'claude-fable-5'              => array('label' => 'Claude Fable 5',      'description' => __('Previous flagship', 'mxchat')),
+                    'claude-fable-5'              => array('label' => 'Claude Fable 5',      'description' => __('Older flagship', 'mxchat')),
                     'claude-opus-5'               => array('label' => 'Claude Opus 5',       'description' => __('Previous Opus — complex agentic and coding work', 'mxchat')),
                     'claude-opus-4-8'             => array('label' => 'Claude Opus 4.8',     'description' => __('Older Opus generation', 'mxchat')),
                     'claude-opus-4-7'             => array('label' => 'Claude Opus 4.7',     'description' => __('Previous Anthropic flagship model', 'mxchat'), 'legacy' => true),
                     'claude-opus-4-6'             => array('label' => 'Claude Opus 4.6',     'description' => __('Older Opus generation for complex tasks', 'mxchat'), 'legacy' => true),
                     'claude-sonnet-4-6'           => array('label' => 'Claude Sonnet 4.6',   'description' => __('Previous Sonnet - excellent balance of speed and capability', 'mxchat'), 'legacy' => true),
-                    'claude-opus-4-5'             => array('label' => 'Claude Opus 4.5',     'description' => __('Highly capable for complex tasks', 'mxchat'), 'legacy' => true),
+                    // Anthropic deprecated Opus 4.5 (the dated id and this dateless one)
+                    // on 2026-11-23; retirement 2027-01-22, recommended replacement
+                    // claude-opus-5-5 ($4/$20 against $5/$25). Plan 2dded0.
+                    'claude-opus-4-5'             => array('label' => 'Claude Opus 4.5',     'description' => __('Highly capable for complex tasks', 'mxchat'), 'legacy' => true, 'deprecated_on' => '2027-01-22', 'replacement' => 'claude-opus-5-5'),
                     // Anthropic deprecated Sonnet 4.5 on 2026-09-30; retirement
                     // 2026-11-30, recommended replacement claude-sonnet-5-5.
                     // Legacy since M4 (Active on Anthropic's model-status table, not
-                    // offered): Opus 4.7 / 4.6 / 4.5 and Sonnet 4.6, older generations
-                    // beside Opus 4.8 / 5 / 5.5 and Sonnet 5 / 5.5.
+                    // offered): Opus 4.7 / 4.6 and Sonnet 4.6, older generations
+                    // beside Opus 4.8 / 5 / 5.5 and Sonnet 5 / 5.5. Haiku 4.5 since
+                    // plan 2dded0: still Active, but its "not sooner than" date
+                    // (2026-10-15) has passed and Haiku 5.5 is a tenth of its price.
                     'claude-sonnet-4-5-20250929'  => array('label' => 'Claude Sonnet 4.5',   'description' => __('Best for complex agents and coding', 'mxchat'), 'deprecated_on' => '2026-11-30', 'replacement' => 'claude-sonnet-5-5'),
-                    'claude-haiku-4-5-20251001'   => array('label' => 'Claude Haiku 4.5',    'description' => __('Fastest and most intelligent Haiku', 'mxchat')),
+                    'claude-haiku-4-5-20251001'   => array('label' => 'Claude Haiku 4.5',    'description' => __('Previous Haiku generation', 'mxchat'), 'legacy' => true),
                 ),
             ),
             'xai' => array(
@@ -328,7 +437,17 @@ class MxChat_Model_Catalog {
                 'group_label' => __('Voyage AI Embeddings', 'mxchat'),
                 'key_option'  => 'voyage_api_key',
                 'models' => array(
-                    'voyage-3-large' => array('label' => 'Voyage-3 Large', 'dims' => 2048, 'description' => __('2048 dim, most capable', 'mxchat'), 'select_label' => __('Voyage-3 Large (2048, Most Capable)', 'mxchat'), 'picker_description' => __('Advanced semantic search embeddings (2048 dimensions, 32K context)', 'mxchat')),
+                    // The Voyage 4 family (plan 2dded0). Docs 2026-11-23, not probed
+                    // (the test site has no Voyage key, 2026-11-27): 32K context, default size 1024 (256, 512 and 2048 also
+                    // exist). 'dims' is the DEFAULT size on purpose: every embed path
+                    // in core and the add-ons sends output_dimension for
+                    // voyage-3-large only, so these ids come back at 1024 with no
+                    // edit anywhere. Added as new picks only; a site saved on
+                    // voyage-3-large keeps it, its 2048 size and its vectors.
+                    'voyage-4-large' => array('label' => 'Voyage-4 Large', 'dims' => 1024, 'description' => __('1024 dim, most capable', 'mxchat'), 'select_label' => __('Voyage-4 Large (1024, Most Capable)', 'mxchat'), 'picker_description' => __('Newest Voyage embeddings, best search quality (1024 dimensions, 32K context)', 'mxchat')),
+                    'voyage-4'       => array('label' => 'Voyage-4',       'dims' => 1024, 'description' => __('1024 dim, balanced', 'mxchat'),     'select_label' => __('Voyage-4 (1024, Balanced)', 'mxchat'),           'picker_description' => __('Newest Voyage embeddings, balanced quality and cost (1024 dimensions, 32K context)', 'mxchat')),
+                    'voyage-4-lite'  => array('label' => 'Voyage-4 Lite',  'dims' => 1024, 'description' => __('1024 dim, fastest', 'mxchat'),      'select_label' => __('Voyage-4 Lite (1024, Fastest)', 'mxchat'),       'picker_description' => __('Newest Voyage embeddings, fastest and lowest cost (1024 dimensions, 32K context)', 'mxchat')),
+                    'voyage-3-large' => array('label' => 'Voyage-3 Large', 'dims' => 2048, 'description' => __('2048 dim, previous generation', 'mxchat'), 'select_label' => __('Voyage-3 Large (2048, Previous Generation)', 'mxchat'), 'picker_description' => __('Previous Voyage generation (2048 dimensions, 32K context)', 'mxchat')),
                 ),
             ),
             'gemini' => array(
@@ -697,6 +816,8 @@ class MxChat_Model_Catalog {
      *   'from_label' => retired model's display name
      *   'on'         => provider shutdown date (Y-m-d); reached = discontinued,
      *                   future = announced (hidden from new picks, works until then)
+     *   'routed'     => (optional) true when nothing was shut down on that date: the
+     *                   provider still takes the id and answers with the replacement
      *
      * Evidence (probed 2026-10-16 from the test site): dall-e-3 / dall-e-2
      * answer 400 "does not exist"; imagen-4.0 :predict, the 2.5 Flash Image
@@ -705,6 +826,14 @@ class MxChat_Model_Catalog {
      * 2026-06-25. The other dates are from the OpenAI and Google deprecations
      * pages. gpt-image-1-mini has no cheaper current OpenAI image model: Flare
      * is OpenAI's named replacement and its cheapest current one.
+     *
+     * Plan 2dded0 (docs 2026-11-23; probed 2026-11-27: OpenAI still lists
+     * gpt-image-2, 2.6 Flare and Sunburst answer): OpenAI announced
+     * gpt-image-2's shutdown on 2026-11-10 for 2027-02-10 and names 2.6 Flare or
+     * Sunburst. xAI has answered grok-imagine-image-pro with
+     * grok-imagine-image-2.0 at low quality since 2026-11-02, the quality 2.0
+     * also serves by default for a generation, so moving the saved id changes
+     * what is asked for and not what comes back.
      */
     public static function image_model_lifecycle() {
         return array(
@@ -714,6 +843,8 @@ class MxChat_Model_Catalog {
             'gpt-image-1.5'                             => array('to' => 'gpt-image-2.5-flare',         'label' => 'GPT Image 2.5 Flare', 'from_label' => 'GPT Image 1.5',                  'on' => '2026-12-01'),
             'gpt-image-1-mini'                          => array('to' => 'gpt-image-2.5-flare',         'label' => 'GPT Image 2.5 Flare', 'from_label' => 'GPT Image 1 Mini',               'on' => '2026-12-01'),
             'chatgpt-image-latest'                      => array('to' => 'gpt-image-2.5-flare',         'label' => 'GPT Image 2.5 Flare', 'from_label' => 'ChatGPT Image Latest',           'on' => '2026-12-01'),
+            'gpt-image-2'                               => array('to' => 'gpt-image-2.6-flare',         'label' => 'GPT Image 2.6 Flare', 'from_label' => 'GPT Image 2',                    'on' => '2027-02-10'),
+            'grok-imagine-image-pro'                    => array('to' => 'grok-imagine-image-2.0',      'label' => 'Grok Imagine 2.0',    'from_label' => 'Grok Imagine Pro',               'on' => '2026-11-02', 'routed' => true),
             'imagen-4.0-generate-001'                   => array('to' => 'gemini-nano-banana-2.1',      'label' => 'Nano Banana 2.1',     'from_label' => 'Imagen 4',                       'on' => '2026-08-17'),
             'imagen-4.0-fast-generate-001'              => array('to' => 'gemini-nano-banana-2.1',      'label' => 'Nano Banana 2.1',     'from_label' => 'Imagen 4 Fast',                  'on' => '2026-08-17'),
             'imagen-4.0-ultra-generate-001'             => array('to' => 'gemini-nano-banana-2.1',      'label' => 'Nano Banana 2.1',     'from_label' => 'Imagen 4 Ultra',                 'on' => '2026-08-17'),
@@ -734,11 +865,15 @@ class MxChat_Model_Catalog {
         $out = array();
         foreach (self::image_model_lifecycle() as $id => $row) {
             if (self::date_has_passed($row['on'])) {
+                $company = self::provider_company(self::provider_slug_for_id($id));
+                $on      = gmdate('F j, Y', strtotime($row['on'] . ' 00:00:00 UTC'));
                 $out[$id] = array(
                     'to'         => $row['to'],
                     'label'      => $row['label'],
                     'from_label' => $row['from_label'],
-                    'reason'     => sprintf('because %s shut it down on %s', self::provider_company(self::provider_slug_for_id($id)), gmdate('F j, Y', strtotime($row['on'] . ' 00:00:00 UTC'))),
+                    'reason'     => !empty($row['routed'])
+                        ? sprintf('because %s has answered it with %s since %s', $company, $row['label'], $on)
+                        : sprintf('because %s shut it down on %s', $company, $on),
                 );
             }
         }
@@ -796,7 +931,12 @@ class MxChat_Model_Catalog {
                 'models' => array(
                     'gpt-image-2.5-flare'    => __('GPT Image 2.5 Flare (fast everyday images)', 'mxchat'),
                     'gpt-image-2.5-sunburst' => __('GPT Image 2.5 Sunburst (highest quality)', 'mxchat'),
-                    'gpt-image-2'            => __('GPT Image 2', 'mxchat'),
+                    // Plan 2dded0 (docs 2026-11-23, probed 2026-11-27: 1024x1024 png and
+                    // 1536x864 at low quality, 200 on both ids): same request as 2.5
+                    // (sizes divisible by 16, quality, png). Listed after 2.5
+                    // so the default (the first id) does not change.
+                    'gpt-image-2.6-flare'    => __('GPT Image 2.6 Flare (newest, fast)', 'mxchat'),
+                    'gpt-image-2.6-sunburst' => __('GPT Image 2.6 Sunburst (newest, highest quality)', 'mxchat'),
                 ),
             ),
             'xai' => array(
@@ -804,7 +944,6 @@ class MxChat_Model_Catalog {
                 'key'    => 'xai_api_key',
                 'models' => array(
                     'grok-imagine-image-2.0' => __('Grok Imagine 2.0 (Latest)', 'mxchat'),
-                    'grok-imagine-image-pro' => __('Grok Imagine Pro', 'mxchat'),
                     'grok-imagine-image'     => __('Grok Imagine', 'mxchat'),
                 ),
             ),
@@ -1299,11 +1438,19 @@ class MxChat_Model_Catalog {
      * A model can be force-excluded via the $no_tools list, and the whole verdict
      * is overridable through the `mxchat_model_supports_tools` filter.
      *
-     * @param string $model_id Chat model id (e.g. 'gpt-5.5', 'claude-opus-4-8') or
-     *                         the 'openrouter' meta selector.
+     * A model whose tools only /v1/responses takes (tools_endpoint(), plan
+     * 01c828) is tool-capable for a caller that sends them there and says so with
+     * the second argument. Every other caller, such as an Admin Assistant older
+     * than that endpoint, would post them to Chat Completions, which refuses the
+     * request: it gets false and answers without tools.
+     *
+     * @param string $model_id     Chat model id (e.g. 'gpt-5.5', 'claude-opus-4-8') or
+     *                             the 'openrouter' meta selector.
+     * @param bool   $on_responses The caller sends this model's tools to the endpoint
+     *                             tools_endpoint() names.
      * @return bool
      */
-    public static function supports_tools($model_id) {
+    public static function supports_tools($model_id, $on_responses = false) {
         $model_id = (string) $model_id;
 
         // The OpenRouter meta resolves to a per-account sub-model at request time;
@@ -1336,8 +1483,55 @@ class MxChat_Model_Catalog {
                 }
             }
         }
+        if ($supported && !$on_responses && self::tools_endpoint($model_id) === 'responses') {
+            $supported = false;
+        }
 
         return (bool) apply_filters('mxchat_model_supports_tools', $supported, $model_id);
+    }
+
+    /**
+     * One optional request-shape field of a chat model's row (see the schema
+     * note at the top), or null. An id the catalog does not list has none.
+     */
+    private static function chat_model_field($model_id, $field) {
+        $model_id = (string) $model_id;
+        foreach (self::chat_models() as $provider) {
+            if (isset($provider['models'][$model_id])) {
+                $entry = $provider['models'][$model_id];
+                return isset($entry[$field]) ? $entry[$field] : null;
+            }
+        }
+        return null;
+    }
+
+    /**
+     * Which OpenAI endpoint takes this model's function tools (plan 01c828):
+     * 'responses' for a row that says so, otherwise 'chat' (Chat Completions,
+     * as every model before it). Read by the AI Tools loop and by the Admin
+     * Assistant; the plain chat request does not depend on it.
+     *
+     * @param string $model_id Chat model id.
+     * @return string          'responses' | 'chat'
+     */
+    public static function tools_endpoint($model_id) {
+        $endpoint = self::chat_model_field($model_id, 'tools_endpoint') === 'responses' ? 'responses' : 'chat';
+        $filtered = apply_filters('mxchat_model_tools_endpoint', $endpoint, (string) $model_id);
+        return $filtered === 'responses' ? 'responses' : 'chat';
+    }
+
+    /**
+     * Whether temperature (and topP / topK) must be left out of every request
+     * to this model, the default value included (plans 01c828 and 2dded0).
+     * Narrower than !supports_temperature(), which the OpenAI chat paths pass
+     * by sending the default 1: the providers of these models ask for the
+     * parameter not to be sent at all.
+     *
+     * @param string $model_id Chat model id.
+     * @return bool
+     */
+    public static function omits_sampling($model_id) {
+        return self::chat_model_field($model_id, 'omit_sampling') === true;
     }
 
     /**
@@ -1444,7 +1638,10 @@ class MxChat_Model_Catalog {
         // Direct task M2: gemini-4 (Gemini 4 Argon) takes the same thinking
         // levels as 3.x — probed 2026-10-16, 'low' accepted on both endpoints,
         // 'minimal' 400s. Without this it fell through to null and thought at
-        // its default level on every chat turn.
+        // its default level on every chat turn. Hydrogen, Neon and Carbon the
+        // same (plan 2dded0, probed 2026-11-27: low taken on both endpoints,
+        // minimal 400): Hydrogen and
+        // Neon default to 'high', so 'low' matters most there.
         if (strpos($model, 'gemini-3') === 0 || strpos($model, 'gemini-4') === 0) {
             if (strpos($model, 'flash-lite') !== false) {
                 return null;
@@ -1466,6 +1663,9 @@ class MxChat_Model_Catalog {
                 // "else" — anything not listed omits reasoning entirely.
                 $map = array(
                     'gpt-6-astra'        => 'low', // plan 45c22d, probed 2026-09-27 on /v1/responses
+                    'gpt-6.2-astra'      => 'low', // plan 01c828, probed 2026-11-27 on /v1/responses
+                    'gpt-6.2-sol'        => 'low',
+                    'gpt-6.1-terra'      => 'low',
                     'gpt-6.1-sol'        => 'low', // plan 6945f6, probed 2026-10-16 (rejects 'none')
                     'gpt-6-sol'          => 'low',
                     'gpt-6-luna'         => 'low',
@@ -1493,6 +1693,9 @@ class MxChat_Model_Catalog {
                     // low|medium|high; gpt-6-sol/-luna accept none|low|medium|high.
                     // 'low' for all three, as for their 5.6 siblings.
                     'gpt-6-astra'         => 'low',
+                    'gpt-6.2-astra'       => 'low', // plan 01c828, probed 2026-11-27 on Chat Completions
+                    'gpt-6.2-sol'         => 'low',
+                    'gpt-6.1-terra'       => 'low',
                     'gpt-6.1-sol'         => 'low', // plan 6945f6 (probed 2026-10-16): low|medium|high|xhigh
                     'gpt-6-sol'           => 'low',
                     'gpt-6-luna'          => 'low',
@@ -1537,6 +1740,12 @@ class MxChat_Model_Catalog {
                 // plan 6945f6 (probed 2026-10-16): gpt-6.1-sol accepts only
                 // low|medium|high|xhigh, so 'low' as for Astra.
                 if (in_array($model, array('gpt-6-astra', 'gpt-6.1-sol', 'gpt-6-sol', 'gpt-6-luna'), true)) {
+                    return 'low';
+                }
+                // plan 01c828 (probed 2026-11-27): 6.2 rejects 'none' and
+                // 'minimal' (low|medium|high|xhigh on Chat Completions); Terra
+                // also takes none, low as its siblings.
+                if (in_array($model, array('gpt-6.2-astra', 'gpt-6.2-sol', 'gpt-6.1-terra'), true)) {
                     return 'low';
                 }
                 if (in_array($model, array('gpt-5.6-sol', 'gpt-5.6-terra', 'gpt-5.6-luna'), true)) {
@@ -1593,6 +1802,20 @@ class MxChat_Model_Catalog {
         return array('thinkingLevel' => $level);
     }
 
+    /**
+     * gemini_thinking_config() for a request that carries no level of its own
+     * (content generator, Editor Assistant, transcript translation, Admin Chat's
+     * plain chat): the level for a model that thinks at a high level unless told
+     * otherwise (Gemini 4 Hydrogen and Neon), null for every other model, whose
+     * request stays as it was (plan 2dded0).
+     *
+     * @param string $model Chat model id.
+     * @return array|null   e.g. array('thinkingLevel' => 'low').
+     */
+    public static function gemini_thinking_config_if_high($model) {
+        return self::chat_model_field($model, 'default_thinking') === 'high' ? self::gemini_thinking_config($model) : null;
+    }
+
     public static function supports_temperature($model) {
         $model = (string) $model;
 
@@ -1607,9 +1830,16 @@ class MxChat_Model_Catalog {
         // fine in the picker. A claude-opus-* prefix rule would wrongly catch
         // claude-opus-4-6 and older, which still accept temperature.
         // Direct task M2 (probed 2026-10-16): the 5.5 generation and Fable 5.1
-        // all return 400 "temperature is deprecated for this model".
-        $claude_no_temp = array('claude-opus-5', 'claude-opus-4-7', 'claude-opus-4-8', 'claude-fable-5', 'claude-sonnet-5', 'claude-haiku-5-5', 'claude-sonnet-5-5', 'claude-opus-5-5', 'claude-fable-5-1');
+        // all return 400 "temperature is deprecated for this model". Fable 5.2
+        // (plan 2dded0, docs 2026-11-23): its model page says to omit it.
+        $claude_no_temp = array('claude-opus-5', 'claude-opus-4-7', 'claude-opus-4-8', 'claude-fable-5', 'claude-sonnet-5', 'claude-haiku-5-5', 'claude-sonnet-5-5', 'claude-opus-5-5', 'claude-fable-5-1', 'claude-fable-5-2');
         if (in_array($model, $claude_no_temp, true)) {
+            return false;
+        }
+
+        // Any other model whose row says sampling parameters are left out
+        // (Gemini 4 Hydrogen, Neon and Carbon; plan 2dded0).
+        if (self::omits_sampling($model)) {
             return false;
         }
 

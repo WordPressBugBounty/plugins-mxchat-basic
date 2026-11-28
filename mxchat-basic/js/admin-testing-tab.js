@@ -218,6 +218,10 @@
                 testingData.sources_used || 0,
                 testingData.total_chunks_used || 0
             );
+            if (testingData.keyword_search) {
+                $('#mxch-testing-similarity-scores .matches-header').append($('<div class="matches-subheader"></div>').text(testingData.keyword_search));
+                this.log(testingData.keyword_search);
+            }
 
             // Update action matches
             this.updateActionMatches(testingData.action_matches || []);

@@ -194,13 +194,16 @@ class MxChat_Editor_Assistant_Stream {
         // compatible providers keep the 0.4 default above.
         if (strpos($model, 'gpt-5') === 0 || strpos($model, 'gpt-6') === 0) { // gpt-6 too (plan 45c22d)
             $body['temperature'] = 1;
+            if (class_exists('MxChat_Model_Catalog') && method_exists('MxChat_Model_Catalog', 'omits_sampling') && MxChat_Model_Catalog::omits_sampling($model)) {
+                unset($body['temperature']); // plan 01c828
+            }
             $no_reasoning_models = array('gpt-5.2', 'gpt-5.1-chat-latest', 'gpt-5.3-chat-latest', 'gpt-5.4-mini', 'gpt-5.4-nano');
             if (!in_array($model, $no_reasoning_models, true)) {
                 if ($model === 'gpt-5.1-2025-11-13') {
                     $body['reasoning_effort'] = 'low';
                 } elseif ($model === 'gpt-5.5' || $model === 'gpt-5.4') {
                     $body['reasoning_effort'] = 'none';
-                } elseif (in_array($model, array('gpt-6-astra', 'gpt-6.1-sol', 'gpt-6-sol', 'gpt-6-luna'), true)) {
+                } elseif (in_array($model, array('gpt-6-astra', 'gpt-6.1-sol', 'gpt-6-sol', 'gpt-6-luna', 'gpt-6.2-astra', 'gpt-6.2-sol', 'gpt-6.1-terra'), true)) {
                     // plan 45c22d (probed 2026-09-27): gpt-6 rejects 'minimal'; core uses 'low'.
                     // plan 6945f6 (probed 2026-10-16): gpt-6.1-sol also rejects 'none'.
                     $body['reasoning_effort'] = 'low';

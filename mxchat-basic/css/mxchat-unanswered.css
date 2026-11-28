@@ -1,0 +1,606 @@
+/* ==========================================================================
+   Transcripts, Unanswered section (plan 5ea6e4)
+   The visitor's question leads each row; everything else stays quiet. Shell,
+   cards, buttons, fields, badges, notices and the filter row are the shared
+   ones (admin-sidebar.css, chat-transcripts.css); only the list is new.
+   ========================================================================== */
+
+.mxch-unanswered-card [hidden] {
+    display: none !important;
+}
+
+/* Open / Answered / Dismissed */
+.mxch-unanswered-tabs {
+    display: flex;
+    gap: var(--mxch-spacing-xs);
+    padding: 0 var(--mxch-spacing-lg);
+    border-bottom: 1px solid var(--mxch-card-border);
+    background: var(--mxch-primary-lighter);
+    overflow-x: auto;
+}
+
+.mxch-unanswered-tab {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--mxch-spacing-sm);
+    padding: 14px 12px 12px;
+    border: none;
+    border-bottom: 2px solid transparent;
+    background: none;
+    color: var(--mxch-text-secondary);
+    font-size: 14px;
+    font-weight: 600;
+    white-space: nowrap;
+    cursor: pointer;
+    transition: color var(--mxch-transition-fast), border-color var(--mxch-transition-fast);
+}
+
+.mxch-unanswered-tab:hover {
+    color: var(--mxch-text-primary);
+}
+
+.mxch-unanswered-tab.is-active {
+    color: var(--mxch-text-primary);
+    border-bottom-color: var(--mxch-primary);
+}
+
+.mxch-unanswered-tab-count {
+    color: var(--mxch-text-secondary);
+    font-weight: 500;
+    font-variant-numeric: tabular-nums;
+}
+
+.mxch-unanswered-tab:focus-visible,
+.mxch-unanswered-card .mxch-btn:focus-visible,
+.mxch-unanswered-card .mxch-page-btn:focus-visible {
+    outline: 2px solid var(--mxch-primary);
+    outline-offset: 2px;
+}
+
+.mxch-unanswered-tab:focus-visible {
+    outline-offset: -4px;
+    border-radius: var(--mxch-radius-md);
+}
+
+/* Filters: the Leads filter row, with a search box that reads as a field here */
+.mxch-unanswered-filters .mxch-search-wrapper {
+    border: 1px solid var(--mxch-input-border);
+    border-radius: var(--mxch-radius-md);
+    overflow: hidden;
+}
+
+.mxch-unanswered-filters .mxch-search-wrapper:focus-within {
+    border-color: var(--mxch-input-focus);
+    box-shadow: 0 0 0 3px var(--mxch-primary-light);
+}
+
+.mxch-unanswered-filters .mxch-search-wrapper .mxch-search-input {
+    min-height: 34px;
+    padding-top: 0;
+    padding-bottom: 0;
+    border: none;
+    box-shadow: none;
+}
+
+.mxch-unanswered-filters select.mxch-select {
+    width: auto;
+    min-width: 140px;
+    padding-top: 0;
+    padding-bottom: 0;
+    font-size: 13px;
+    border-color: var(--mxch-input-border);
+    border-radius: var(--mxch-radius-md);
+}
+
+.mxch-unanswered-short {
+    font-size: 13px;
+    color: var(--mxch-text-secondary);
+    white-space: nowrap;
+}
+
+/* First reading of the window */
+.mxch-unanswered-progress {
+    padding: var(--mxch-spacing-sm) var(--mxch-spacing-lg) var(--mxch-spacing-md);
+    border-bottom: 1px solid var(--mxch-card-border);
+}
+
+.mxch-unanswered-progress-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--mxch-spacing-sm) var(--mxch-spacing-md);
+    margin-top: var(--mxch-spacing-sm);
+}
+
+.mxch-unanswered-progress-text {
+    flex: 1 1 260px;
+    margin: 0;
+    font-size: 13px;
+    color: var(--mxch-text-secondary);
+}
+
+.mxch-unanswered-progress-text:focus,
+.mxch-unanswered-row.is-settled:focus {
+    outline: none;
+}
+
+.mxch-unanswered-live {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+}
+
+/* The list */
+.mxch-unanswered-list {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    transition: opacity var(--mxch-transition-fast);
+}
+
+.mxch-unanswered-list[aria-busy="true"] {
+    opacity: 0.55;
+}
+
+.mxch-unanswered-row {
+    margin: 0;
+    border-bottom: 1px solid var(--mxch-card-border);
+}
+
+.mxch-unanswered-row:last-child {
+    border-bottom: none;
+}
+
+.mxch-unanswered-main {
+    display: flex;
+    align-items: flex-start;
+    gap: var(--mxch-spacing-lg);
+    padding: 18px var(--mxch-spacing-lg);
+}
+
+.mxch-unanswered-row.is-open .mxch-unanswered-main {
+    padding-bottom: var(--mxch-spacing-md);
+}
+
+.mxch-unanswered-body {
+    flex: 1 1 auto;
+    min-width: 0;
+}
+
+.mxch-unanswered-question {
+    margin: 0 0 var(--mxch-spacing-sm);
+    max-width: 68ch;
+    font-size: 16px;
+    font-weight: 600;
+    line-height: 1.4;
+    color: var(--mxch-text-primary);
+    overflow-wrap: anywhere;
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 3;
+    overflow: hidden;
+}
+
+.mxch-unanswered-why {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: var(--mxch-spacing-xs) var(--mxch-spacing-sm);
+    margin: 0;
+    font-size: 13px;
+    line-height: 1.5;
+    color: var(--mxch-text-secondary);
+}
+
+.mxch-unanswered-why .mxch-badge {
+    padding: 2px 10px;
+    white-space: nowrap;
+}
+
+.mxch-unanswered-why-text {
+    flex: 1 1 280px;
+    max-width: 68ch;
+}
+
+.mxch-unanswered-again {
+    margin: var(--mxch-spacing-sm) 0 0;
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--mxch-warning-text);
+}
+
+.mxch-unanswered-feedback {
+    margin: var(--mxch-spacing-sm) 0 0;
+    max-width: 68ch;
+    font-size: 13px;
+    color: var(--mxch-text-primary);
+    overflow-wrap: anywhere;
+}
+
+.mxch-unanswered-label {
+    color: var(--mxch-text-secondary);
+}
+
+.mxch-unanswered-meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--mxch-spacing-xs) var(--mxch-spacing-md);
+    margin-top: var(--mxch-spacing-sm);
+    font-size: 12px;
+    color: var(--mxch-text-secondary);
+}
+
+.mxch-unanswered-chats {
+    font-weight: 600;
+    color: var(--mxch-text-primary);
+}
+
+.mxch-unanswered-source {
+    min-width: 0;
+    overflow-wrap: anywhere;
+}
+
+.mxch-unanswered-source a {
+    color: inherit;
+    text-decoration: underline;
+    text-underline-offset: 2px;
+}
+
+.mxch-unanswered-source a:hover {
+    color: var(--mxch-primary-hover);
+}
+
+.mxch-unanswered-actions {
+    display: flex;
+    flex: 0 0 auto;
+    align-items: center;
+    gap: var(--mxch-spacing-xs);
+    padding-top: 1px;
+}
+
+.mxch-unanswered-actions .mxch-btn,
+.mxch-unanswered-form-actions .mxch-btn {
+    white-space: nowrap;
+}
+
+.mxch-unanswered-card .mxch-btn:disabled {
+    opacity: 0.6;
+    cursor: default;
+    transform: none;
+    box-shadow: none;
+}
+
+/* The answer, in place */
+.mxch-unanswered-row.is-open {
+    background: var(--mxch-primary-lighter);
+    box-shadow: inset 3px 0 0 var(--mxch-primary);
+}
+
+body.rtl .mxch-unanswered-row.is-open {
+    box-shadow: inset -3px 0 0 var(--mxch-primary);
+}
+
+.mxch-unanswered-panel {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(220px, 300px);
+    gap: var(--mxch-spacing-lg);
+    padding: 0 var(--mxch-spacing-lg) var(--mxch-spacing-lg);
+    animation: mxchUnansweredOpen 0.16s ease;
+}
+
+@keyframes mxchUnansweredOpen {
+    from { opacity: 0; }
+    to { opacity: 1; }
+}
+
+.mxch-unanswered-form {
+    grid-column: 1;
+    grid-row: 1;
+    min-width: 0;
+}
+
+.mxch-unanswered-context {
+    grid-column: 2;
+    grid-row: 1;
+    align-self: start;
+    padding: var(--mxch-spacing-md);
+    border: 1px solid var(--mxch-card-border);
+    border-radius: var(--mxch-radius-md);
+    background: var(--mxch-card-bg);
+    font-size: 13px;
+}
+
+.mxch-unanswered-original,
+.mxch-unanswered-reply {
+    margin: var(--mxch-spacing-xs) 0 var(--mxch-spacing-md);
+    font-size: 13px;
+    line-height: 1.55;
+    color: var(--mxch-text-primary);
+    overflow-wrap: anywhere;
+}
+
+.mxch-unanswered-original:last-child,
+.mxch-unanswered-reply:last-child {
+    margin-bottom: 0;
+}
+
+.mxch-unanswered-form .mxch-field {
+    margin-bottom: var(--mxch-spacing-md);
+}
+
+.mxch-unanswered-form .mxch-field-label {
+    margin-bottom: var(--mxch-spacing-xs);
+    font-size: 13px;
+}
+
+.mxch-unanswered-form .mxch-field-description {
+    margin-bottom: 0;
+    font-size: 12px;
+}
+
+/* WordPress's own input rules outrank a single class. */
+.mxch-unanswered-form textarea.mxch-textarea {
+    display: block;
+    margin: 0;
+    padding: 10px 14px;
+    line-height: 1.55;
+    border: 1px solid var(--mxch-input-border);
+    border-radius: var(--mxch-radius-md);
+}
+
+.mxch-unanswered-form textarea.mxch-unanswered-question-field {
+    min-height: 0;
+    overflow: hidden;
+    resize: none;
+}
+
+.mxch-unanswered-form textarea.mxch-textarea:focus {
+    border-color: var(--mxch-input-focus);
+    box-shadow: 0 0 0 3px var(--mxch-primary-light);
+}
+
+.mxch-unanswered-form select.mxch-select {
+    max-width: 320px;
+    min-height: 40px;
+    margin: 0;
+    padding-top: 0;
+    padding-bottom: 0;
+    border-color: var(--mxch-input-border);
+    border-radius: var(--mxch-radius-md);
+}
+
+.mxch-unanswered-hint {
+    margin-top: 0;
+}
+
+.mxch-unanswered-form .mxch-notice {
+    margin-top: var(--mxch-spacing-md);
+}
+
+.mxch-unanswered-form-actions {
+    display: flex;
+    align-items: center;
+    gap: var(--mxch-spacing-sm);
+    margin-top: var(--mxch-spacing-md);
+}
+
+.mxch-unanswered-row-error {
+    margin: 0 var(--mxch-spacing-lg) var(--mxch-spacing-md);
+}
+
+/* A handled row: one line, so nothing below it jumps */
+.mxch-unanswered-row.is-settled {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--mxch-spacing-sm);
+    padding: 10px var(--mxch-spacing-lg);
+    background: var(--mxch-content-bg);
+}
+
+.mxch-unanswered-settled-icon {
+    flex: 0 0 auto;
+    color: var(--mxch-success);
+}
+
+.mxch-unanswered-row.is-settled .mxch-unanswered-row-error {
+    flex: 1 1 100%;
+    margin: 0;
+}
+
+.mxch-unanswered-settled {
+    display: flex;
+    flex: 1 1 0;
+    gap: var(--mxch-spacing-sm);
+    min-width: 0;
+    margin: 0;
+    font-size: 13px;
+}
+
+.mxch-unanswered-settled-text {
+    flex: 0 0 auto;
+    font-weight: 600;
+    color: var(--mxch-text-primary);
+}
+
+.mxch-unanswered-settled-question {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    color: var(--mxch-text-secondary);
+}
+
+.mxch-unanswered-row.is-settled .mxch-btn {
+    flex: 0 0 auto;
+    text-decoration: none;
+}
+
+/* Empty, loading and error */
+.mxch-unanswered-state {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: var(--mxch-spacing-sm);
+    margin: 0;
+    padding: 56px var(--mxch-spacing-lg);
+    text-align: center;
+}
+
+.mxch-unanswered-state .spinner {
+    float: none;
+    margin: 0;
+}
+
+.mxch-unanswered-state-icon {
+    color: var(--mxch-primary);
+}
+
+.mxch-unanswered-state-title {
+    margin: 0;
+    font-size: 16px;
+    font-weight: 600;
+    color: var(--mxch-text-primary);
+}
+
+.mxch-unanswered-state-text {
+    margin: 0;
+    max-width: 56ch;
+    font-size: 13px;
+    line-height: 1.55;
+    color: var(--mxch-text-secondary);
+}
+
+.mxch-unanswered-state-text:empty {
+    display: none;
+}
+
+/* Footer and notes */
+.mxch-unanswered-footer {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--mxch-spacing-md);
+    min-height: 32px;
+    padding: var(--mxch-spacing-sm) var(--mxch-spacing-lg);
+}
+
+.mxch-unanswered-footer .mxch-leads-count {
+    color: var(--mxch-text-secondary);
+}
+
+.mxch-unanswered-notes p {
+    max-width: 76ch;
+    margin: var(--mxch-spacing-sm) 0 0;
+    font-size: 13px;
+    line-height: 1.6;
+    color: var(--mxch-text-secondary);
+}
+
+/* A message opened from this list, pointed out in the conversation */
+.mxch-message.is-pointed-out .mxch-message-bubble {
+    outline: 2px solid var(--mxch-primary);
+    outline-offset: 3px;
+}
+
+@media (max-width: 1180px) {
+    .mxch-unanswered-panel {
+        grid-template-columns: minmax(0, 1fr);
+        gap: var(--mxch-spacing-md);
+    }
+
+    .mxch-unanswered-context,
+    .mxch-unanswered-form {
+        grid-column: 1;
+        grid-row: auto;
+    }
+}
+
+@media (max-width: 782px) {
+    .mxch-unanswered-tabs {
+        padding: 0 var(--mxch-spacing-sm);
+    }
+
+    .mxch-unanswered-tab {
+        flex: 1 1 auto;
+        justify-content: center;
+    }
+
+    .mxch-unanswered-filters .mxch-search-wrapper {
+        flex: 1 1 100%;
+    }
+
+    .mxch-unanswered-filters select.mxch-select {
+        flex: 1 1 40%;
+        max-width: none;
+        min-width: 0;
+    }
+
+    /* WordPress enlarges inputs on phones; 16px also stops iOS zooming in. */
+    .mxch-unanswered-form textarea.mxch-textarea,
+    .mxch-unanswered-form select.mxch-select {
+        font-size: 16px;
+        max-width: none;
+    }
+
+    .mxch-unanswered-main {
+        flex-direction: column;
+        gap: var(--mxch-spacing-md);
+        padding: var(--mxch-spacing-md);
+    }
+
+    .mxch-unanswered-actions {
+        flex-wrap: wrap;
+        width: 100%;
+    }
+
+    .mxch-unanswered-actions .mxch-unanswered-add {
+        flex: 1 1 auto;
+    }
+
+    .mxch-unanswered-why-text {
+        flex-basis: 100%;
+    }
+
+    .mxch-unanswered-panel {
+        padding: 0 var(--mxch-spacing-md) var(--mxch-spacing-md);
+    }
+
+    .mxch-unanswered-form-actions .mxch-btn-primary {
+        flex: 1 1 auto;
+    }
+
+    .mxch-unanswered-row.is-settled {
+        padding: var(--mxch-spacing-sm) var(--mxch-spacing-md);
+    }
+
+    .mxch-unanswered-settled {
+        flex-direction: column;
+        gap: 0;
+    }
+
+    .mxch-unanswered-row-error {
+        margin: 0 var(--mxch-spacing-md) var(--mxch-spacing-md);
+    }
+
+    .mxch-unanswered-footer {
+        flex-direction: column;
+        align-items: stretch;
+        text-align: center;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .mxch-unanswered-panel {
+        animation: none;
+    }
+
+    .mxch-unanswered-list,
+    .mxch-unanswered-tab {
+        transition: none;
+    }
+}

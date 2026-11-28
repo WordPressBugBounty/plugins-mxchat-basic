@@ -387,7 +387,9 @@ class MxChat_Tool_Registry {
         //     is forced true so the chat loop invokes it via apply_filters($fn,...),
         //     exactly like a normal add-on callback. Additive: a no-op until an
         //     add-on hooks the filter, so existing installs see no change.
-        $extra_tools = apply_filters('mxchat_function_calling_extra_tools', array());
+        //     2nd argument (plan 59db10): the bot of the chat turn being answered,
+        //     null when there is none (the AI Tools screen lists every tool).
+        $extra_tools = apply_filters('mxchat_function_calling_extra_tools', array(), self::chat_turn_bot_id());
         if (is_array($extra_tools)) {
             foreach ($extra_tools as $fn => $data) {
                 if (in_array($fn, $excluded, true) || isset($entries[$fn]) || !is_array($data)) {
@@ -507,6 +509,25 @@ class MxChat_Tool_Registry {
             $out[] = $t;
         }
         return $out;
+    }
+
+    /**
+     * The bot of the chat turn this request is answering, resolved the way the
+     * turn resolves it (a bot that exists, else 'default'); null when no chat
+     * turn is running, e.g. the AI Tools screen (plan 59db10).
+     */
+    private static function chat_turn_bot_id() {
+        $action = isset($_POST['action']) && is_string($_POST['action']) ? $_POST['action'] : '';
+        if ($action !== 'mxchat_handle_chat_request' && $action !== 'mxchat_stream_chat') {
+            return null;
+        }
+        $raw = isset($_POST['bot_id']) && is_string($_POST['bot_id']) ? wp_unslash($_POST['bot_id']) : '';
+        global $mxchat_integrator;
+        if (is_object($mxchat_integrator) && is_callable(array($mxchat_integrator, 'mxchat_resolve_bot_id'))) {
+            return $mxchat_integrator->mxchat_resolve_bot_id($raw);
+        }
+        $bot_id = sanitize_key($raw);
+        return $bot_id === '' ? 'default' : $bot_id;
     }
 
     /** Resolve a model-emitted tool name back to its tool entry. */

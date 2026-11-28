@@ -78,8 +78,29 @@ jQuery(document).ready(function($) {
     let currentQueueType = null;
     let waitingInFlight = 0; // rows of the queue still in flight elsewhere, shown on the card (plan 15eaa6)
 
-    // Process 5 items at a time
-    const BATCH_SIZE = 5;
+    // Items processed at a time (plan 2704af): 5 on a server that keeps up. After a batch with a
+    // request that did not come back, or one that took over 30 s: 2, then 1. Up again after three
+    // clean batches.
+    const BATCH_STEPS = [5, 2, 1];
+    const SLOW_BATCH_MS = 30000;
+    // An HTTP 500 within this long is PHP that stopped with an error; a slower one may be a proxy giving up
+    // while PHP works on, and is taken as a lost request (the server's DEAD_REQUEST_QUICK, plan 2704af).
+    const DEAD_QUICK_MS = 10000;
+    const CLEAN_BATCHES_UP = 3;
+    let batchStep = 0;
+    let cleanBatches = 0;
+
+    // How long to leave a server alone after lost requests, by how many times in a row (plan 2704af)
+    const PAUSES_MS = [2000, 5000, 10000, 20000, 30000, 60000];
+    let lostInARow = 0;
+    let refusedInARow = 0;
+    let unreadableInARow = 0;
+
+    // Past this a request is not waited for: its row is handed out again after 5 minutes anyway (plan 2704af)
+    const REQUEST_TIMEOUT_MS = 300000;
+
+    // Requests that did not come back, told to the server with the next call (plan 2704af)
+    let failedReports = [];
 
     // While rows of the queue are still in flight elsewhere (a closed tab, an interrupted
     // request), check again after this long (plan 15eaa6)
@@ -194,6 +215,12 @@ function checkForActiveQueues() {
         isProcessingQueue = true;
         currentQueueId = queueId;
         currentQueueType = queueType;
+        batchStep = 0;
+        cleanBatches = 0;
+        lostInARow = 0;
+        refusedInARow = 0;
+        unreadableInARow = 0;
+        failedReports = [];
 
         //console.log('MxChat: Starting queue processing:', queueId, queueType);
 
@@ -213,7 +240,170 @@ function checkForActiveQueues() {
     }
 
     /**
-     * Process the next batch of items (5 at a time)
+     * A call about the queue, taking along the requests that did not come back since the last one
+     * (plan 2704af): the server writes down why. Kept for the next call when this one fails too.
+     * Fails with { httpStatus, unreadable }: an answer that came but is not one (text printed in front
+     * of it, a page instead of it) is unreadable, whatever type it came as.
+     */
+    function queueCall(data) {
+        const reports = failedReports;
+        if (reports.length > 0) {
+            failedReports = [];
+            data.failed_requests = JSON.stringify(reports);
+        }
+        return new Promise(function(resolve, reject) {
+            $.ajax({
+                url: ajaxurl,
+                type: 'POST',
+                timeout: REQUEST_TIMEOUT_MS,
+                data: data
+            }).then(function(response) {
+                refusedInARow = 0;
+                if (response && typeof response === 'object') {
+                    resolve(response);
+                } else {
+                    reject({ httpStatus: 200, unreadable: true });
+                }
+            }, function(xhr, status) {
+                const unreadable = status === 'parsererror';
+                if (!unreadable) {
+                    failedReports = reports.concat(failedReports).slice(-25);
+                }
+                reject({ httpStatus: (xhr && xhr.status) || 0, unreadable: unreadable });
+            });
+        });
+    }
+
+    /**
+     * Fewer items at a time while the server struggles, more again once it keeps up (plan 2704af)
+     */
+    function adaptBatchSize(struggling) {
+        if (struggling) {
+            cleanBatches = 0;
+            batchStep = Math.min(batchStep + 1, BATCH_STEPS.length - 1);
+        } else if (batchStep > 0 && ++cleanBatches >= CLEAN_BATCHES_UP) {
+            cleanBatches = 0;
+            batchStep--;
+        }
+    }
+
+    /**
+     * Go on, after a breather when requests were just lost (plan 2704af)
+     */
+    function continueAfterPause(next) {
+        if (lostInARow === 0) {
+            next();
+            return;
+        }
+        setTimeout(function() {
+            if (isProcessingQueue) {
+                next();
+            }
+        }, PAUSES_MS[Math.min(lostInARow, PAUSES_MS.length) - 1]);
+    }
+
+    /**
+     * A call about the queue did not work (plan 2704af). The import is not reported complete for that.
+     */
+    function queueCallFailed(failure) {
+        if (!isProcessingQueue) {
+            return;
+        }
+        if (failure && failure.unreadable) {
+            answerUnreadable();
+        } else {
+            serverUnreachable((failure && failure.httpStatus) || 0);
+        }
+    }
+
+    /**
+     * The server does not answer: say so and try again, a little later each time. Refused calls (an
+     * expired session, a firewall) are not going to work later: the import pauses until the page is
+     * reloaded.
+     */
+    function serverUnreachable(httpStatus) {
+        adaptBatchSize(true);
+        lostInARow++;
+        const refused = httpStatus >= 400 && httpStatus < 500 && httpStatus !== 408 && httpStatus !== 429;
+        refusedInARow = refused ? refusedInARow + 1 : 0;
+        if (refusedInARow >= 3) {
+            pauseImport('paused', httpStatus);
+            return;
+        }
+        showServerNote('unreachable', httpStatus);
+        continueAfterPause(verifyQueueCompletion);
+    }
+
+    /**
+     * The server answers, but not with an answer that can be read. That says nothing about how it
+     * keeps up, so the pace stays. Every unread answer can be items handed out and not processed:
+     * after three rounds the import pauses instead of using their attempts up.
+     */
+    function answerUnreadable() {
+        unreadableInARow++;
+        if (unreadableInARow >= 3) {
+            pauseImport('unreadablePaused', 0);
+            return;
+        }
+        showServerNote('unreadable', 0);
+        setTimeout(function() {
+            if (isProcessingQueue) {
+                verifyQueueCompletion();
+            }
+        }, WAIT_POLL_MS);
+    }
+
+    function pauseImport(note, httpStatus) {
+        isProcessingQueue = false;
+        waitingInFlight = 0;
+        if (typeof stopEntriesPolling === 'function') {
+            stopEntriesPolling();
+        }
+        showServerNote(note, httpStatus);
+    }
+
+    /**
+     * A line under the card's progress about the server itself (plan 2704af); the next progress redraw
+     * replaces it.
+     */
+    function showServerNote(kind, httpStatus) {
+        const text = window.mxchatQueueText || {};
+        const fallback = {
+            unreachable: 'The server is not answering (%s). Trying again shortly.',
+            paused: 'The server is not answering (%s). The import is paused: reload this page to go on with it.',
+            unreadable: 'The answer from the server could not be read. Trying again shortly.',
+            unreadablePaused: 'The answers from the server could not be read. The import is paused: reload this page to go on with it.'
+        };
+        const reason = httpStatus ? 'HTTP ' + httpStatus : (text.noConnection || 'no connection');
+        const title = currentQueueType === 'pdf' ? 'PDF Processing' : (currentQueueType === 'document' ? 'Document Processing' : 'Sitemap Processing');
+        const $card = $('.mxchat-status-card:contains("' + title + '")');
+        $card.find('.mxchat-status-waiting-note, .mxchat-status-server-note').remove();
+        $card.find('.mxchat-status-details').append(
+            $('<p class="mxchat-status-server-note" role="status"></p>').text((text[kind] || fallback[kind]).replace('%s', reason))
+        );
+    }
+
+    /**
+     * Requests that did not finish and why, as the server sums them up (plan 2704af). Text only.
+     */
+    function queueProblemsHtml(problems) {
+        if (!problems || !Array.isArray(problems.lines) || problems.lines.length === 0) {
+            return '';
+        }
+        let html = '<div class="mxch-notice mxch-notice-warning mxch-notice-block mxchat-queue-problems">';
+        html += '<svg class="mxch-notice-icon" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3Z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>';
+        html += '<div class="mxch-notice-body"><strong>' + escapeQueueText(problems.title) + '</strong>';
+        problems.lines.forEach(function(line) {
+            html += '<p>' + escapeQueueText(line) + '</p>';
+        });
+        if (problems.advice) {
+            html += '<p>' + escapeQueueText(problems.advice) + '</p>';
+        }
+        return html + '</div></div>';
+    }
+
+    /**
+     * Process the next batch of items (5 at a time, fewer while the server struggles)
      */
     function processNextBatch() {
         if (!isProcessingQueue) {
@@ -222,17 +412,17 @@ function checkForActiveQueues() {
         }
 
         // Fetch the next batch of items
+        const asked = BATCH_STEPS[batchStep];
         const fetchPromises = [];
 
-        for (let i = 0; i < BATCH_SIZE; i++) {
-            const promise = $.ajax({
-                url: ajaxurl,
-                type: 'POST',
-                data: {
-                    action: 'mxchat_get_next_queue_item',
-                    nonce: mxchatAdmin.queue_nonce,
-                    queue_id: currentQueueId
-                }
+        for (let i = 0; i < asked; i++) {
+            const promise = queueCall({
+                action: 'mxchat_get_next_queue_item',
+                nonce: mxchatAdmin.queue_nonce,
+                queue_id: currentQueueId
+            }).catch(function(failure) {
+                // The others may have been handed items: those are processed, not left behind (plan 2704af)
+                return { failure: failure };
             });
             fetchPromises.push(promise);
         }
@@ -243,9 +433,19 @@ function checkForActiveQueues() {
             const items = [];
             let queueComplete = false;
             let queueWaiting = false;
+            let lostCalls = 0;
+            let failure = null;
 
             for (let response of responses) {
-                if (response.success && response.data && response.data.item) {
+                if (response.failure) {
+                    // One that was not answered at all says more than one that could not be read
+                    if (!response.failure.unreadable) {
+                        lostCalls++;
+                    }
+                    if (!failure || failure.unreadable) {
+                        failure = response.failure;
+                    }
+                } else if (response.success && response.data && response.data.item) {
                     items.push(response.data.item);
                 } else if (response.data && response.data.wait) {
                     // Rows of this queue are still in flight elsewhere (plan 15eaa6)
@@ -258,7 +458,9 @@ function checkForActiveQueues() {
             // No items to process: done only when the server says so and nothing is in flight;
             // otherwise check the queue, which waits for rows still in flight (plan 15eaa6)
             if (items.length === 0) {
-                if (queueComplete && !queueWaiting) {
+                if (failure) {
+                    queueCallFailed(failure);
+                } else if (queueComplete && !queueWaiting) {
                     handleQueueComplete();
                 } else {
                     verifyQueueCompletion();
@@ -268,21 +470,33 @@ function checkForActiveQueues() {
 
             // Items again: nothing to wait for (plan 15eaa6)
             waitingInFlight = 0;
+            unreadableInARow = 0;
 
             // Process all items in this batch simultaneously
+            const batchStarted = Date.now();
             const processPromises = items.map(item => processQueueItem(item));
 
             // Wait for all items to finish processing
-            Promise.all(processPromises).then(function() {
+            Promise.all(processPromises).then(function(outcomes) {
+                // Requests that did not come back, and how long the batch took, set the pace (plan 2704af).
+                // A sitemap batch waits for the pages it fetches: that says nothing about this server.
+                // Only a server that did not take or finish a request gets a breather; one whose PHP
+                // stopped with an error (a quick HTTP 500, the reason is on the row) goes on at once, fewer at a time.
+                const lost = lostCalls > 0 || outcomes.indexOf('lost') !== -1;
+                const died = outcomes.indexOf('died') !== -1;
+                const slow = currentQueueType !== 'sitemap' && Date.now() - batchStarted > SLOW_BATCH_MS;
+                adaptBatchSize(lost || died || slow);
+                lostInARow = lost ? lostInARow + 1 : 0;
+
                 // Update progress after batch completes
                 updateQueueProgress();
 
-                // If we got fewer items than batch size, queue might be done
-                if (items.length < BATCH_SIZE || queueComplete) {
-                    verifyQueueCompletion();
+                // If we got fewer items than asked for, queue might be done
+                if (items.length < asked || queueComplete) {
+                    continueAfterPause(verifyQueueCompletion);
                 } else {
                     // Process next batch immediately
-                    processNextBatch();
+                    continueAfterPause(processNextBatch);
                 }
             }).catch(function(error) {
                 console.error('MxChat: Error processing batch:', error);
@@ -309,15 +523,11 @@ function checkForActiveQueues() {
     function verifyQueueCompletion() {
         //console.log('MxChat: Verifying queue completion status...');
         
-        $.ajax({
-            url: ajaxurl,
-            type: 'POST',
-            data: {
-                action: 'mxchat_get_queue_status',
-                nonce: mxchatAdmin.queue_nonce,
-                queue_id: currentQueueId
-            },
-            success: function(response) {
+        queueCall({
+            action: 'mxchat_get_queue_status',
+            nonce: mxchatAdmin.queue_nonce,
+            queue_id: currentQueueId
+        }).then(function(response) {
                 if (response.success) {
                     const status = response.data;
                     
@@ -339,12 +549,9 @@ function checkForActiveQueues() {
                     //console.log('MxChat: Could not verify queue status, assuming complete');
                     handleQueueComplete();
                 }
-            },
-            error: function() {
-                // Can't verify, assume complete to prevent infinite loop
-                //console.log('MxChat: Network error verifying queue, assuming complete');
-                handleQueueComplete();
-            }
+        }, function(failure) {
+            // No answer says nothing about the queue: it used to be reported complete here (plan 2704af)
+            queueCallFailed(failure);
         });
     }
     
@@ -391,16 +598,20 @@ function checkForActiveQueues() {
 
     /**
      * Process a single queue item
-     * Returns a Promise that resolves when processing is complete
+     * Returns a Promise that resolves when processing is complete: 'done', 'failed' (the server said
+     * why), 'died' (PHP stopped with an error: HTTP 500) or 'lost' (no answer came back)
      */
     function processQueueItem(item) {
+        const started = Date.now();
         return $.ajax({
             url: ajaxurl,
             type: 'POST',
+            timeout: REQUEST_TIMEOUT_MS,
             data: {
                 action: 'mxchat_process_queue_item',
                 nonce: mxchatAdmin.queue_nonce,
                 item_id: item.id,
+                attempt: item.attempt, // whose claim this is: a late request cannot speak for a newer one (plan 2704af)
                 item_type: item.type,
                 item_data: item.data,
                 bot_id: item.bot_id
@@ -409,17 +620,35 @@ function checkForActiveQueues() {
             if (response.success) {
                 // Item processed successfully
                 //console.log('MxChat: Item processed successfully:', item.id);
-                return true;
+                return 'done';
             } else {
                 // Item failed but we KEEP GOING
                 console.warn('MxChat: Item processing failed (will continue):', item.type, item.id);
                 console.warn('MxChat: Error details:', response.data);
-                return false;
+                return 'failed';
             }
         }).catch(function(xhr, status, error) {
-            // Network error - log it but KEEP GOING
+            // Network error - log it but KEEP GOING, and tell the server what was seen (plan 2704af)
             console.error('MxChat: AJAX/Network error processing item:', item.id, error);
-            return false;
+            const httpStatus = (xhr && xhr.status) || 0;
+            let kind = httpStatus ? 'http' : 'network';
+            if (status === 'timeout') {
+                kind = 'timeout';
+            } else if (status === 'parsererror') {
+                // An answer came, with something printed in front of it: not a server that cannot keep up
+                kind = 'parse';
+            }
+            failedReports.push({
+                id: item.id,
+                attempt: item.attempt,
+                status: httpStatus,
+                seconds: Math.round((Date.now() - started) / 1000),
+                kind: kind
+            });
+            if (kind === 'parse') {
+                return 'failed';
+            }
+            return httpStatus === 500 && Date.now() - started < DEAD_QUICK_MS ? 'died' : 'lost';
         });
     }
     
@@ -427,15 +656,11 @@ function checkForActiveQueues() {
      * Update queue progress (fetches latest stats)
      */
     function updateQueueProgress() {
-        $.ajax({
-            url: ajaxurl,
-            type: 'POST',
-            data: {
-                action: 'mxchat_get_queue_status',
-                nonce: mxchatAdmin.queue_nonce,
-                queue_id: currentQueueId
-            },
-            success: function(response) {
+        queueCall({
+            action: 'mxchat_get_queue_status',
+            nonce: mxchatAdmin.queue_nonce,
+            queue_id: currentQueueId
+        }).then(function(response) {
                 if (response.success) {
                     const status = response.data;
                     
@@ -450,7 +675,8 @@ function checkForActiveQueues() {
                     // A redraw that lands after the queue started waiting keeps the note (plan 15eaa6)
                     appendWaitingNote();
                 }
-            }
+        }, function() {
+            // Only a redraw: the next one tries again
         });
     }
     
@@ -471,15 +697,11 @@ function checkForActiveQueues() {
         refreshKnowledgeBaseTable();
 
         // Get final status with error details
-        $.ajax({
-            url: ajaxurl,
-            type: 'POST',
-            data: {
-                action: 'mxchat_get_queue_status',
-                nonce: mxchatAdmin.queue_nonce,
-                queue_id: currentQueueId
-            },
-            success: function(response) {
+        queueCall({
+            action: 'mxchat_get_queue_status',
+            nonce: mxchatAdmin.queue_nonce,
+            queue_id: currentQueueId
+        }).then(function(response) {
                 if (response.success) {
                     const status = response.data;
                     
@@ -513,11 +735,9 @@ function checkForActiveQueues() {
                     // Couldn't get final status, just show generic completion
                     showNotification('success', 'Processing completed! Refresh page to see final results.');
                 }
-            },
-            error: function() {
-                // Error getting final status
-                showNotification('success', 'Processing completed! Refresh page to see final results.');
-            }
+        }, function() {
+            // Error getting final status
+            showNotification('success', 'Processing completed! Refresh page to see final results.');
         });
     }
     
@@ -565,6 +785,7 @@ function checkForActiveQueues() {
         }
         
         detailsHtml += '</div>';
+        detailsHtml += queueProblemsHtml(status.problems);
         
         // Add error details if there are failures (NO RETRY BUTTON)
         if (status.failed > 0 && status.failed_items && status.failed_items.length > 0) {
@@ -642,6 +863,7 @@ function checkForActiveQueues() {
         }
         
         detailsHtml += '</div>';
+        detailsHtml += queueProblemsHtml(status.problems);
         
         // Add error details if there are failures (NO RETRY BUTTON)
         if (status.failed > 0 && status.failed_items && status.failed_items.length > 0) {
@@ -780,6 +1002,7 @@ function checkForActiveQueues() {
         }
         
         detailsHtml += '<p><strong>Status:</strong> Processing</p>';
+        detailsHtml += queueProblemsHtml(status.problems);
         
         $card.find('.mxchat-status-details').html(detailsHtml);
     }
@@ -810,6 +1033,7 @@ function checkForActiveQueues() {
         }
         
         detailsHtml += '<p><strong>Status:</strong> Processing</p>';
+        detailsHtml += queueProblemsHtml(status.problems);
         
         $card.find('.mxchat-status-details').html(detailsHtml);
     }
@@ -947,6 +1171,7 @@ function checkForActiveQueues() {
             total: total,
             completed: Math.max(0, processed - failed),
             failed: failed,
+            problems: status.problems,
             failed_items: list.map(function(item) {
                 const data = isPdf ? { pdf_url: item.url, page_number: item.page } : { url: item.url };
                 if (!isPdf && item.page) {
@@ -970,7 +1195,7 @@ function checkForActiveQueues() {
                 attempts: item.attempts
             };
         });
-        return { total: status.total, completed: status.completed, failed: status.failed, rows: rows };
+        return { total: status.total, completed: status.completed, failed: status.failed, rows: rows, problems: status.problems };
     }
 
     /**
@@ -981,7 +1206,7 @@ function checkForActiveQueues() {
         const rows = (status.failed_chunks_list || []).map(function(item) {
             return { chunk: item.chunk, error: item.error, attempts: item.retries };
         });
-        return { total: status.total_chunks, completed: Number(status.processed_chunks || 0) - failed, failed: failed, rows: rows };
+        return { total: status.total_chunks, completed: Number(status.processed_chunks || 0) - failed, failed: failed, rows: rows, problems: status.problems };
     }
 
     /**
@@ -1004,6 +1229,7 @@ function checkForActiveQueues() {
             detailsHtml += '<p class="error-count"><strong>Failed chunks:</strong> ' + status.failed + '</p>';
         }
         detailsHtml += '<p><strong>Status:</strong> Processing</p>';
+        detailsHtml += queueProblemsHtml(status.problems);
 
         $card.find('.mxchat-status-details').html(detailsHtml);
     }
@@ -1044,6 +1270,7 @@ function checkForActiveQueues() {
             detailsHtml += '<p style="margin: 5px 0; color: #cf222e;"><strong>Failed:</strong> ' + failed + '</p>';
         }
         detailsHtml += '</div>';
+        detailsHtml += queueProblemsHtml(result.problems);
 
         if (failed > 0 && result.rows && result.rows.length > 0) {
             detailsHtml += '<div class="mxchat-error-summary" style="background: #fff3cd; border-left: 4px solid #ffc107; padding: 15px; margin-top: 15px;">';

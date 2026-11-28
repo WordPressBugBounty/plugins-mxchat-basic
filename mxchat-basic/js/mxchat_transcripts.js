@@ -367,6 +367,9 @@ jQuery(document).ready(function($) {
                         // stats) — invalidate it so switching tabs re-fetches instead of
                         // showing stale "active lead" rows.
                         invalidateLeadsData();
+
+                        // Their questions leave the Unanswered list too (plan 5ea6e4).
+                        document.dispatchEvent(new CustomEvent('mxch:chats-deleted'));
                     } else if (jsonResponse.error) {
                         alert('Error: ' + jsonResponse.error);
                     }
@@ -527,9 +530,37 @@ jQuery(document).ready(function($) {
     // Conversation Panel
     // ==========================================================================
 
+    // A message to point out once its conversation is drawn (plan 5ea6e4).
+    let pointOutMessage = 0;
+
+    // The Unanswered section opens a chat here, on the visitor's question, and a
+    // reply's match details. Events rather than functions: this closure keeps its
+    // own, and a page without that section never fires them (plan 5ea6e4).
+    document.addEventListener('mxch:open-chat', function(e) {
+        const detail = e.detail || {};
+        if (!detail.session) return;
+        $('.mxch-nav-link[data-target="all-chats"]').trigger('click');
+        setTimeout(function() {
+            $('.mxch-chat-item').removeClass('active').filter(function() {
+                return $(this).attr('data-session-id') === String(detail.session);
+            }).addClass('active');
+            selectChat(String(detail.session));
+            pointOutMessage = parseInt(detail.message, 10) || 0;
+            showMobileConversationPanel();
+        }, 30);
+    });
+
+    document.addEventListener('mxch:open-context', function(e) {
+        const messageId = e.detail ? parseInt(e.detail.message, 10) : 0;
+        if (messageId) {
+            openRagContextModal(messageId);
+        }
+    });
+
     // Select and load a chat conversation
     function selectChat(sessionId) {
         currentSessionId = sessionId;
+        pointOutMessage = 0;
 
         // Reset translation state when selecting new chat
         if (typeof resetTranslationState === 'function') {
@@ -756,6 +787,15 @@ jQuery(document).ready(function($) {
         // Scroll to bottom
         const $area = $('#mxch-messages-area');
         $area.scrollTop($area[0].scrollHeight);
+
+        // Or to the question it was opened for (plan 5ea6e4).
+        if (pointOutMessage) {
+            const $message = $area.find('.mxch-message[data-message-id="' + pointOutMessage + '"]').first();
+            pointOutMessage = 0;
+            if ($message.length) {
+                $message.addClass('is-pointed-out')[0].scrollIntoView({ block: 'center' });
+            }
+        }
 
         // Attach RAG link handlers
         $('.mxch-rag-link').on('click', function(e) {
@@ -1142,6 +1182,10 @@ jQuery(document).ready(function($) {
         html += '<div class="mxch-rag-summary-item"><span class="mxch-rag-label">Documents Checked:</span> <span class="mxch-rag-value">' + (data.total_documents_checked || 0) + '</span></div>';
         if (hybridOn) {
             html += '<div class="mxch-rag-summary-item"><span class="mxch-rag-label">Retrieval:</span> <span class="mxch-rag-value">Hybrid</span></div>';
+        }
+        // Which keyword search ran on a Pinecone document index (plan e758fd).
+        if (data.keyword_search) {
+            html += '<div class="mxch-rag-summary-item"><span class="mxch-rag-value">' + escapeHtml(String(data.keyword_search)) + '</span></div>';
         }
         html += '</div>';
 

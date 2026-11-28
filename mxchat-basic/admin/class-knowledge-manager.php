@@ -34,6 +34,15 @@ class MxChat_Knowledge_Manager {
     private $pattern_resync_queue = array();
     private $pattern_resync_hooked = false;
 
+    // Synced patterns force-deleted this request whose pages were looked up while the pattern
+    // still existed (plan 171aa2): pattern id => post ids, for the shutdown re-sync.
+    private $pattern_resync_captured = array();
+
+    // Synced patterns changed this request on a large site (plan 171aa2): pattern id => array(job
+    // revision, $index_seq when it changed). Their job and event are written; at shutdown a short
+    // look may find that only a handful of pages use the pattern, which are then re-synced at once.
+    private $pattern_resync_look = array();
+
     // Post id => $index_seq of its last auto-sync write this request, so a page written
     // AFTER a pattern changed (it already carries the new text) is not embedded again by
     // that pattern's re-sync, while a page written BEFORE it still is (plan 3f95de).
@@ -53,6 +62,13 @@ class MxChat_Knowledge_Manager {
     // Re-import tool builds one entry's routes, so a page is fetched once, not once per route.
     // Null at every other time: a later save in the same process fetches the page again.
     private $rendered_page_memo = null;
+
+    // The queue item in this request's hands, so that the shutdown handler can write down why the
+    // request died (plan 2704af); null when there is none. The block of memory is let go first, so
+    // the handler can still work after an out of memory error.
+    private $queue_item_run = null;
+    private $queue_item_reserve = null;
+    private $queue_item_hooked = false;
 
     /**
      * Constructor - Register hooks for content processing
@@ -154,6 +170,12 @@ private function mxchat_init_hooks() {
     add_action('wp_ajax_mxchat_kb_reimport', array($this, 'ajax_mxchat_kb_reimport'));
 
     add_action('wp_ajax_mxchat_mark_queue_complete', array($this, 'ajax_mxchat_mark_queue_complete'));
+
+    // The text read from a PDF once for all its pages (plan 2704af): leftovers of abandoned imports,
+    // and everything on deactivation (which always comes before an uninstall).
+    add_action('mxchat_pdf_text_sweep', array($this, 'mxchat_pdf_text_sweep'));
+    register_deactivation_hook(dirname(dirname(__FILE__)) . '/mxchat-basic.php', array($this, 'mxchat_pdf_text_remove_all'));
+    add_action('admin_enqueue_scripts', array($this, 'mxchat_localize_queue_text'), 20);
 
     // WooCommerce product hooks (if WooCommerce is active)
     if (class_exists('WooCommerce')) {
@@ -588,7 +610,9 @@ public function mxchat_handle_pdf_file_submission() {
     // Validate MIME type
     $finfo = finfo_open(FILEINFO_MIME_TYPE);
     $mime_type = finfo_file($finfo, $file['tmp_name']);
-    finfo_close($finfo);
+    if (PHP_VERSION_ID < 80100) {
+        finfo_close($finfo); // a resource before PHP 8.1; an object freed by itself since, and the call is deprecated from 8.5
+    }
 
     if ($mime_type !== 'application/pdf') {
         set_transient('mxchat_admin_notice_error',
@@ -795,7 +819,9 @@ public function mxchat_handle_document_file_submission() {
 
     $finfo = finfo_open(FILEINFO_MIME_TYPE);
     $mime_type = finfo_file($finfo, $file['tmp_name']);
-    finfo_close($finfo);
+    if (PHP_VERSION_ID < 80100) {
+        finfo_close($finfo); // a resource before PHP 8.1; an object freed by itself since, and the call is deprecated from 8.5
+    }
 
     // Per-extension MIME expectations. finfo commonly reports .docx as
     // application/zip (it IS a Zip container) and .md as plain text.
@@ -2349,7 +2375,9 @@ private function mxchat_inline_referenced_content($content, $depth = 0, $chain =
         $next = $chain;
         $next[] = $id;
         $r = new ReflectionMethod($self, 'mxchat_inline_referenced_content');
-        $r->setAccessible(true);
+        if (PHP_VERSION_ID < 80100) {
+            $r->setAccessible(true); // needed before PHP 8.1, deprecated from 8.5
+        }
         return "\n" . $r->invokeArgs($self, array($text, $depth + 1, $next, &$budget)) . "\n";
     };
 
@@ -2970,6 +2998,10 @@ private function mxchat_get_queue_status_data($queue_id, $type = 'sitemap') {
     
     $last_update_text = $last_update ? human_time_diff($last_update, time()) . ' ' . __('ago', 'mxchat') : __('Just now', 'mxchat');
     
+    // Requests of this queue that did not finish, only when there are any (plan 2704af).
+    $problems = $this->mxchat_queue_problems($queue_id);
+    $extra = $problems === null ? array() : array('problems' => $problems);
+
     // Format based on type
     if ($type === 'document') {
         // A long document imported a chunk at a time (plan 15eaa6).
@@ -2985,7 +3017,7 @@ private function mxchat_get_queue_status_data($queue_id, $type = 'sitemap') {
             'document_url' => $source_url,
             'document_name' => MxChat_Utils::is_upload_source($source_url) ? MxChat_Utils::upload_source_name($source_url) : $source_url,
             'queue_id' => $queue_id
-        );
+        ) + $extra;
     }
     if ($type === 'pdf') {
         return array(
@@ -2998,7 +3030,7 @@ private function mxchat_get_queue_status_data($queue_id, $type = 'sitemap') {
             'failed_pages_list' => $failed_items,
             'pdf_url' => $source_url,
             'queue_id' => $queue_id
-        );
+        ) + $extra;
     } else {
         return array(
             'total_urls' => $total,
@@ -3010,7 +3042,7 @@ private function mxchat_get_queue_status_data($queue_id, $type = 'sitemap') {
             'failed_urls_list' => $failed_items,
             'sitemap_url' => $source_url,
             'queue_id' => $queue_id
-        );
+        ) + $extra;
     }
 }
 
@@ -3021,6 +3053,13 @@ private function mxchat_get_queue_status_data($queue_id, $type = 'sitemap') {
  * @return array Array with 'sitemap_status', 'pdf_status', and 'is_processing' keys
  */
 public function mxchat_get_processing_statuses() {
+    // Text kept from PDFs of abandoned imports, where WP-Cron does not get to it (plan 2704af)
+    $sweep = wp_next_scheduled('mxchat_pdf_text_sweep');
+    if ($sweep && $sweep < time() - HOUR_IN_SECONDS) {
+        wp_clear_scheduled_hook('mxchat_pdf_text_sweep');
+        $this->mxchat_pdf_text_sweep();
+    }
+
     // The transient, else the newest unfinished queue (plan 495b92)
     $sitemap_queue_id = $this->mxchat_get_active_queue_id('sitemap');
     $pdf_queue_id = $this->mxchat_get_active_queue_id('pdf');
@@ -4399,6 +4438,9 @@ public function mxchat_stop_processing() {
             array('%s', '%s')
         );
         
+        // Text read from PDFs found in the sitemap (plan 2704af).
+        $this->mxchat_pdf_text_delete($sitemap_queue_id);
+
         delete_transient('mxchat_active_queue_sitemap');
         delete_transient('mxchat_last_sitemap_url');
     }
@@ -4429,6 +4471,9 @@ public function mxchat_stop_processing() {
         if ($pdf_path && file_exists($pdf_path)) {
             wp_delete_file($pdf_path);
         }
+        // And the text read from it, after the file: a request still reading the PDF looks for the
+        // file once it has written its text, and takes the text away again (plan 2704af).
+        $this->mxchat_pdf_text_delete($pdf_queue_id);
         
         delete_transient('mxchat_active_queue_pdf');
         delete_transient('mxchat_last_pdf_url');
@@ -8766,14 +8811,14 @@ private function mxchat_is_auto_sync_enabled($post_type) {
  *
  * Nothing happens unless the pattern is published and its post_content changed, or it
  * has just been published: the import reads no draft pattern, and a save that leaves the
- * text alone changes no page's entry. The pages come from mxchat_find_pattern_users()
- * (Auto-Sync on for their post type, published, deduplicated, capped) and are re-synced
- * through mxchat_index_published_post(), the routine a save of the page runs, so each
- * entry is what that save would write. Up to a handful of pages
- * (mxchat_pattern_resync_inline_max, default 5) are re-synced at shutdown of this
- * request; more are written to a job and re-synced by a single-event cron
- * (mxchat_pattern_resync) in batches (M6, mxchat_run_pattern_resync_batch), so the
- * pattern editor's save stays fast and no cron request runs long.
+ * text alone changes no page's entry. The pages (Auto-Sync on for their post type,
+ * published, deduplicated, capped) are found and re-synced by a single-event cron
+ * (mxchat_pattern_resync) in batches (M6, mxchat_run_pattern_resync_batch; since plan
+ * 171aa2 it looks for them too), so the pattern editor's save stays fast and no cron
+ * request runs long. Each goes through mxchat_index_published_post(), the routine a save
+ * of the page runs, so each entry is what that save would write. On a small site a
+ * pattern used by a handful of pages (mxchat_pattern_resync_inline_max, default 5) is
+ * re-synced at shutdown of this request instead.
  *
  * @param int     $pattern_id
  * @param WP_Post $post_after
@@ -8831,34 +8876,81 @@ public function mxchat_handle_pattern_delete($post_id, $post = null) {
     if (!($post instanceof WP_Post) || $post->post_type !== 'wp_block' || $post->post_status !== 'publish') {
         return;
     }
-    $this->mxchat_queue_pattern_resync((int) $post->ID);
+    $this->mxchat_queue_pattern_resync((int) $post->ID, true);
 }
 
 /**
  * Re-sync the pages that use a synced pattern (plan 3f95de; shared by the edit, unpublish and
  * delete hooks since plan 63a2e8): a handful inline at shutdown, more through the cron job.
  *
- * @param int $pattern_id
+ * Since plan 171aa2 the save does not look for the pages. Finding them reads the content of every
+ * published post, which on a large site took seconds and a lot of memory inside the save, so the
+ * save writes a job with no pages in it yet plus one event, and the first cron batch looks. Two
+ * cases are still settled right here:
+ *   - a small site (PATTERN_RESYNC_INLINE_POSTS), where a COUNT on the same LIKE says whether
+ *     only a handful of pages can be involved: those are re-synced at shutdown, as before;
+ *   - a delete, which captures the pages while the pattern still exists.
+ * On a larger site the job and its event are in place when the save ends, and shutdown gets half a
+ * second to find out that only a handful of pages use the pattern (mxchat_pattern_resync_try): then
+ * they are re-synced there and the event is not needed, so a site whose WP-Cron does not run keeps
+ * them up to date too.
+ *
+ * @param int  $pattern_id
+ * @param bool $deleting   True from before_delete_post.
  */
-private function mxchat_queue_pattern_resync($pattern_id) {
+private function mxchat_queue_pattern_resync($pattern_id, $deleting = false) {
     $pattern_id = (int) $pattern_id;
-    $found      = $this->mxchat_find_pattern_users($pattern_id);
-    if (empty($found['ids'])) {
+    $types      = $this->mxchat_pattern_user_types();
+    $cap        = max(0, (int) apply_filters('mxchat_pattern_resync_cap', 50, $pattern_id));
+    if ($pattern_id <= 0 || $cap === 0 || empty($types)) {
         return;
     }
-
     $inline_max = max(0, (int) apply_filters('mxchat_pattern_resync_inline_max', 5, $pattern_id));
-    if (count($found['ids']) > $inline_max) {
-        unset($this->pattern_resync_queue[$pattern_id]);
-        // A later edit replaces the job: every page is written again with the newest text.
-        $this->mxchat_pattern_resync_job_start($pattern_id, $found);
-        $this->mxchat_pattern_resync_schedule($pattern_id);
+
+    $search = null;
+    if ($deleting) {
+        // Ids only. With a type that keeps imported entries up to date only, the knowledge base
+        // is not asked here (that can be one request to the vector store per page): every user
+        // is captured and the cron batch sorts them out.
+        $search = $this->mxchat_pattern_search_new();
+        $search['unchecked'] = in_array(true, $types, true);
+        while (!$search['done']) {
+            $this->mxchat_pattern_search_chunk($pattern_id, $search, $cap);
+        }
+        $users = count($search['ids']);
+    } else {
+        $users = $inline_max > 0 ? $this->mxchat_pattern_users_count($pattern_id, $types) : null;
+    }
+    if ($users === 0) {
         return;
     }
 
-    // The latest change wins: a page written between two edits of the pattern in one
-    // request holds the first edit's text, so it is written again.
-    $this->pattern_resync_queue[$pattern_id] = $this->index_seq;
+    // The cap counts pages that will be written: unchecked users are only counted whole.
+    $unchecked = $search !== null && $search['unchecked'];
+    $handful   = $users !== null && ($unchecked ? $users <= min($cap, $inline_max) : min($users, $cap) <= $inline_max);
+    unset($this->pattern_resync_queue[$pattern_id], $this->pattern_resync_captured[$pattern_id], $this->pattern_resync_look[$pattern_id]);
+    if (!$handful) {
+        // A later edit replaces the job: every page is written again with the newest text.
+        if ($search !== null && !$unchecked) {
+            $this->mxchat_pattern_resync_job_start($pattern_id, $this->mxchat_pattern_search_found($search, $cap));
+        } else {
+            $job = $this->mxchat_pattern_resync_job_start($pattern_id, null, $search !== null ? $search['ids'] : null);
+        }
+        // Looked at again at shutdown: the event waits a little, so that both are not at it at once.
+        $look = $users === null && $inline_max > 0;
+        $this->mxchat_pattern_resync_schedule($pattern_id, $look ? 30 : 0);
+        if (!$look) {
+            return;
+        }
+        $this->pattern_resync_look[$pattern_id] = array($job['rev'], $this->index_seq);
+    } else {
+        // The latest change wins: a page written between two edits of the pattern in one
+        // request holds the first edit's text, so it is written again.
+        $this->pattern_resync_queue[$pattern_id] = $this->index_seq;
+        if ($search !== null) {
+            $this->pattern_resync_captured[$pattern_id] = array_slice($search['ids'], 0, $cap);
+        }
+    }
     if (!$this->pattern_resync_hooked) {
         $this->pattern_resync_hooked = true;
         add_action('shutdown', array($this, 'mxchat_run_pattern_resync_queue'));
@@ -8869,11 +8961,126 @@ private function mxchat_queue_pattern_resync($pattern_id) {
  * Shutdown: re-sync the pages of every synced pattern queued this request (plan 3f95de).
  */
 public function mxchat_run_pattern_resync_queue() {
-    $queue = $this->pattern_resync_queue;
-    $this->pattern_resync_queue = array();
+    $queue    = $this->pattern_resync_queue;
+    $captured = $this->pattern_resync_captured;
+    $look     = $this->pattern_resync_look;
+    $this->pattern_resync_queue    = array();
+    $this->pattern_resync_captured = array();
+    $this->pattern_resync_look     = array();
     foreach ($queue as $pattern_id => $since) {
-        $this->mxchat_resync_pattern_users((int) $pattern_id, (int) $since);
+        $this->mxchat_resync_pattern_users((int) $pattern_id, (int) $since, isset($captured[$pattern_id]) ? $captured[$pattern_id] : null);
     }
+    $until = microtime(true) + self::PATTERN_LOOK_SECONDS;
+    foreach ($look as $pattern_id => $change) {
+        $this->mxchat_pattern_resync_try((int) $pattern_id, (string) $change[0], (int) $change[1], $until);
+    }
+}
+
+/**
+ * Shutdown, large site (plan 171aa2): re-sync the pattern's pages right here when a short look shows
+ * there is only a handful of them, then take the job and its event away. In any other case, and when
+ * a newer edit has written another job, everything is left to the event.
+ */
+private function mxchat_pattern_resync_try($pattern_id, $rev, $since, $until) {
+    $ids = $this->mxchat_pattern_users_quick($pattern_id, $until);
+    if ($ids === null) {
+        return;
+    }
+    $job = $this->mxchat_pattern_resync_job_get($pattern_id);
+    if ($job === null || $job['rev'] !== $rev) {
+        return; // the event was quicker, or the pattern was changed again
+    }
+    if (!empty($ids)) {
+        $this->mxchat_resync_pattern_users($pattern_id, $since, $ids);
+        $job = $this->mxchat_pattern_resync_job_get($pattern_id);
+        if ($job === null || $job['rev'] !== $rev) {
+            return;
+        }
+    }
+    delete_option(self::PATTERN_RESYNC_JOB . $pattern_id);
+    wp_clear_scheduled_hook('mxchat_pattern_resync', array($pattern_id));
+}
+
+/**
+ * The pages that use a synced pattern, when that can be told quickly and there is only a handful of
+ * them (plan 171aa2); null otherwise. The LIKE is run by the database over PATTERN_LOOK_SLICE posts
+ * at a time, taken off the type, status and date index, and the clock is read before every slice.
+ * Candidates are confirmed as they come (the LIKE also finds longer ids), so the first page too many
+ * ends it, which for a pattern many pages use is in the first slice; past PATTERN_LOOK_CANDIDATES of
+ * them there is no quick answer either. No post is loaded: their content is read directly, about
+ * PATTERN_SEARCH_BYTES at a time.
+ *
+ * @return int[]|null
+ */
+private function mxchat_pattern_users_quick($pattern_id, $until) {
+    global $wpdb;
+    $types = array_keys($this->mxchat_pattern_user_types());
+    $cap   = max(0, (int) apply_filters('mxchat_pattern_resync_cap', 50, $pattern_id));
+    $most  = max(0, (int) apply_filters('mxchat_pattern_resync_inline_max', 5, $pattern_id));
+    if (empty($types) || $cap === 0 || $most === 0 || microtime(true) >= $until) {
+        return null;
+    }
+    // The patterns themselves are few on almost every site; where they are not, no quick answer.
+    $patterns = (int) $wpdb->get_var($wpdb->prepare(
+        "SELECT COUNT(*) FROM (SELECT ID FROM {$wpdb->posts} WHERE post_type = 'wp_block' AND post_status = 'publish' LIMIT %d) few",
+        self::PATTERN_RESYNC_INLINE_POSTS + 1
+    ));
+    if ($patterns > self::PATTERN_RESYNC_INLINE_POSTS || $wpdb->last_error !== '') {
+        return null;
+    }
+    $shapes  = $this->mxchat_reference_shapes();
+    $targets = $this->mxchat_pattern_targets($pattern_id, $shapes);
+    list($where, $params) = $this->mxchat_pattern_reference_where($targets, $shapes);
+    $ids    = array();
+    $looked = 0;
+    foreach ($types as $type) {
+        $date = null;
+        $last = 0;
+        do {
+            if (microtime(true) >= $until) {
+                return null;
+            }
+            $after = $date === null ? '' : $wpdb->prepare(' AND post_date >= %s AND (post_date > %s OR ID > %d)', $date, $date, $last);
+            $slice = $wpdb->get_results($wpdb->prepare(
+                "SELECT ID, post_date FROM {$wpdb->posts} WHERE post_type = %s AND post_status = 'publish'",
+                $type
+            ) . $after . ' ORDER BY post_date ASC, ID ASC LIMIT ' . self::PATTERN_LOOK_SLICE);
+            // A query the database refused is not "no page": then the event looks.
+            if (!is_array($slice) || $wpdb->last_error !== '') {
+                return null;
+            }
+            if (empty($slice)) {
+                break;
+            }
+            $end   = end($slice);
+            $date  = $end->post_date;
+            $last  = (int) $end->ID;
+            $found = $wpdb->get_results($wpdb->prepare(
+                "SELECT ID, LENGTH(post_content) AS content_bytes FROM {$wpdb->posts} WHERE ID IN (" . implode(',', array_map('intval', wp_list_pluck($slice, 'ID'))) . ") AND ({$where})",
+                $params
+            ));
+            if (!is_array($found) || $wpdb->last_error !== '') {
+                return null;
+            }
+            for ($i = 0; $i < count($found); $i += count($group)) {
+                $group    = $this->mxchat_pattern_content_group($found, $i);
+                $contents = $this->mxchat_pattern_contents($group);
+                foreach ($group as $id) {
+                    if (!isset($contents[$id])) {
+                        return null;
+                    }
+                    if ($this->mxchat_content_uses($contents[$id], $id, $targets, $shapes)) {
+                        $ids[] = $id;
+                    }
+                    if (count($ids) > $most || ++$looked > self::PATTERN_LOOK_CANDIDATES) {
+                        return null;
+                    }
+                }
+            }
+        } while (count($slice) === self::PATTERN_LOOK_SLICE);
+    }
+    sort($ids);
+    return array_slice($ids, 0, $cap);
 }
 
 /** Option prefix of a synced pattern's cron re-sync job (M6); the pattern id follows. */
@@ -8882,11 +9089,30 @@ const PATTERN_RESYNC_JOB = 'mxchat_pattern_resync_job_';
 /** Seconds after which a request's pattern re-sync batches start no further page (M6). */
 const PATTERN_RESYNC_SECONDS = 15;
 
+/** Published posts of the synced types up to which a save may count a pattern's users (plan 171aa2). */
+const PATTERN_RESYNC_INLINE_POSTS = 300;
+
+/** Seconds shutdown may look for the pages of the patterns a request changed on a large site (plan 171aa2). */
+const PATTERN_LOOK_SECONDS = 0.5;
+
+/** Posts that look takes at a time (plan 171aa2). */
+const PATTERN_LOOK_SLICE = 50;
+
+/** Candidates that look reads the content of, over all slices (plan 171aa2). */
+const PATTERN_LOOK_CANDIDATES = 30;
+
+/** Candidates the search for a pattern's users takes at a time (plan 171aa2). */
+const PATTERN_SEARCH_CHUNK = 100;
+
+/** Bytes of post content that search holds in memory at a time, one post at least (plan 171aa2). */
+const PATTERN_SEARCH_BYTES = 1048576;
+
 /**
  * The cron route of the synced-pattern re-sync, one batch per event (M6).
  *
- * The save that changed the pattern wrote a job: the pages that use it (at most
- * mxchat_pattern_resync_cap, default 50) and a revision. Each event re-syncs the next pages
+ * The save that changed the pattern wrote a job: a revision and, on a delete, the pages that use
+ * it. An edit leaves the pages out and the first event looks for them (plan 171aa2,
+ * mxchat_pattern_resync_search; at most mxchat_pattern_resync_cap, default 50). Each event re-syncs the next pages
  * of the job, at most mxchat_pattern_resync_batch (default 10) and only while the request has
  * spent under PATTERN_RESYNC_SECONDS on these batches, so a cron request stays well inside a
  * 30 second time limit (one tiny page costs about 0.7 s on InstaWP: a page read and an
@@ -8909,11 +9135,7 @@ public function mxchat_run_pattern_resync_batch($pattern_id) {
     }
     $job = $this->mxchat_pattern_resync_job_get($pattern_id);
     if ($job === null) {
-        $found = $this->mxchat_find_pattern_users($pattern_id);
-        if (empty($found['ids'])) {
-            return 0;
-        }
-        $job = $this->mxchat_pattern_resync_job_start($pattern_id, $found);
+        $job = $this->mxchat_pattern_resync_job_start($pattern_id, null);
     }
     if ($this->pattern_resync_until === null) {
         $this->pattern_resync_until = microtime(true) + self::PATTERN_RESYNC_SECONDS;
@@ -8922,6 +9144,15 @@ public function mxchat_run_pattern_resync_batch($pattern_id) {
 
     // Before any page is written: the rest of the job already has its event.
     $this->mxchat_pattern_resync_schedule($pattern_id);
+
+    if ($job['ids'] === null) {
+        $job = $this->mxchat_pattern_resync_search($pattern_id, $job);
+        // Null: no page uses the pattern, or a newer edit wrote a new job. No ids yet, or no time
+        // left for a page: the event scheduled above carries on.
+        if ($job === null || $job['ids'] === null || microtime(true) >= $this->pattern_resync_until) {
+            return 0;
+        }
+    }
 
     $synced  = 0;
     $written = 0;
@@ -8988,28 +9219,95 @@ private function mxchat_pattern_resync_job_get($pattern_id) {
     // Another request (a newer edit of the pattern) may have written it since this one read it.
     wp_cache_delete($name, 'options');
     $job = get_option($name, null);
-    return (is_array($job) && isset($job['ids'], $job['rev']) && is_array($job['ids'])) ? $job : null;
+    return (is_array($job) && isset($job['rev']) && array_key_exists('ids', $job) && ($job['ids'] === null || is_array($job['ids']))) ? $job : null;
 }
 
-/** Write a new job for a pattern's pages (M6): every page found, a new revision. */
-private function mxchat_pattern_resync_job_start($pattern_id, array $found) {
+/**
+ * Write a new job for a pattern (M6), a new revision: with every page found, or with no pages yet
+ * (plan 171aa2), in which case the first batch looks for them, among the given posts only when a
+ * delete captured them.
+ *
+ * @param int        $pattern_id
+ * @param array|null $found      mxchat_find_pattern_users() result, or null for "not looked yet".
+ * @param int[]|null $captured   Posts captured before a delete, not yet checked or capped.
+ */
+private function mxchat_pattern_resync_job_start($pattern_id, $found, $captured = null) {
     $job = array(
-        'ids'     => array_values(array_map('intval', $found['ids'])),
-        'total'   => count($found['ids']),
-        'capped'  => !empty($found['capped']),
-        'cap'     => (int) $found['cap'],
+        'ids'     => null,
+        'total'   => 0,
+        'capped'  => false,
+        'cap'     => 0,
         'rev'     => uniqid('', true),
         'started' => time(),
     );
+    if (is_array($found)) {
+        $job['ids']    = array_values(array_map('intval', $found['ids']));
+        $job['total']  = count($found['ids']);
+        $job['capped'] = !empty($found['capped']);
+        $job['cap']    = (int) $found['cap'];
+    } elseif (is_array($captured)) {
+        $job['search'] = $this->mxchat_pattern_search_new($captured);
+    }
     update_option(self::PATTERN_RESYNC_JOB . (int) $pattern_id, $job, false);
     return $job;
 }
 
-/** Schedule the pattern's re-sync event unless one is already waiting (M6). */
-private function mxchat_pattern_resync_schedule($pattern_id) {
+/**
+ * Cron: find the pages of a job that has none yet (plan 171aa2). Resumable: the search is saved
+ * after every chunk and stops when the request's time is up, and the next event goes on from
+ * there (with "Keep imported entries up to date only" each candidate is a knowledge base lookup,
+ * on Pinecone an HTTP request).
+ *
+ * @return array|null The job ('ids' null while the search is not finished); null when nothing
+ *                    uses the pattern (the job and its event are removed) or a newer edit has
+ *                    written another job, which is left alone.
+ */
+private function mxchat_pattern_resync_search($pattern_id, array $job) {
+    // Other patterns' batches used this request's time up: the next event looks.
+    if (microtime(true) >= $this->pattern_resync_until) {
+        return $job;
+    }
+    $name   = self::PATTERN_RESYNC_JOB . (int) $pattern_id;
+    $cap    = max(0, (int) apply_filters('mxchat_pattern_resync_cap', 50, $pattern_id));
+    $search = (isset($job['search']) && is_array($job['search'])) ? $job['search'] : $this->mxchat_pattern_search_new();
+    $search += $this->mxchat_pattern_search_new();
+
+    do {
+        $this->mxchat_pattern_search_chunk($pattern_id, $search, $cap, $this->pattern_resync_until);
+        $now = $this->mxchat_pattern_resync_job_get($pattern_id);
+        if ($now === null || $now['rev'] !== $job['rev']) {
+            return null;
+        }
+        if ($search['done']) {
+            break;
+        }
+        $job['search'] = $search;
+        update_option($name, $job, false);
+    } while (microtime(true) < $this->pattern_resync_until);
+
+    if (!$search['done']) {
+        return $job;
+    }
+    $found = $this->mxchat_pattern_search_found($search, $cap);
+    if (empty($found['ids'])) {
+        delete_option($name);
+        wp_clear_scheduled_hook('mxchat_pattern_resync', array((int) $pattern_id));
+        return null;
+    }
+    unset($job['search']);
+    $job['ids']    = $found['ids'];
+    $job['total']  = count($found['ids']);
+    $job['capped'] = $found['capped'];
+    $job['cap']    = $found['cap'];
+    update_option($name, $job, false);
+    return $job;
+}
+
+/** Schedule the pattern's re-sync event, in some seconds, unless one is already waiting (M6). */
+private function mxchat_pattern_resync_schedule($pattern_id, $delay = 0) {
     $args = array((int) $pattern_id);
     if (!wp_next_scheduled('mxchat_pattern_resync', $args)) {
-        wp_schedule_single_event(time(), 'mxchat_pattern_resync', $args);
+        wp_schedule_single_event(time() + (int) $delay, 'mxchat_pattern_resync', $args);
     }
 }
 
@@ -9022,11 +9320,15 @@ private function mxchat_pattern_resync_schedule($pattern_id) {
  * @param int|null $since      $index_seq when the pattern changed in this request: a page
  *                             auto-synced after that already carries the new text and is
  *                             not embedded again. Null: every page found.
+ * @param int[]|null $captured Pages captured before the pattern was deleted (plan 171aa2);
+ *                             null looks for them now.
  * @return int Pages re-synced.
  */
-public function mxchat_resync_pattern_users($pattern_id, $since = null) {
+public function mxchat_resync_pattern_users($pattern_id, $since = null, $captured = null) {
     $pattern_id = (int) $pattern_id;
-    $found      = $this->mxchat_find_pattern_users($pattern_id);
+    $found      = is_array($captured)
+        ? array('ids' => $captured, 'capped' => false, 'cap' => count($captured))
+        : $this->mxchat_find_pattern_users($pattern_id);
     $synced     = 0;
     foreach ($found['ids'] as $post_id) {
         if ($since !== null && isset($this->indexed_in_request[$post_id]) && $this->indexed_in_request[$post_id] > $since) {
@@ -9055,26 +9357,32 @@ public function mxchat_resync_pattern_users($pattern_id, $since = null) {
  * 18ac6d also the posts that use a published pattern holding this one, up to two levels of
  * holders (the depth the import inlines).
  *
- * A prepared LIKE narrows the candidates ("ref":ID for the block comment; the shortcode
- * name plus attr="ID", attr='ID' or attr=ID for each reference shortcode), then each
- * candidate is confirmed with the regex and id reading the import itself uses, so a
- * reference to 1234 never counts as one to 123 (mxchat_posts_referencing).
+ * Since plan 171aa2 a post whose type keeps imported entries up to date only, and which has no
+ * knowledge base entry, is left out BEFORE the cap (the re-sync would leave it alone anyway), so
+ * the cap counts pages that will be written. The search itself: mxchat_pattern_search_chunk().
  *
  * @param int $pattern_id
  * @return array 'ids' => int[], 'capped' => bool (more posts reference it than the cap
  *               lets through), 'cap' => int
  */
 private function mxchat_find_pattern_users($pattern_id) {
-    $pattern_id = (int) $pattern_id;
-    $cap        = max(0, (int) apply_filters('mxchat_pattern_resync_cap', 50, $pattern_id));
-    $out        = array('ids' => array(), 'capped' => false, 'cap' => $cap);
-    if ($pattern_id <= 0 || $cap === 0) {
-        return $out;
+    $cap    = max(0, (int) apply_filters('mxchat_pattern_resync_cap', 50, (int) $pattern_id));
+    $search = $this->mxchat_pattern_search_new();
+    while (!$search['done']) {
+        $this->mxchat_pattern_search_chunk($pattern_id, $search, $cap);
     }
+    return $this->mxchat_pattern_search_found($search, $cap);
+}
 
-    // Post types whose Auto-Sync switch is on (the check mxchat_handle_post_update makes).
-    // Products are left out while the WooCommerce integration owns their entries: the
-    // auto-sync routine stands down for them then (mxchat_index_published_post).
+/**
+ * Post types a synced pattern's pages are looked for in (plan 3f95de): those whose Auto-Sync switch
+ * is on (the check mxchat_handle_post_update makes), and for each whether it keeps imported entries
+ * up to date only (plan 171aa2). Products are left out while the WooCommerce integration owns their
+ * entries: the auto-sync routine stands down for them then (mxchat_index_published_post).
+ *
+ * @return bool[] Post type => keeps imported entries up to date only.
+ */
+private function mxchat_pattern_user_types() {
     $woo_owns_products = class_exists('WooCommerce')
         && isset($this->options['enable_woocommerce_integration'])
         && in_array($this->options['enable_woocommerce_integration'], array('1', 'on'), true);
@@ -9084,95 +9392,307 @@ private function mxchat_find_pattern_users($pattern_id) {
             continue;
         }
         if ($this->mxchat_is_auto_sync_enabled($type)) {
-            $types[] = $type;
+            $types[$type] = $this->mxchat_auto_sync_existing_only($type);
         }
     }
-    if (empty($types)) {
-        return $out;
+    return $types;
+}
+
+/**
+ * A search for the pages of a synced pattern that has not looked yet (plan 171aa2). Plain data, so
+ * the cron job can carry it from one event to the next.
+ *
+ * @param int[]|null $captured Look only among these posts (captured before a delete, confirmed).
+ */
+private function mxchat_pattern_search_new($captured = null) {
+    return array(
+        'targets'   => null,    // the pattern and the patterns holding it, once looked up
+        'captured'  => is_array($captured) ? array_values(array_map('intval', $captured)) : null,
+        'last'      => 0,       // last post id looked at
+        'ids'       => array(), // users found, oldest first, one more than the cap at most
+        'unchecked' => false,   // true: every user, no knowledge base check and no cap
+        'done'      => false,
+    );
+}
+
+/** A finished search as mxchat_find_pattern_users() returns it (plan 171aa2). */
+private function mxchat_pattern_search_found(array $search, $cap) {
+    return array(
+        'ids'    => array_values(array_map('intval', array_slice($search['ids'], 0, max(0, (int) $cap)))),
+        'capped' => count($search['ids']) > (int) $cap,
+        'cap'    => (int) $cap,
+    );
+}
+
+/**
+ * One chunk of the search for the pages that use a synced pattern (plan 171aa2; the query is plan
+ * 3f95de's, the holders plan 18ac6d's). Posts are walked in id order, PATTERN_SEARCH_CHUNK
+ * candidates at a time; their content is read in groups of about PATTERN_SEARCH_BYTES and
+ * let go, and no post is loaded into the object cache, so the search costs about the same memory
+ * however many posts use the pattern. It ends at the first user past the cap.
+ *
+ * A prepared LIKE narrows the candidates ("ref":ID for the block comment; the shortcode
+ * name plus attr="ID", attr='ID' or attr=ID for each reference shortcode), then each
+ * candidate is confirmed with the regex and id reading the import itself uses, so a
+ * reference to 1234 never counts as one to 123.
+ *
+ * @param int        $pattern_id
+ * @param array      $search     mxchat_pattern_search_new(), updated in place; 'done' when finished.
+ * @param int        $cap
+ * @param float|null $until      Stop after the post in hand once microtime(true) passes this.
+ */
+private function mxchat_pattern_search_chunk($pattern_id, array &$search, $cap, $until = null) {
+    global $wpdb;
+    $pattern_id = (int) $pattern_id;
+    $types      = $this->mxchat_pattern_user_types();
+    $shapes     = $this->mxchat_reference_shapes();
+    if ($pattern_id <= 0 || $cap <= 0 || empty($types) || empty($shapes)) {
+        $search['done'] = true;
+        return;
+    }
+    $check     = !$search['unchecked'] && in_array(true, $types, true);
+    $type_list = array_keys($types);
+    $type_in   = implode(',', array_fill(0, count($type_list), '%s'));
+    // What a permalink is built from, for the knowledge base check; no content.
+    $columns = $check
+        ? 'ID, post_author, post_date, post_date_gmt, post_title, post_status, post_password, post_name, post_modified, post_modified_gmt, post_parent, guid, menu_order, post_type, post_mime_type'
+        : 'ID, post_type';
+
+    if (is_array($search['captured'])) {
+        $chunk = array_slice($search['captured'], 0, self::PATTERN_SEARCH_CHUNK);
+        $rows  = empty($chunk) ? array() : $wpdb->get_results($wpdb->prepare(
+            "SELECT {$columns} FROM {$wpdb->posts} WHERE ID IN (" . implode(',', array_map('intval', $chunk)) . ") AND post_type IN ({$type_in}) AND post_status = 'publish' ORDER BY ID ASC",
+            $type_list
+        ));
+        $known = $check ? $this->mxchat_pattern_remembered_entries($rows, $types) : array();
+        $kept  = 0;
+        foreach ((array) $rows as $row) {
+            $kept++;
+            if ((!$check || $this->mxchat_pattern_user_written($row, $types, $known)) && $this->mxchat_pattern_search_add($search, (int) $row->ID, $cap)) {
+                return;
+            }
+            if ($until !== null && microtime(true) >= $until && $kept < count($rows)) {
+                $search['captured'] = array_values(array_filter($search['captured'], function ($id) use ($row) { return $id > (int) $row->ID; }));
+                return;
+            }
+        }
+        $search['captured'] = array_slice($search['captured'], count($chunk));
+        $search['done']     = empty($search['captured']);
+        return;
     }
 
-    // Nested patterns (plan 18ac6d): the import inlines a pattern held by a pattern, three
-    // references deep from the page (mxchat_inline_referenced_content), so a page that uses a
-    // published pattern holding this one, or one more level up, carries this pattern's text
-    // too. Walk the holders up two levels, cycle-safe, and take the users of each.
-    $shapes   = $this->mxchat_reference_shapes();
-    $targets  = array($pattern_id => true);
-    $frontier = array($pattern_id);
+    if ($search['targets'] === null) {
+        $search['targets'] = $this->mxchat_pattern_targets($pattern_id, $shapes);
+    }
+    list($where, $params) = $this->mxchat_pattern_reference_where($search['targets'], $shapes);
+    $rows = $wpdb->get_results($wpdb->prepare(
+        "SELECT {$columns}, LENGTH(post_content) AS content_bytes FROM {$wpdb->posts} WHERE ID > %d AND post_type IN ({$type_in}) AND post_status = 'publish' AND ({$where}) ORDER BY ID ASC LIMIT %d",
+        array_merge(array((int) $search['last']), $type_list, $params, array(self::PATTERN_SEARCH_CHUNK))
+    ));
+    $rows  = is_array($rows) ? $rows : array();
+    $total = count($rows);
+    $known = $check ? $this->mxchat_pattern_remembered_entries($rows, $types) : array();
+    for ($i = 0; $i < $total; $i += count($group)) {
+        $group    = $this->mxchat_pattern_content_group($rows, $i);
+        $contents = $this->mxchat_pattern_contents($group);
+        foreach ($group as $offset => $id) {
+            $search['last'] = $id;
+            $used = isset($contents[$id]) && $this->mxchat_content_uses($contents[$id], $id, $search['targets'], $shapes);
+            unset($contents[$id]);
+            if ($used && (!$check || $this->mxchat_pattern_user_written($rows[$i + $offset], $types, $known)) && $this->mxchat_pattern_search_add($search, $id, $cap)) {
+                return;
+            }
+            if ($until !== null && microtime(true) >= $until) {
+                return;
+            }
+        }
+    }
+    $search['done'] = $total < self::PATTERN_SEARCH_CHUNK;
+}
+
+/** Add a user to the search (plan 171aa2); true when that was the one past the cap, which ends it. */
+private function mxchat_pattern_search_add(array &$search, $id, $cap) {
+    $search['ids'][] = (int) $id;
+    if (!$search['unchecked'] && count($search['ids']) > $cap) {
+        $search['done'] = true;
+        return true;
+    }
+    return false;
+}
+
+/**
+ * Whether the re-sync would write this user (plan 171aa2): its type adds new posts, or the post
+ * has a knowledge base entry, the check mxchat_index_published_post() makes. The permalink is
+ * built from the row itself, so the post is not loaded.
+ */
+private function mxchat_pattern_user_written($row, array $types, array $known) {
+    if (empty($types[$row->post_type])) {
+        return true;
+    }
+    $id = (int) $row->ID;
+    if (isset($known[$id]) || !empty($this->existing_only_known[$id])) {
+        return true;
+    }
+    $fields = clone $row;
+    unset($fields->content_bytes);
+    return $this->mxchat_kb_has_entry(get_permalink(new WP_Post(sanitize_post($fields, 'raw'))));
+}
+
+/**
+ * Of these rows, the posts remembered as having had an entry when they were unpublished
+ * (KB_UNPUBLISHED_META), read in one query so no post's meta is loaded (plan 171aa2).
+ *
+ * @return bool[] Post id => true.
+ */
+private function mxchat_pattern_remembered_entries($rows, array $types) {
+    global $wpdb;
+    $ids = array();
+    foreach ((array) $rows as $row) {
+        if (!empty($types[$row->post_type])) {
+            $ids[] = (int) $row->ID;
+        }
+    }
+    if (empty($ids)) {
+        return array();
+    }
+    $found = $wpdb->get_col($wpdb->prepare(
+        "SELECT post_id FROM {$wpdb->postmeta} WHERE meta_key = %s AND meta_value = '1' AND post_id IN (" . implode(',', $ids) . ')',
+        self::KB_UNPUBLISHED_META
+    ));
+    return array_fill_keys(array_map('intval', (array) $found), true);
+}
+
+/**
+ * The pattern and the published patterns holding it, the pattern first. Nested patterns (plan
+ * 18ac6d): the import inlines a pattern held by a pattern, three references deep from the page
+ * (mxchat_inline_referenced_content), so a page that uses a published pattern holding this one, or
+ * one more level up, carries this pattern's text too. The holders are walked up two levels,
+ * cycle-safe, and the users of each are taken.
+ *
+ * @return int[]
+ */
+private function mxchat_pattern_targets($pattern_id, array $shapes) {
+    global $wpdb;
+    $targets  = array((int) $pattern_id => true);
+    $frontier = array((int) $pattern_id);
     for ($level = 1; $level <= 2 && !empty($frontier); $level++) {
+        list($where, $params) = $this->mxchat_pattern_reference_where($frontier, $shapes);
+        $rows = $wpdb->get_results($wpdb->prepare(
+            "SELECT ID, LENGTH(post_content) AS content_bytes FROM {$wpdb->posts} WHERE post_type = 'wp_block' AND post_status = 'publish' AND ({$where}) ORDER BY ID ASC",
+            $params
+        ));
+        $rows = is_array($rows) ? $rows : array();
         $next = array();
-        foreach ($frontier as $target) {
-            foreach ($this->mxchat_posts_referencing($target, array('wp_block'), $shapes) as $holder) {
-                if (!isset($targets[$holder])) {
-                    $targets[$holder] = true;
-                    $next[]           = $holder;
+        for ($i = 0; $i < count($rows); $i += count($group)) {
+            $group    = $this->mxchat_pattern_content_group($rows, $i);
+            $contents = $this->mxchat_pattern_contents($group);
+            foreach ($group as $id) {
+                if (!isset($targets[$id]) && isset($contents[$id]) && $this->mxchat_content_uses($contents[$id], $id, $frontier, $shapes)) {
+                    $targets[$id] = true;
+                    $next[]       = $id;
                 }
             }
         }
         $frontier = $next;
     }
-
-    $ids = array();
-    foreach (array_keys($targets) as $target) {
-        foreach ($this->mxchat_posts_referencing($target, $types, $shapes) as $id) {
-            $ids[$id] = $id;
-        }
-    }
-    ksort($ids);
-    if (count($ids) > $cap) {
-        $out['capped'] = true;
-        $ids           = array_slice($ids, 0, $cap, true);
-    }
-    $out['ids'] = array_values($ids);
-    return $out;
+    return array_keys($targets);
 }
 
 /**
- * Published posts of the given types that reference a post id in one of the reference shapes,
- * ids ascending (plan 3f95de; split out of mxchat_find_pattern_users by plan 18ac6d).
+ * How many published posts may use a synced pattern, by the LIKE alone (plan 171aa2), or null when
+ * the site is too large to ask inside a save: more than PATTERN_RESYNC_INLINE_POSTS published
+ * posts in the types looked at and the patterns together (read off the type and status index, that
+ * many entries at most). Zero is exact; another number can only be too high.
  *
- * A prepared LIKE narrows the candidates, then each candidate is confirmed with the regex and
- * id reading the import itself uses, so a reference to 1234 never counts as one to 123.
- *
- * @param int      $pattern_id
- * @param string[] $types
- * @param array[]  $shapes     mxchat_reference_shapes()
- * @return int[]
+ * @param int    $pattern_id
+ * @param bool[] $types      mxchat_pattern_user_types()
+ * @return int|null
  */
-private function mxchat_posts_referencing($pattern_id, array $types, array $shapes) {
+private function mxchat_pattern_users_count($pattern_id, array $types) {
     global $wpdb;
-    $pattern_id = (int) $pattern_id;
-    if ($pattern_id <= 0 || empty($types) || empty($shapes)) {
-        return array();
+    $type_list = array_keys($types);
+    $type_in   = implode(',', array_fill(0, count($type_list), '%s'));
+    $posts     = (int) $wpdb->get_var($wpdb->prepare(
+        "SELECT COUNT(*) FROM (SELECT ID FROM {$wpdb->posts} WHERE post_type IN ({$type_in}, 'wp_block') AND post_status = 'publish' LIMIT %d) few",
+        array_merge($type_list, array(self::PATTERN_RESYNC_INLINE_POSTS + 1))
+    ));
+    if ($posts > self::PATTERN_RESYNC_INLINE_POSTS) {
+        return null;
     }
-    $where  = array();
-    $params = $types;
-    foreach ($shapes as $shape) {
-        if ($shape['attr'] === null) {
-            $where[]  = '(post_content LIKE %s OR post_content LIKE %s)';
-            $params[] = '%' . $wpdb->esc_like('"ref":' . $pattern_id) . '%';
-            $params[] = '%' . $wpdb->esc_like('"ref": ' . $pattern_id) . '%';
-        } else {
-            $attr     = $shape['attr'];
-            $where[]  = '(post_content LIKE %s AND (post_content LIKE %s OR post_content LIKE %s OR post_content LIKE %s))';
-            $params[] = '%' . $wpdb->esc_like($shape['needle']) . '%';
-            $params[] = '%' . $wpdb->esc_like($attr . '="' . $pattern_id . '"') . '%';
-            $params[] = '%' . $wpdb->esc_like($attr . "='" . $pattern_id . "'") . '%';
-            $params[] = '%' . $wpdb->esc_like($attr . '=' . $pattern_id) . '%';
-        }
-    }
-    $sql = "SELECT ID FROM {$wpdb->posts} WHERE post_type IN (" . implode(',', array_fill(0, count($types), '%s')) . ")"
-         . " AND post_status = 'publish' AND (" . implode(' OR ', $where) . ') ORDER BY ID ASC';
-    $candidates = $wpdb->get_col($wpdb->prepare($sql, $params));
+    $shapes = $this->mxchat_reference_shapes();
+    list($where, $params) = $this->mxchat_pattern_reference_where($this->mxchat_pattern_targets($pattern_id, $shapes), $shapes);
+    return (int) $wpdb->get_var($wpdb->prepare(
+        "SELECT COUNT(*) FROM {$wpdb->posts} WHERE post_type IN ({$type_in}) AND post_status = 'publish' AND ({$where})",
+        array_merge($type_list, $params)
+    ));
+}
 
-    $ids = array();
-    foreach ((array) $candidates as $id) {
-        $id = (int) $id;
-        if ($id <= 0 || isset($ids[$id]) || $id === $pattern_id || !$this->mxchat_content_references((string) get_post_field('post_content', $id, 'raw'), $pattern_id, $shapes)) {
-            continue;
+/**
+ * The LIKE conditions that narrow posts to those that may reference one of the given posts in one
+ * of the reference shapes (plan 3f95de), as SQL with placeholders and its values.
+ *
+ * @return array array($sql, $params)
+ */
+private function mxchat_pattern_reference_where(array $targets, array $shapes) {
+    global $wpdb;
+    $where  = array();
+    $params = array();
+    foreach ($targets as $target) {
+        $target = (int) $target;
+        foreach ($shapes as $shape) {
+            if ($shape['attr'] === null) {
+                $where[]  = '(post_content LIKE %s OR post_content LIKE %s)';
+                $params[] = '%' . $wpdb->esc_like('"ref":' . $target) . '%';
+                $params[] = '%' . $wpdb->esc_like('"ref": ' . $target) . '%';
+            } else {
+                $attr     = $shape['attr'];
+                $where[]  = '(post_content LIKE %s AND (post_content LIKE %s OR post_content LIKE %s OR post_content LIKE %s))';
+                $params[] = '%' . $wpdb->esc_like($shape['needle']) . '%';
+                $params[] = '%' . $wpdb->esc_like($attr . '="' . $target . '"') . '%';
+                $params[] = '%' . $wpdb->esc_like($attr . "='" . $target . "'") . '%';
+                $params[] = '%' . $wpdb->esc_like($attr . '=' . $target) . '%';
+            }
         }
-        $ids[$id] = $id;
     }
-    return array_values($ids);
+    return array(implode(' OR ', $where), $params);
+}
+
+/** The ids, from $from on, whose content is read together: about PATTERN_SEARCH_BYTES, one at least (plan 171aa2). */
+private function mxchat_pattern_content_group(array $rows, $from) {
+    $ids   = array();
+    $bytes = 0;
+    for ($i = (int) $from; $i < count($rows); $i++) {
+        $bytes += (int) $rows[$i]->content_bytes;
+        if (!empty($ids) && $bytes > self::PATTERN_SEARCH_BYTES) {
+            break;
+        }
+        $ids[] = (int) $rows[$i]->ID;
+    }
+    return $ids;
+}
+
+/** Post contents as stored, by post id, read directly: no post enters the object cache (plan 171aa2). */
+private function mxchat_pattern_contents(array $ids) {
+    global $wpdb;
+    $contents = array();
+    if (!empty($ids)) {
+        $rows = $wpdb->get_results("SELECT ID, post_content FROM {$wpdb->posts} WHERE ID IN (" . implode(',', array_map('intval', $ids)) . ')');
+        foreach ((array) $rows as $row) {
+            $contents[(int) $row->ID] = (string) $row->post_content;
+        }
+        $wpdb->flush();
+    }
+    return $contents;
+}
+
+/** Whether a post's content references one of the targets, other than the post itself (plan 171aa2). */
+private function mxchat_content_uses($content, $post_id, array $targets, $shapes) {
+    foreach ($targets as $target) {
+        if ((int) $target !== (int) $post_id && $this->mxchat_content_references($content, $target, $shapes)) {
+            return true;
+        }
+    }
+    return false;
 }
 
 /**
@@ -12874,12 +13394,16 @@ public function ajax_mxchat_get_next_queue_item() {
     global $wpdb;
     $table_name = $wpdb->prefix . 'mxchat_processing_queue';
 
+    // Requests the page saw fail since its last call (plan 2704af).
+    $this->mxchat_queue_take_reports($queue_id);
+
     // Reclaim this queue's dead rows (plan 495b92): a row left in 'processing' past the
     // stale cutoff goes back to 'pending' while it has attempts left, else it becomes
-    // 'failed' as "Timed out" and is counted and listed with the other failures.
+    // 'failed' as "Timed out" (or with the reason the page reported for it, plan 2704af)
+    // and is counted and listed with the other failures.
     $wpdb->query($wpdb->prepare(
         "UPDATE $table_name
-        SET error_message = CASE WHEN attempts < max_attempts THEN error_message ELSE %s END,
+        SET error_message = CASE WHEN attempts < max_attempts THEN error_message ELSE COALESCE(NULLIF(error_message, ''), %s) END,
         status = CASE WHEN attempts < max_attempts THEN 'pending' ELSE 'failed' END
         WHERE queue_id = %s
         AND status = 'processing'
@@ -12907,7 +13431,7 @@ public function ajax_mxchat_get_next_queue_item() {
     foreach ($candidates as $candidate_id) {
         $claimed = $wpdb->query($wpdb->prepare(
             "UPDATE $table_name
-            SET status = 'processing', started_at = %s, attempts = attempts + 1
+            SET status = 'processing', started_at = %s, attempts = attempts + 1, error_message = NULL
             WHERE id = %d
             AND status IN ('pending', 'failed')
             AND attempts < max_attempts",
@@ -12971,6 +13495,8 @@ public function ajax_mxchat_process_queue_item() {
     $item_type = isset($_POST['item_type']) ? sanitize_text_field($_POST['item_type']) : '';
     $item_data = isset($_POST['item_data']) ? $_POST['item_data'] : array();
     $bot_id = isset($_POST['bot_id']) ? sanitize_key($_POST['bot_id']) : 'default';
+    // The attempt get-next handed this item out as (plan 2704af); 0 from a page loaded before 3.2.30.
+    $attempt = isset($_POST['attempt']) ? absint($_POST['attempt']) : 0;
     
     if (empty($item_id) || empty($item_type)) {
         wp_send_json_error('Missing item data');
@@ -12981,7 +13507,11 @@ public function ajax_mxchat_process_queue_item() {
     
     // Process based on item type
     try {
-        set_time_limit(60); // Give processing 60 seconds
+        // Give processing 60 seconds. Hosts turn this function off, and PHP 8 then has no such
+        // function: calling it would end every item here (plan 2704af).
+        if (function_exists('set_time_limit')) {
+            set_time_limit(60);
+        }
         
         $result = false;
         $error_message = '';
@@ -12989,7 +13519,7 @@ public function ajax_mxchat_process_queue_item() {
         // Read item directly from DB to get queue_id and preserve special chars in item_data
         // (POST round-trip through JS mangles characters like apostrophes in URLs)
         $db_item = $wpdb->get_row($wpdb->prepare(
-            "SELECT queue_id, item_data FROM $table_name WHERE id = %d",
+            "SELECT queue_id, item_data, status, attempts FROM $table_name WHERE id = %d",
             $item_id
         ));
         $item_queue_id = $db_item ? $db_item->queue_id : '';
@@ -13000,13 +13530,29 @@ public function ajax_mxchat_process_queue_item() {
             }
         }
 
+        // A request that only gets here after its row was reclaimed, done, handed out again or stopped
+        // does nothing: another request has the item, or will (plan 2704af).
+        if ($attempt > 0 && (!$db_item || $db_item->status !== 'processing' || (int) $db_item->attempts !== $attempt)) {
+            wp_send_json_error(array(
+                'message' => 'This item is no longer held by this request',
+                'stale' => true,
+                'item_id' => $item_id
+            ));
+        }
+        if ($db_item) {
+            $attempt = (int) $db_item->attempts;
+
+            // From here to mxchat_queue_item_end(), a request that dies says why on the row (plan 2704af).
+            $this->mxchat_queue_item_begin($item_id, $item_queue_id, $attempt, $item_type, $item_data);
+        }
+
         switch ($item_type) {
             case 'url':
                 $result = $this->mxchat_process_queue_url($item_data, $bot_id, $item_queue_id);
                 break;
 
             case 'pdf_page':
-                $result = $this->mxchat_process_queue_pdf_page($item_data, $bot_id);
+                $result = $this->mxchat_process_queue_pdf_page($item_data, $bot_id, $item_queue_id);
                 break;
 
             case 'document_chunk':
@@ -13026,18 +13572,10 @@ public function ajax_mxchat_process_queue_item() {
                 $current_item = $wpdb->get_row($wpdb->prepare(
                     "SELECT max_attempts FROM $table_name WHERE id = %d", $item_id
                 ));
-                $wpdb->update(
-                    $table_name,
-                    array(
-                        'status' => 'failed',
-                        'error_message' => $result->get_error_message(),
-                        'attempts' => $current_item ? $current_item->max_attempts : 3
-                    ),
-                    array('id' => $item_id),
-                    array('%s', '%s', '%d'),
-                    array('%d')
-                );
+                $this->mxchat_queue_item_settle($item_id, $attempt, 'failed', $result->get_error_message(), $current_item ? (int) $current_item->max_attempts : 3);
+                $this->mxchat_queue_item_end();
                 $this->mxchat_finish_document_queue($item_queue_id); // plan 15eaa6: may have been its last item
+                $this->mxchat_pdf_text_finish($item_queue_id);
                 wp_send_json_error(array(
                     'message' => $result->get_error_message(),
                     'permanent_failure' => true,
@@ -13053,17 +13591,8 @@ public function ajax_mxchat_process_queue_item() {
         }
         
         // Mark as completed
-        $wpdb->update(
-            $table_name,
-            array(
-                'status' => 'completed',
-                'completed_at' => current_time('mysql'),
-                'error_message' => null
-            ),
-            array('id' => $item_id),
-            array('%s', '%s', '%s'),
-            array('%d')
-        );
+        $this->mxchat_queue_item_settle($item_id, $attempt, 'completed');
+        $this->mxchat_queue_item_end();
 
         // The queue is making progress: give its active-queue transient a fresh day (plan 495b92).
         $this->mxchat_refresh_active_queue($item_queue_id);
@@ -13071,6 +13600,9 @@ public function ajax_mxchat_process_queue_item() {
         // A document queue whose last chunk this was is finished off (plan 15eaa6).
         $this->mxchat_finish_document_queue($item_queue_id);
         
+        // The text read from a PDF goes with the last page of its queue (plan 2704af).
+        $this->mxchat_pdf_text_finish($item_queue_id);
+
         wp_send_json_success(array(
             'processed' => true,
             'item_id' => $item_id,
@@ -13086,21 +13618,14 @@ public function ajax_mxchat_process_queue_item() {
             $item_id
         ));
         
-        // Check if we've exhausted retries
-        if ($item && $item->attempts >= $item->max_attempts) {
+        // Check if we've exhausted retries: with the attempt this request holds, not one that has
+        // claimed the row since (plan 2704af)
+        if ($item && $attempt >= $item->max_attempts) {
             // Permanently failed
-            $wpdb->update(
-                $table_name,
-                array(
-                    'status' => 'failed',
-                    'error_message' => $error_message
-                ),
-                array('id' => $item_id),
-                array('%s', '%s'),
-                array('%d')
-            );
-            
+            $this->mxchat_queue_item_settle($item_id, $attempt, 'failed', $error_message);
+            $this->mxchat_queue_item_end();
             $this->mxchat_finish_document_queue(isset($item_queue_id) ? $item_queue_id : ''); // plan 15eaa6
+            $this->mxchat_pdf_text_finish(isset($item_queue_id) ? $item_queue_id : '');
             wp_send_json_error(array(
                 'message' => 'Item failed after maximum attempts: ' . $error_message,
                 'permanent_failure' => true,
@@ -13108,16 +13633,8 @@ public function ajax_mxchat_process_queue_item() {
             ));
         } else {
             // Mark for retry
-            $wpdb->update(
-                $table_name,
-                array(
-                    'status' => 'failed',
-                    'error_message' => $error_message
-                ),
-                array('id' => $item_id),
-                array('%s', '%s'),
-                array('%d')
-            );
+            $this->mxchat_queue_item_settle($item_id, $attempt, 'failed', $error_message);
+            $this->mxchat_queue_item_end();
             
             wp_send_json_error(array(
                 'message' => 'Item processing failed, will retry: ' . $error_message,
@@ -13230,7 +13747,9 @@ private function mxchat_process_queue_url($item_data, $bot_id = 'default', $queu
  * and adds pdf_page items to the same queue so they process with full progress tracking.
  */
 private function mxchat_expand_pdf_to_queue($pdf_url, $response, $bot_id = 'default', $queue_id = '') {
-    set_time_limit(120); // PDFs need extra time for download + parsing
+    if (function_exists('set_time_limit')) {
+        set_time_limit(120); // PDFs need extra time for download + parsing
+    }
 
     $upload_dir = wp_upload_dir();
     $pdf_filename = sanitize_file_name('mxchat_kb_' . md5($pdf_url) . '.pdf');
@@ -13444,15 +13963,17 @@ private function mxchat_extract_woocommerce_product_content($url) {
 
 /**
  * Process a PDF page from the queue
+ *
+ * @param string $queue_id The page's queue: its text is then read once for all pages (plan 2704af).
  */
-private function mxchat_process_queue_pdf_page($item_data, $bot_id = 'default') {
+private function mxchat_process_queue_pdf_page($item_data, $bot_id = 'default', $queue_id = '') {
     $pdf_path = isset($item_data['pdf_path']) ? $item_data['pdf_path'] : '';
     $pdf_url = isset($item_data['pdf_url']) ? $item_data['pdf_url'] : '';
     $page_number = isset($item_data['page_number']) ? absint($item_data['page_number']) : 0;
     $total_pages = isset($item_data['total_pages']) ? absint($item_data['total_pages']) : 0;
     
     if (empty($pdf_path) || !file_exists($pdf_path)) {
-        return new WP_Error('pdf_not_found', 'PDF file not found: ' . $pdf_path);
+        return new WP_Error('pdf_not_found', __('The PDF file is no longer on the server. Upload it again.', 'mxchat'));
     }
     
     if ($page_number < 1) {
@@ -13460,16 +13981,10 @@ private function mxchat_process_queue_pdf_page($item_data, $bot_id = 'default') 
     }
     
     try {
-        mxchat_load_pdf_parser();
-        $parser = new \Smalot\PdfParser\Parser();
-        $pdf = $parser->parseFile($pdf_path);
-        $pages = $pdf->getPages();
-
-        if (!isset($pages[$page_number - 1])) {
-            return new WP_Error('page_not_found', 'Page ' . $page_number . ' not found in PDF');
+        $text = $this->mxchat_pdf_page_text($pdf_path, $page_number, $total_pages, $queue_id);
+        if (is_wp_error($text)) {
+            return $text;
         }
-        
-        $text = $pages[$page_number - 1]->getText();
         $text = MxChat_Utils::normalize_pdf_rtl($text, 'kb_pdf_page page ' . $page_number);
 
         if (empty($text)) {
@@ -13519,6 +14034,1016 @@ private function mxchat_process_queue_pdf_page($item_data, $bot_id = 'default') 
     } catch (Exception $e) {
         return new WP_Error('pdf_parse_error', 'Error parsing PDF: ' . $e->getMessage());
     }
+}
+
+// ========================================
+// READING A PDF ONCE (plan 2704af)
+// ========================================
+// Every page item used to parse the whole PDF for its one page, five requests at a time. The first
+// item of a queue now reads the other pages too and keeps their text in a file next to the PDF; the
+// others take their page from it. Only getText()'s own result is kept, byte for byte: everything
+// after it (RTL order, clean-up, identity, metadata, storage) is done per item as before, so the
+// stored rows are the ones 3.2.29 stored. Wherever the file cannot be used (no OpenSSL or sodium, no
+// file locks, a folder that cannot be written, a page missing from it) the item parses the PDF for
+// its own page, as before.
+//
+// The file holds a document's text, so:
+//   - it lies where the uploaded PDF lies, under the PDF's name plus a 40 digit keyed hash, and the
+//     text in it is encrypted with a key derived from the site's salts: fetched over the web, it
+//     says nothing. Only the page numbers and their lengths are in the clear;
+//   - it is written whole to a file of its own and renamed into place, by the holder of an exclusive
+//     lock, so it is never seen half written and two requests cannot mix theirs. Each page carries
+//     its own authentication tag: a damaged or foreign one is read as missing;
+//   - it belongs to one queue and to one state of the PDF (size and time), and goes with the queue:
+//     last page done, Stop, Retry, Dismiss, deactivation, or the daily sweep for a queue that was
+//     abandoned (mxchat_pdf_text_delete).
+
+/** Seconds one request may spend reading pages for the others (plan 2704af). */
+const PDF_TEXT_SECONDS = 20;
+
+/** Seconds a request waits while another one is reading the PDF (plan 2704af). */
+const PDF_TEXT_WAIT = 20;
+
+/** Queue meta key naming a file of PDF text (plan 2704af). */
+const PDF_TEXT_META = 'pdf_text';
+
+/**
+ * The text of one page of a PDF, straight from the parser (plan 2704af).
+ *
+ * @return string|WP_Error
+ */
+private function mxchat_pdf_page_text($pdf_path, $page_number, $total_pages, $queue_id) {
+    $store = ($total_pages > 1) ? $this->mxchat_pdf_text_store($pdf_path, $queue_id) : null;
+    $lock  = null;
+    if ($store !== null) {
+        $text = $this->mxchat_pdf_text_get($store, $page_number);
+        if ($text === null) {
+            $lock = $this->mxchat_pdf_text_lock($store, $page_number, $text);
+        }
+        if ($text !== null) {
+            return $text;
+        }
+        // The wait may have been long enough for the import to be stopped.
+        if (!file_exists($pdf_path)) {
+            $this->mxchat_pdf_text_unlock($store, $lock);
+            return new WP_Error('pdf_not_found', __('The PDF file is no longer on the server. Upload it again.', 'mxchat'));
+        }
+    }
+
+    try {
+        mxchat_load_pdf_parser();
+        $started = microtime(true);
+        $parser = new \Smalot\PdfParser\Parser();
+        $pdf = $parser->parseFile($pdf_path);
+        $pages = $pdf->getPages();
+
+        if (!isset($pages[$page_number - 1])) {
+            return new WP_Error('page_not_found', 'Page ' . $page_number . ' not found in PDF');
+        }
+
+        $this->mxchat_pdf_text_journal($lock, $page_number);
+        $text = $pages[$page_number - 1]->getText();
+        $this->mxchat_pdf_text_journal($lock, 0);
+
+        if ($lock !== null) {
+            try {
+                $this->mxchat_pdf_text_fill($store, $lock, $pages, $page_number, $text, $started);
+            } catch (Throwable $e) {
+                unset($e); // reading ahead for others never costs the page in hand
+            }
+            unset($pages, $pdf, $parser);
+            gc_collect_cycles();
+        }
+        return $text;
+    } catch (Exception $e) {
+        return new WP_Error('pdf_parse_error', 'Error parsing PDF: ' . $e->getMessage());
+    } catch (Throwable $e) {
+        return new WP_Error('pdf_parse_error', 'Error parsing PDF: ' . self::mxchat_queue_clean_error($e->getMessage()));
+    } finally {
+        $this->mxchat_pdf_text_unlock($store, $lock);
+    }
+}
+
+/**
+ * Let go of the lock (plan 2704af). If the import went away while it was held, so does everything
+ * this request may have put there since.
+ */
+private function mxchat_pdf_text_unlock($store, $lock) {
+    if (!is_array($lock) || !is_resource($lock['handle'])) {
+        return;
+    }
+    flock($lock['handle'], LOCK_UN);
+    fclose($lock['handle']);
+    if (!$this->mxchat_queue_has_open_rows($store['queue_id'])) {
+        $this->mxchat_pdf_text_drop($store);
+    }
+}
+
+/** Take this queue's file away, also when the queue's own record of it is gone already (plan 2704af). */
+private function mxchat_pdf_text_drop(array $store) {
+    self::mxchat_pdf_text_unlink($store['path']);
+    $this->mxchat_pdf_text_delete($store['queue_id']);
+}
+
+/**
+ * Where a queue keeps the text of a PDF and how it is sealed (plan 2704af), or null when it cannot
+ * be kept safely here.
+ *
+ * @return array|null
+ */
+private function mxchat_pdf_text_store($pdf_path, $queue_id) {
+    if (!is_string($queue_id) || $queue_id === '') {
+        return null;
+    }
+    /**
+     * Whether a PDF import reads the file once for all its pages. False parses it for every page.
+     *
+     * @since 3.2.30
+     * @param bool   $read_once Default true.
+     * @param string $queue_id  The import's queue.
+     */
+    if (!apply_filters('mxchat_pdf_read_once', true, $queue_id) || self::mxchat_pdf_text_cipher() === '') {
+        return null;
+    }
+    clearstatcache(true, $pdf_path);
+    $size = @filesize($pdf_path);
+    $time = @filemtime($pdf_path);
+    if (!$size || !$time) {
+        return null;
+    }
+    $tag = substr(hash_hmac('sha256', $queue_id . '|' . $pdf_path, wp_salt('secure_auth')), 0, 40);
+    return array(
+        'path'     => preg_replace('/\.pdf$/i', '', $pdf_path) . '-' . $tag . '.mxtext',
+        'pdf_path' => $pdf_path,
+        'queue_id' => $queue_id,
+        'print'    => $size . '-' . $time,
+        'key'      => hash_hmac('sha256', 'mxchat pdf text|' . $queue_id, wp_salt('auth'), true),
+    );
+}
+
+/** The authenticated cipher to seal page text with: 'gcm' (OpenSSL), 'sodium', or '' for none (plan 2704af). */
+private static function mxchat_pdf_text_cipher() {
+    static $cipher = null;
+    if ($cipher === null) {
+        $cipher = '';
+        if (function_exists('openssl_encrypt') && in_array('aes-256-gcm', array_map('strtolower', openssl_get_cipher_methods()), true)) {
+            $cipher = 'gcm';
+        } elseif (extension_loaded('sodium') && function_exists('sodium_crypto_aead_xchacha20poly1305_ietf_encrypt')) {
+            $cipher = 'sodium';
+        }
+    }
+    return $cipher;
+}
+
+/** Seal one page's text; null when that fails (plan 2704af). */
+private static function mxchat_pdf_text_seal(array $store, $page_number, $text) {
+    $about = $store['print'] . '|' . (int) $page_number;
+    try {
+        if (self::mxchat_pdf_text_cipher() === 'gcm') {
+            $nonce = random_bytes(12);
+            $tag   = '';
+            $body  = openssl_encrypt($text, 'aes-256-gcm', $store['key'], OPENSSL_RAW_DATA, $nonce, $tag, $about, 16);
+            return $body === false ? null : 'g' . $nonce . $tag . $body;
+        }
+        $nonce = random_bytes(24);
+        return 's' . $nonce . sodium_crypto_aead_xchacha20poly1305_ietf_encrypt($text, $about, $nonce, $store['key']);
+    } catch (Throwable $e) {
+        return null;
+    }
+}
+
+/** Open one page's sealed text; null when it is not this page, this PDF, this queue, or damaged (plan 2704af). */
+private static function mxchat_pdf_text_open(array $store, $page_number, $sealed) {
+    $about = $store['print'] . '|' . (int) $page_number;
+    $kind  = substr($sealed, 0, 1);
+    try {
+        if ($kind === 'g' && strlen($sealed) >= 29 && function_exists('openssl_decrypt')) {
+            $text = openssl_decrypt((string) substr($sealed, 29), 'aes-256-gcm', $store['key'], OPENSSL_RAW_DATA, substr($sealed, 1, 12), substr($sealed, 13, 16), $about);
+        } elseif ($kind === 's' && strlen($sealed) >= 41 && function_exists('sodium_crypto_aead_xchacha20poly1305_ietf_decrypt')) {
+            $text = sodium_crypto_aead_xchacha20poly1305_ietf_decrypt((string) substr($sealed, 25), $about, substr($sealed, 1, 24), $store['key']);
+        } else {
+            return null;
+        }
+    } catch (Throwable $e) {
+        return null;
+    }
+    return is_string($text) ? $text : null;
+}
+
+/** The first line of a file of PDF text: page => array(offset, length); null when it is not for this PDF (plan 2704af). */
+private static function mxchat_pdf_text_index(array $store, $handle, &$head_length) {
+    $line = fgets($handle);
+    if (!is_string($line) || substr($line, -1) !== "\n") {
+        return null;
+    }
+    $head_length = strlen($line);
+    $head = json_decode($line, true);
+    if (!is_array($head) || !isset($head['v'], $head['f'], $head['i']) || $head['v'] !== 1 || $head['f'] !== $store['print'] || !is_array($head['i'])) {
+        return null;
+    }
+    return $head['i'];
+}
+
+/** One page's text from the file, or null when it is not there (plan 2704af). */
+private function mxchat_pdf_text_get(array $store, $page_number) {
+    // Not written yet is the usual case for the first items: no failed fopen for it.
+    $handle = is_file($store['path']) ? @fopen($store['path'], 'rb') : false;
+    if (!$handle) {
+        return null;
+    }
+    $text  = null;
+    $head  = 0;
+    $index = self::mxchat_pdf_text_index($store, $handle, $head);
+    if (isset($index[$page_number][0], $index[$page_number][1]) && fseek($handle, $head + (int) $index[$page_number][0]) === 0) {
+        $length = (int) $index[$page_number][1];
+        $sealed = $length > 0 ? (string) stream_get_contents($handle, $length) : '';
+        if ($length > 0 && strlen($sealed) === $length) {
+            $text = self::mxchat_pdf_text_open($store, $page_number, $sealed);
+        }
+    }
+    fclose($handle);
+    return $text;
+}
+
+/** Every page in the file, still sealed (plan 2704af). */
+private function mxchat_pdf_text_load(array $store) {
+    $have   = array();
+    $handle = is_file($store['path']) ? @fopen($store['path'], 'rb') : false;
+    if (!$handle) {
+        return $have;
+    }
+    $head  = 0;
+    $index = self::mxchat_pdf_text_index($store, $handle, $head);
+    if (is_array($index)) {
+        $body = (string) stream_get_contents($handle);
+        foreach ($index as $number => $at) {
+            if (is_array($at) && isset($at[0], $at[1]) && $at[1] > 0 && strlen($body) >= $at[0] + $at[1]) {
+                $have[(int) $number] = substr($body, (int) $at[0], (int) $at[1]);
+            }
+        }
+    }
+    fclose($handle);
+    return $have;
+}
+
+/**
+ * Put the file in place, whole (plan 2704af): written to a file of its own, then renamed over the
+ * old one. Afterwards, if the import is gone meanwhile (Stop or Dismiss in another request), the
+ * text is taken away again.
+ */
+private function mxchat_pdf_text_write(array $store, array $have) {
+    $index = array();
+    $at    = 0;
+    foreach ($have as $number => $sealed) {
+        $index[$number] = array($at, strlen($sealed));
+        $at += strlen($sealed);
+    }
+    $head = wp_json_encode(array('v' => 1, 'f' => $store['print'], 'i' => (object) $index)) . "\n";
+    $temp = $store['path'] . '.' . bin2hex(random_bytes(8)) . '.tmp';
+    $handle = @fopen($temp, 'xb');
+    if (!$handle) {
+        return false;
+    }
+    @chmod($temp, 0600);
+    $ok = fwrite($handle, $head) === strlen($head);
+    foreach ($have as $sealed) {
+        $ok = $ok && fwrite($handle, $sealed) === strlen($sealed);
+    }
+    $ok = fflush($handle) && $ok;
+    $ok = fclose($handle) && $ok;
+    // Where a file open for reading cannot be replaced (Windows), a moment later it can.
+    for ($try = 0; $ok && $try < 5; $try++) {
+        if (@rename($temp, $store['path'])) {
+            if (!file_exists($store['pdf_path']) || !$this->mxchat_queue_has_open_rows($store['queue_id'])) {
+                $this->mxchat_pdf_text_drop($store);
+                return false;
+            }
+            return true;
+        }
+        usleep(50000);
+    }
+    @unlink($temp);
+    return false;
+}
+
+/**
+ * Become the request that reads the PDF, or get this page's text from the one that is (plan 2704af).
+ * The lock is the operating system's, so it ends with the request however that ends. Its file says
+ * which page was being read: a request that finds one there knows the last one died on that page,
+ * and leaves it to its own item.
+ *
+ * @param string|null $text Set when another request wrote this page meanwhile.
+ * @return array|null The lock; null when this request only reads its own page.
+ */
+private function mxchat_pdf_text_lock(array $store, $page_number, &$text) {
+    // Written down before anything is created, so that nothing can be left behind unknown.
+    $this->mxchat_pdf_text_register($store);
+    $handle = @fopen($store['path'] . '.lock', 'c+b');
+    if (!$handle) {
+        return null;
+    }
+    @chmod($store['path'] . '.lock', 0600);
+    $until = microtime(true) + self::PDF_TEXT_WAIT;
+    $busy  = 0;
+    while (!@flock($handle, LOCK_EX | LOCK_NB, $busy)) {
+        if (!$busy || microtime(true) >= $until) {
+            fclose($handle); // no locks on this file system, or the wait is over
+            return null;
+        }
+        usleep(200000);
+        $text = $this->mxchat_pdf_text_get($store, $page_number);
+        if ($text !== null) {
+            fclose($handle);
+            return null;
+        }
+    }
+    $lock = array('handle' => $handle, 'skip' => array());
+    // Another request may have finished between the look and the lock.
+    $text = $this->mxchat_pdf_text_get($store, $page_number);
+    if ($text !== null) {
+        $this->mxchat_pdf_text_unlock($store, $lock);
+        return null;
+    }
+    $note = json_decode((string) stream_get_contents($handle), true);
+    if (is_array($note)) {
+        foreach (isset($note['skip']) && is_array($note['skip']) ? $note['skip'] : array() as $number) {
+            $lock['skip'][(int) $number] = true;
+        }
+        if (!empty($note['at'])) {
+            $lock['skip'][(int) $note['at']] = true;
+        }
+    }
+    return $lock;
+}
+
+/** Write down which page is being read (0: none); whether that worked (plan 2704af). */
+private function mxchat_pdf_text_journal($lock, $page_number) {
+    if (!is_array($lock)) {
+        return false;
+    }
+    $note = wp_json_encode(array('at' => (int) $page_number, 'skip' => array_keys($lock['skip'])));
+    return rewind($lock['handle']) && ftruncate($lock['handle'], 0)
+        && fwrite($lock['handle'], $note) === strlen($note) && fflush($lock['handle']);
+}
+
+/**
+ * Read the pages nobody has read yet, for the other items (plan 2704af). Stops when its time or most
+ * of the memory is used; the item that next needs a missing page goes on from there. What is read is
+ * put in place after a second and then every few, so the items waiting for this one can go on and a
+ * request cut off loses little.
+ */
+private function mxchat_pdf_text_fill(array $store, array $lock, array $pages, $own, $own_text, $started) {
+    $until = max($started + self::PDF_TEXT_SECONDS, microtime(true) + self::PDF_TEXT_SECONDS / 2);
+    $limit = (int) ini_get('max_execution_time');
+    if ($limit > 0) {
+        $until = min($until, $started + $limit * 0.6);
+    }
+    $memory  = wp_convert_hr_to_bytes((string) ini_get('memory_limit'));
+    $ceiling = $memory > 0 ? (int) ($memory * 0.9) : 0;
+
+    $sealed = self::mxchat_pdf_text_seal($store, $own, $own_text);
+    if ($sealed === null) {
+        return;
+    }
+    $have       = $this->mxchat_pdf_text_load($store);
+    $have[$own] = $sealed;
+    $save_at    = microtime(true) + 1;
+    $count      = count($pages);
+    for ($number = 1; $number <= $count; $number++) {
+        if (isset($have[$number]) || isset($lock['skip'][$number]) || !isset($pages[$number - 1])) {
+            continue;
+        }
+        if (microtime(true) >= $until || ($ceiling > 0 && memory_get_usage(true) >= $ceiling)) {
+            break;
+        }
+        // A request that dies in here died on another item's page: see mxchat_queue_item_shutdown().
+        // Without the note in the lock file nobody would know, and every item would die on it.
+        if (!$this->mxchat_pdf_text_journal($lock, $number)) {
+            break;
+        }
+        if (is_array($this->queue_item_run)) {
+            $this->queue_item_run['other_page'] = $number;
+        }
+        try {
+            $text = $pages[$number - 1]->getText();
+        } catch (Throwable $e) {
+            // Left to its own item, which meets the same error. The parser's recursion guard is
+            // only emptied by a page that ends well.
+            $text = null;
+            $lock['skip'][$number] = true;
+            \Smalot\PdfParser\PDFObject::$recursionStack = array();
+        }
+        if (is_array($this->queue_item_run)) {
+            $this->queue_item_run['other_page'] = 0;
+        }
+        $sealed = is_string($text) ? self::mxchat_pdf_text_seal($store, $number, $text) : null;
+        if ($sealed !== null) {
+            $have[$number] = $sealed;
+        }
+        if (microtime(true) >= $save_at) {
+            if (!$this->mxchat_pdf_text_write($store, $have)) {
+                break;
+            }
+            $save_at = microtime(true) + 5;
+        }
+    }
+    $this->mxchat_pdf_text_journal($lock, 0);
+    // The PDF was replaced while it was read: none of this is its text.
+    clearstatcache(true, $store['pdf_path']);
+    if (@filesize($store['pdf_path']) . '-' . @filemtime($store['pdf_path']) === $store['print']) {
+        ksort($have);
+        $this->mxchat_pdf_text_write($store, $have);
+    }
+}
+
+/** Remember a queue's file of PDF text before it exists, and that it must be looked after (plan 2704af). */
+private function mxchat_pdf_text_register(array $store) {
+    global $wpdb;
+    $meta_table = $wpdb->prefix . 'mxchat_queue_meta';
+    $known = $wpdb->get_var($wpdb->prepare(
+        "SELECT id FROM $meta_table WHERE queue_id = %s AND meta_key = %s AND meta_value = %s LIMIT 1",
+        $store['queue_id'],
+        self::PDF_TEXT_META,
+        $store['path']
+    ));
+    if (!$known) {
+        $wpdb->insert(
+            $meta_table,
+            array('queue_id' => $store['queue_id'], 'meta_key' => self::PDF_TEXT_META, 'meta_value' => $store['path']),
+            array('%s', '%s', '%s')
+        );
+    }
+    if (!wp_next_scheduled('mxchat_pdf_text_sweep')) {
+        wp_schedule_single_event(time() + DAY_IN_SECONDS, 'mxchat_pdf_text_sweep');
+    }
+}
+
+/** Whether a queue still has rows to work on: pending, in flight, or failed with attempts left (plan 2704af). */
+private function mxchat_queue_has_open_rows($queue_id) {
+    global $wpdb;
+    $table_name = $wpdb->prefix . 'mxchat_processing_queue';
+    return (int) $wpdb->get_var($wpdb->prepare(
+        "SELECT COUNT(*) FROM $table_name
+        WHERE queue_id = %s
+        AND (status IN ('pending', 'processing') OR (status = 'failed' AND attempts < max_attempts))",
+        $queue_id
+    )) > 0;
+}
+
+/** Take a queue's PDF text away once nothing is left to do in it (plan 2704af). */
+private function mxchat_pdf_text_finish($queue_id) {
+    if (!is_string($queue_id) || $queue_id === '') {
+        return;
+    }
+    global $wpdb;
+    $meta_table = $wpdb->prefix . 'mxchat_queue_meta';
+    $kept = $wpdb->get_var($wpdb->prepare(
+        "SELECT id FROM $meta_table WHERE queue_id = %s AND meta_key = %s LIMIT 1",
+        $queue_id,
+        self::PDF_TEXT_META
+    ));
+    if ($kept && !$this->mxchat_queue_has_open_rows($queue_id)) {
+        $this->mxchat_pdf_text_delete($queue_id);
+    }
+}
+
+/**
+ * Delete a queue's PDF text: the file, its lock and any copy a dying request left half written
+ * (plan 2704af). A file that cannot be removed right now keeps its meta row for the daily sweep.
+ */
+private function mxchat_pdf_text_delete($queue_id) {
+    if (!is_string($queue_id) || $queue_id === '') {
+        return;
+    }
+    global $wpdb;
+    $meta_table = $wpdb->prefix . 'mxchat_queue_meta';
+    $paths = $wpdb->get_col($wpdb->prepare(
+        "SELECT meta_value FROM $meta_table WHERE queue_id = %s AND meta_key = %s",
+        $queue_id,
+        self::PDF_TEXT_META
+    ));
+    foreach (array_unique((array) $paths) as $path) {
+        if (self::mxchat_pdf_text_unlink((string) $path)) {
+            $wpdb->delete(
+                $meta_table,
+                array('queue_id' => $queue_id, 'meta_key' => self::PDF_TEXT_META, 'meta_value' => $path),
+                array('%s', '%s', '%s')
+            );
+        }
+    }
+}
+
+/** Remove one file of PDF text and what belongs to it; true when nothing of it is left (plan 2704af). */
+private static function mxchat_pdf_text_unlink($path) {
+    $name = basename($path);
+    if (!preg_match('/-[0-9a-f]{40}\.mxtext$/', $name)) {
+        return true; // not one of these files: never deleted from here
+    }
+    $left = false;
+    $folder = dirname($path);
+    foreach (is_dir($folder) ? (array) @scandir($folder) : array() as $file) {
+        if (is_string($file) && strpos($file, $name) === 0) {
+            wp_delete_file($folder . '/' . $file);
+            clearstatcache(true, $folder . '/' . $file);
+            $left = file_exists($folder . '/' . $file) || $left;
+        }
+    }
+    return !$left;
+}
+
+/**
+ * Daily, while any PDF text is kept (plan 2704af): remove what belongs to a queue with nothing left to
+ * do, or to one nobody has worked on for 7 days (the age after which an unfinished queue is no longer
+ * resumed). If such an import is picked up after all, its PDF is simply read again.
+ */
+public function mxchat_pdf_text_sweep() {
+    global $wpdb;
+    $meta_table = $wpdb->prefix . 'mxchat_queue_meta';
+    $table_name = $wpdb->prefix . 'mxchat_processing_queue';
+    $queues = $wpdb->get_col($wpdb->prepare("SELECT DISTINCT queue_id FROM $meta_table WHERE meta_key = %s", self::PDF_TEXT_META));
+    $cutoff = gmdate('Y-m-d H:i:s', current_time('timestamp') - 7 * DAY_IN_SECONDS); // the site clock the rows are written in
+    foreach ((array) $queues as $queue_id) {
+        $last = $wpdb->get_var($wpdb->prepare(
+            "SELECT MAX(COALESCE(completed_at, started_at, created_at)) FROM $table_name WHERE queue_id = %s",
+            $queue_id
+        ));
+        if (!$this->mxchat_queue_has_open_rows($queue_id) || (string) $last < $cutoff) {
+            $this->mxchat_pdf_text_delete($queue_id);
+        }
+    }
+    $kept = $wpdb->get_var($wpdb->prepare("SELECT id FROM $meta_table WHERE meta_key = %s LIMIT 1", self::PDF_TEXT_META));
+    if ($kept && !wp_next_scheduled('mxchat_pdf_text_sweep')) {
+        wp_schedule_single_event(time() + DAY_IN_SECONDS, 'mxchat_pdf_text_sweep');
+    }
+}
+
+/** Deactivation: no PDF text stays behind (plan 2704af). An unfinished import reads its PDF again. */
+public function mxchat_pdf_text_remove_all($network_wide = false) {
+    if ($network_wide && is_multisite()) {
+        foreach (get_sites(array('fields' => 'ids', 'number' => 0)) as $site_id) {
+            switch_to_blog($site_id);
+            $this->mxchat_pdf_text_remove_all(false);
+            restore_current_blog();
+        }
+        return;
+    }
+    global $wpdb;
+    $quiet = $wpdb->suppress_errors(true); // a site of the network may have no queue tables
+    $meta_table = $wpdb->prefix . 'mxchat_queue_meta';
+    $queues = $wpdb->get_col($wpdb->prepare("SELECT DISTINCT queue_id FROM $meta_table WHERE meta_key = %s", self::PDF_TEXT_META));
+    foreach ((array) $queues as $queue_id) {
+        $this->mxchat_pdf_text_delete($queue_id);
+    }
+    $wpdb->suppress_errors($quiet);
+    wp_clear_scheduled_hook('mxchat_pdf_text_sweep');
+}
+
+// ========================================
+// WHY A QUEUE REQUEST DIED (plan 2704af)
+// ========================================
+// A request that ends without an answer used to leave its row 'processing' for five minutes and, at
+// the last attempt, only "Timed out". Two sides now say what they know. PHP: a shutdown handler that
+// sees a fatal error writes the row as failed, with the reason, at once. The browser: a request it
+// sees fail (an HTTP status, a lost connection) is reported with its next call. Each death is one
+// queue meta row (DEAD_REQUEST_META), so requests dying together do not overwrite each other, and the
+// card shows them grouped. The queue's own rules stay: the attempt is spent, a row that may still be
+// worked on stays 'processing' until it finishes or is five minutes old.
+
+/** Queue meta key of one request that did not finish (plan 2704af). */
+const DEAD_REQUEST_META = 'dead_request';
+
+/**
+ * Seconds within which an error answer means the request is over (plan 2704af): it was refused, or it
+ * failed at once. A later one can be a proxy's own timeout, whatever its status (503 and 502 among
+ * them), with PHP still working on the item behind it.
+ */
+const DEAD_REQUEST_QUICK = 10;
+
+private function mxchat_queue_item_begin($item_id, $queue_id, $attempt, $item_type, $item_data) {
+    $this->queue_item_run = array(
+        'id'         => (int) $item_id,
+        'queue_id'   => (string) $queue_id,
+        'attempt'    => (int) $attempt,
+        'type'       => (string) $item_type,
+        'number'     => self::mxchat_queue_item_number($item_type, $item_data),
+        'other_page' => 0, // the page being read ahead for another item, see mxchat_pdf_text_fill()
+        'started'    => microtime(true),
+    );
+    $this->queue_item_reserve = str_repeat('x', 524288);
+    if (!$this->queue_item_hooked) {
+        $this->queue_item_hooked = true;
+        register_shutdown_function(array($this, 'mxchat_queue_item_shutdown'));
+    }
+}
+
+private function mxchat_queue_item_end() {
+    $this->queue_item_run = null;
+    $this->queue_item_reserve = null;
+}
+
+/**
+ * How an item ended, written only while the row is this attempt's (plan 2704af): still 'processing',
+ * still the attempt that claimed it. A request that outlived the five minutes finds its row reclaimed,
+ * claimed again or done, and a late failure then changes nothing: it used to turn a completed row
+ * into a failed one. A late success stored the item all the same, so a row nobody holds (waiting, or
+ * failed) becomes completed instead of being embedded again or listed as failed; one another request
+ * holds is left to that request.
+ *
+ * @return bool Whether the row was changed.
+ */
+private function mxchat_queue_item_settle($item_id, $attempt, $status, $error_message = null, $attempts = null) {
+    global $wpdb;
+    $table_name = $wpdb->prefix . 'mxchat_processing_queue';
+    $fields  = array('status' => $status, 'error_message' => $error_message);
+    $formats = array('%s', '%s');
+    if ($status === 'completed') {
+        $fields['completed_at'] = current_time('mysql');
+        $formats[] = '%s';
+    }
+    if ($attempts !== null) {
+        $fields['attempts'] = (int) $attempts;
+        $formats[] = '%d';
+    }
+    $mine = $wpdb->update(
+        $table_name,
+        $fields,
+        array('id' => (int) $item_id, 'status' => 'processing', 'attempts' => (int) $attempt),
+        $formats,
+        array('%d', '%s', '%d')
+    );
+    if (!$mine && $status === 'completed') {
+        $mine = $wpdb->query($wpdb->prepare(
+            "UPDATE $table_name SET status = 'completed', completed_at = %s, error_message = NULL WHERE id = %d AND status IN ('pending', 'failed')",
+            current_time('mysql'),
+            $item_id
+        ));
+    }
+    return (bool) $mine;
+}
+
+/** The number the card calls an item by: its page or chunk, 0 for an address (plan 2704af). */
+private static function mxchat_queue_item_number($item_type, $item_data) {
+    if ($item_type === 'pdf_page') {
+        return isset($item_data['page_number']) ? absint($item_data['page_number']) : 0;
+    }
+    if ($item_type === 'document_chunk') {
+        return isset($item_data['chunk_index']) ? absint($item_data['chunk_index']) + 1 : 0;
+    }
+    return 0;
+}
+
+/**
+ * The end of a request that still had a queue item in its hands (plan 2704af): write the row as failed
+ * with the reason now, instead of leaving it 'processing' for five minutes. The attempt stays spent.
+ * The one exception is a request that died reading ANOTHER page of the PDF for the items to come
+ * (mxchat_pdf_text_fill): its own row goes back as it was, and that page, written down in the lock
+ * file, is left to its own item from then on, so this cannot repeat.
+ */
+public function mxchat_queue_item_shutdown() {
+    $this->queue_item_reserve = null;
+    $run = $this->queue_item_run;
+    if (!is_array($run)) {
+        return;
+    }
+    $this->queue_item_run = null;
+
+    $death = self::mxchat_queue_death(error_get_last());
+    if ($death['code'] === 'memory' && function_exists('ini_set')) {
+        // Room to write that down. A host may fix memory_limit (php_admin_value: this does nothing, the freed
+        // reserve is the room) or disable ini_set (PHP 8 has no such function then: calling it would be fatal here).
+        @ini_set('memory_limit', (string) (memory_get_usage(true) + 33554432));
+    }
+    global $wpdb;
+    $table_name = $wpdb->prefix . 'mxchat_processing_queue';
+    if ($run['other_page'] > 0) {
+        $mine = $wpdb->query($wpdb->prepare(
+            "UPDATE $table_name SET status = 'pending', attempts = attempts - 1 WHERE id = %d AND status = 'processing' AND attempts = %d AND attempts > 0",
+            $run['id'],
+            $run['attempt']
+        ));
+        $run['number'] = $run['other_page'];
+    } else {
+        $mine = $wpdb->query($wpdb->prepare(
+            "UPDATE $table_name SET status = 'failed', error_message = %s WHERE id = %d AND status = 'processing' AND attempts = %d",
+            self::mxchat_queue_sentence(self::mxchat_queue_reason($death['code'], $death['detail'])),
+            $run['id'],
+            $run['attempt']
+        ));
+    }
+    if ($mine) {
+        $this->mxchat_queue_note_death($run['queue_id'], $run['id'], $run['attempt'], $run['type'], $run['number'], $death['code'], $death['detail'], (int) round(microtime(true) - $run['started']));
+    }
+}
+
+/** What killed a request, from PHP's last error (plan 2704af). */
+private static function mxchat_queue_death($error) {
+    $fatal = E_ERROR | E_PARSE | E_CORE_ERROR | E_COMPILE_ERROR | E_USER_ERROR | E_RECOVERABLE_ERROR;
+    if (!is_array($error) || !isset($error['type'], $error['message']) || !($error['type'] & $fatal)) {
+        return array('code' => 'ended', 'detail' => '');
+    }
+    $message = (string) $error['message'];
+    if (preg_match('/Allowed memory size of (\d+) bytes/', $message, $m)) {
+        $bytes = (float) $m[1];
+        return array('code' => 'memory', 'detail' => fmod($bytes, 1048576) == 0 ? ($bytes / 1048576) . 'M' : round($bytes / 1048576, 1) . 'M');
+    }
+    if (stripos($message, 'Out of memory') === 0) {
+        return array('code' => 'memory', 'detail' => '');
+    }
+    if (preg_match('/Maximum execution time of (\d+) second/', $message, $m)) {
+        return array('code' => 'time', 'detail' => $m[1]);
+    }
+    return array('code' => 'fatal', 'detail' => self::mxchat_queue_clean_error($message));
+}
+
+/** A PHP error message fit for the screen: one line, no file paths, not long (plan 2704af). */
+private static function mxchat_queue_clean_error($message) {
+    $message = (string) strtok((string) $message, "\r\n");
+    $message = preg_replace('/^Uncaught\s+/', '', $message);
+    // ", called in /path/file.php on line 12", " in /path/file.php:12", and any path left over.
+    $message = preg_replace('#,?\s+(?:called\s+)?in\s+(?:[A-Za-z]:)?[\\\\/][^\s]*(?:\s+on\s+line\s+\d+)?(?:\s+and\s+defined)?#', '', $message);
+    $message = preg_replace('#(?:(?<![A-Za-z])[A-Za-z]:[\\\\/]|(?<![\w.:/])/(?=[\w.@-]+/))[^\s,;)\'"]*#', '', $message);
+    $message = trim(sanitize_text_field($message));
+    return function_exists('mb_substr') ? mb_substr($message, 0, 160) : substr($message, 0, 160);
+}
+
+/** What became of a request the browser saw fail: the reason code, and whether it has surely ended (plan 2704af). */
+private static function mxchat_queue_http_death($status, $kind, $seconds) {
+    $quick = (int) $seconds < self::DEAD_REQUEST_QUICK;
+    if ($kind === 'timeout') {
+        return array('code' => 'silent', 'ended' => false);
+    }
+    if ($status === 0) {
+        return array('code' => 'lost', 'ended' => false);
+    }
+    if (in_array($status, array(408, 504, 522, 524, 598, 599), true)) {
+        return array('code' => 'cut', 'ended' => false);
+    }
+    if (in_array($status, array(429, 503, 508, 509, 529), true)) {
+        return array('code' => $quick ? 'busy' : 'cut', 'ended' => $quick);
+    }
+    if ($status >= 200 && $status < 300) {
+        return array('code' => 'unreadable', 'ended' => $quick);
+    }
+    if ($status >= 400 && $status < 500) {
+        return array('code' => 'refused', 'ended' => $quick);
+    }
+    if ($status === 500 || $status === 502) {
+        return array('code' => $status === 502 ? 'dropped' : 'error', 'ended' => $quick);
+    }
+    return array('code' => 'dropped', 'ended' => false);
+}
+
+/** Why a request did not finish, for the card (plan 2704af): a clause, as it follows "Page 7:". */
+private static function mxchat_queue_reason($code, $detail = '', $seconds = 0) {
+    $detail  = (string) $detail;
+    $seconds = (int) $seconds;
+    switch ($code) {
+        case 'memory':
+            /* translators: %s: PHP memory limit, such as 128M */
+            return $detail !== '' ? sprintf(__('the server ran out of memory (limit %s)', 'mxchat'), $detail) : __('the server ran out of memory', 'mxchat');
+        case 'time':
+            /* translators: %s: PHP time limit in seconds */
+            return sprintf(__('the server stopped the request at its time limit (%s s)', 'mxchat'), $detail);
+        case 'fatal':
+            /* translators: %s: error message */
+            return $detail !== '' ? sprintf(__('the server stopped with an error: %s', 'mxchat'), $detail) : __('the server stopped with an error', 'mxchat');
+        case 'cut':
+            /* translators: %s: number of seconds */
+            return sprintf(__('the server cut the request off after %s s', 'mxchat'), $seconds);
+        case 'dropped':
+            /* translators: 1: number of seconds, 2: HTTP status code */
+            return sprintf(__('the server dropped the request after %1$s s (HTTP %2$s)', 'mxchat'), $seconds, $detail);
+        case 'busy':
+            /* translators: %s: HTTP status code */
+            return sprintf(__('the server was too busy to take the request (HTTP %s)', 'mxchat'), $detail);
+        case 'refused':
+            /* translators: %s: HTTP status code */
+            return sprintf(__('the server refused the request (HTTP %s)', 'mxchat'), $detail);
+        case 'error':
+            /* translators: %s: HTTP status code */
+            return sprintf(__('the server stopped with an error (HTTP %s)', 'mxchat'), $detail);
+        case 'lost':
+            /* translators: %s: number of seconds */
+            return sprintf(__('the connection was lost after %s s', 'mxchat'), $seconds);
+        case 'silent':
+            /* translators: %s: number of seconds */
+            return sprintf(__('no answer from the server for %s s', 'mxchat'), $seconds);
+        case 'unreadable':
+            return __('the answer from the server could not be read', 'mxchat');
+        default:
+            return __('the request ended before it was finished', 'mxchat');
+    }
+}
+
+/** The same reason standing alone, as the failed list shows it (plan 2704af). */
+private static function mxchat_queue_sentence($reason) {
+    if (function_exists('mb_strtoupper')) {
+        return mb_strtoupper(mb_substr($reason, 0, 1, 'UTF-8'), 'UTF-8') . mb_substr($reason, 1, null, 'UTF-8');
+    }
+    return ucfirst($reason);
+}
+
+/** Keep one request that did not finish (plan 2704af): a row of its own, so none overwrites another. */
+private function mxchat_queue_note_death($queue_id, $item_id, $attempt, $item_type, $number, $code, $detail, $seconds) {
+    global $wpdb;
+    // i and a first: mxchat_queue_take_reports() looks a death up by them.
+    $wpdb->insert(
+        $wpdb->prefix . 'mxchat_queue_meta',
+        array(
+            'queue_id'   => $queue_id,
+            'meta_key'   => self::DEAD_REQUEST_META,
+            'meta_value' => wp_json_encode(array('i' => (int) $item_id, 'a' => (int) $attempt, 't' => (string) $item_type, 'n' => (int) $number, 'c' => (string) $code, 'd' => (string) $detail, 's' => (int) $seconds)),
+        ),
+        array('%s', '%s', '%s')
+    );
+}
+
+/**
+ * Requests the page saw fail, sent along with its next call (plan 2704af): a JSON list of item id,
+ * attempt, HTTP status (0: none), seconds and kind. Each is kept once, and only for an attempt this
+ * queue really handed out; one the shutdown handler already explained is left at that. A row still
+ * 'processing' that attempt gets the reason: as failed when the request has surely ended (an error
+ * or a refusal that came at once), and as a note when it may still be running (cut off on the way),
+ * so that the five-minute rule stands.
+ */
+private function mxchat_queue_take_reports($queue_id) {
+    if (empty($_POST['failed_requests']) || !is_string($_POST['failed_requests']) || strlen($_POST['failed_requests']) > 20000) {
+        return;
+    }
+    $reports = json_decode(wp_unslash($_POST['failed_requests']), true);
+    if (!is_array($reports)) {
+        return;
+    }
+    global $wpdb;
+    $table_name = $wpdb->prefix . 'mxchat_processing_queue';
+    $meta_table = $wpdb->prefix . 'mxchat_queue_meta';
+    foreach (array_slice($reports, 0, 25) as $report) {
+        if (!is_array($report)) {
+            continue;
+        }
+        $item_id = isset($report['id']) ? absint($report['id']) : 0;
+        $attempt = isset($report['attempt']) ? absint($report['attempt']) : 0;
+        $status  = isset($report['status']) ? min(599, absint($report['status'])) : 0;
+        $seconds = isset($report['seconds']) ? min(86400, absint($report['seconds'])) : 0;
+        $kind    = isset($report['kind']) && is_string($report['kind']) ? sanitize_key($report['kind']) : '';
+        if ($item_id === 0 || $attempt === 0) {
+            continue;
+        }
+        $row = $wpdb->get_row($wpdb->prepare(
+            "SELECT item_type, item_data, status, attempts FROM $table_name WHERE id = %d AND queue_id = %s",
+            $item_id,
+            $queue_id
+        ));
+        if (!$row || $attempt > (int) $row->attempts) {
+            continue;
+        }
+        $death = self::mxchat_queue_http_death($status, $kind, $seconds);
+        // The work was done and only the answer was spoiled (a notice printed before it, say).
+        if ($death['code'] === 'unreadable' && $row->status !== 'processing') {
+            continue;
+        }
+        $known = $wpdb->get_var($wpdb->prepare(
+            "SELECT id FROM $meta_table WHERE queue_id = %s AND meta_key = %s AND meta_value LIKE %s LIMIT 1",
+            $queue_id,
+            self::DEAD_REQUEST_META,
+            $wpdb->esc_like('{"i":' . $item_id . ',"a":' . $attempt . ',') . '%'
+        ));
+        if ($known) {
+            continue;
+        }
+        $data = json_decode((string) $row->item_data, true);
+        $this->mxchat_queue_note_death($queue_id, $item_id, $attempt, $row->item_type, self::mxchat_queue_item_number($row->item_type, is_array($data) ? $data : array()), $death['code'], (string) $status, $seconds);
+        if ($row->status === 'processing' && $attempt === (int) $row->attempts) {
+            $wpdb->query($wpdb->prepare(
+                "UPDATE $table_name SET status = %s, error_message = %s WHERE id = %d AND status = 'processing' AND attempts = %d",
+                $death['ended'] ? 'failed' : 'processing',
+                self::mxchat_queue_sentence(self::mxchat_queue_reason($death['code'], (string) $status, $seconds)),
+                $item_id,
+                $attempt
+            ));
+        }
+    }
+}
+
+/**
+ * The requests of a queue that did not finish, as the card shows them (plan 2704af), or null when
+ * every one did. Plain text, to be escaped where it is printed.
+ *
+ * @return array|null 'title', 'lines' (one per reason, most recent first) and 'advice' ('' until a
+ *                    server limit has ended several requests).
+ */
+private function mxchat_queue_problems($queue_id) {
+    global $wpdb;
+    $meta_table = $wpdb->prefix . 'mxchat_queue_meta';
+    $rows = $wpdb->get_col($wpdb->prepare(
+        "SELECT meta_value FROM $meta_table WHERE queue_id = %s AND meta_key = %s ORDER BY id DESC LIMIT 500",
+        $queue_id,
+        self::DEAD_REQUEST_META
+    ));
+    if (empty($rows)) {
+        return null;
+    }
+    $groups  = array();
+    $total   = 0;
+    $limited = 0;
+    foreach ($rows as $json) {
+        $death = json_decode((string) $json, true);
+        if (!is_array($death) || !isset($death['c'], $death['t'])) {
+            continue;
+        }
+        $death += array('d' => '', 'n' => 0, 's' => 0);
+        $total++;
+        if (!in_array($death['c'], array('refused', 'unreadable', 'fatal', 'ended'), true)) {
+            $limited++;
+        }
+        // The detail parts a group only where its line shows it.
+        $key = $death['t'] . '|' . $death['c'] . '|' . (in_array($death['c'], array('cut', 'lost', 'silent', 'unreadable', 'ended'), true) ? '' : $death['d']);
+        if (!isset($groups[$key])) {
+            $groups[$key] = array('death' => $death, 'count' => 0, 'numbers' => array(), 'seconds' => 0);
+        }
+        $groups[$key]['count']++;
+        $groups[$key]['seconds'] = max($groups[$key]['seconds'], (int) $death['s']);
+        $groups[$key]['numbers'][(int) $death['n']] = true;
+    }
+    if ($total === 0) {
+        return null;
+    }
+    $lines = array();
+    foreach (array_slice($groups, 0, 6) as $group) {
+        $what = self::mxchat_queue_items_label($group['death']['t'], array_keys($group['numbers']), $group['count']);
+        $why  = self::mxchat_queue_reason($group['death']['c'], $group['death']['d'], $group['seconds']);
+        // "2 URLs: ..." says how many already.
+        $lines[] = ($group['count'] > 1 && in_array($group['death']['t'], array('pdf_page', 'document_chunk'), true))
+            /* translators: 1: page or pages, 2: why the request did not finish, 3: how many requests */
+            ? sprintf(_n('%1$s: %2$s, %3$d request', '%1$s: %2$s, %3$d requests', $group['count'], 'mxchat'), $what, $why, $group['count'])
+            /* translators: 1: page, pages or URLs, 2: why the request did not finish */
+            : sprintf(__('%1$s: %2$s', 'mxchat'), $what, $why);
+    }
+    return array(
+        'count'  => $total,
+        /* translators: %d: number of requests */
+        'title'  => sprintf(_n('%d request did not finish', '%d requests did not finish', $total, 'mxchat'), $total),
+        'lines'  => $lines,
+        'advice' => $limited >= 3 ? self::mxchat_queue_limits_advice() : '',
+    );
+}
+
+/** "Page 7", "Pages 7, 8 and 9 more", "Chunk 3", "2 URLs" (plan 2704af). */
+private static function mxchat_queue_items_label($item_type, array $numbers, $count) {
+    if ($item_type !== 'pdf_page' && $item_type !== 'document_chunk') {
+        /* translators: %d: number of URLs */
+        return sprintf(_n('%d URL', '%d URLs', $count, 'mxchat'), $count);
+    }
+    $pages = $item_type === 'pdf_page';
+    sort($numbers);
+    $many  = count($numbers);
+    $shown = implode(', ', array_slice($numbers, 0, 6));
+    if ($many === 1) {
+        /* translators: %s: page number */
+        return $pages ? sprintf(__('Page %s', 'mxchat'), $shown) : sprintf(/* translators: %s: chunk number */ __('Chunk %s', 'mxchat'), $shown);
+    }
+    if ($many > 6) {
+        /* translators: 1: list of page numbers, 2: how many more */
+        return $pages ? sprintf(__('Pages %1$s and %2$d more', 'mxchat'), $shown, $many - 6) : sprintf(/* translators: 1: list of chunk numbers, 2: how many more */ __('Chunks %1$s and %2$d more', 'mxchat'), $shown, $many - 6);
+    }
+    /* translators: %s: list of page numbers */
+    return $pages ? sprintf(__('Pages %s', 'mxchat'), $shown) : sprintf(/* translators: %s: list of chunk numbers */ __('Chunks %s', 'mxchat'), $shown);
+}
+
+/** The two PHP settings an owner can ask a host to raise, with their values now (plan 2704af); '' when neither is limited. */
+private static function mxchat_queue_limits_advice() {
+    $memory = trim((string) ini_get('memory_limit'));
+    $time   = (int) ini_get('max_execution_time');
+    $memory = ($memory === '' || $memory === '-1') ? '' : $memory;
+    if ($memory !== '' && $time > 0) {
+        /* translators: 1: current memory_limit, 2: current max_execution_time in seconds */
+        return sprintf(__('If this keeps happening, ask your host to raise two PHP settings: memory_limit (now %1$s) and max_execution_time (now %2$d).', 'mxchat'), $memory, $time);
+    }
+    if ($memory !== '') {
+        /* translators: %s: current memory_limit */
+        return sprintf(__('If this keeps happening, ask your host to raise the PHP setting memory_limit (now %s).', 'mxchat'), $memory);
+    }
+    if ($time > 0) {
+        /* translators: %d: current max_execution_time in seconds */
+        return sprintf(__('If this keeps happening, ask your host to raise the PHP setting max_execution_time (now %d).', 'mxchat'), $time);
+    }
+    return '';
+}
+
+/** Text the import page says itself, when the server does not answer at all (plan 2704af). */
+public function mxchat_localize_queue_text() {
+    if (!wp_script_is('mxchat-knowledge-processing', 'enqueued')) {
+        return;
+    }
+    wp_localize_script('mxchat-knowledge-processing', 'mxchatQueueText', array(
+        /* translators: %s: HTTP status, such as "HTTP 503" */
+        'unreachable' => __('The server is not answering (%s). Trying again shortly.', 'mxchat'),
+        /* translators: %s: HTTP status, such as "HTTP 503" */
+        'paused'      => __('The server is not answering (%s). The import is paused: reload this page to go on with it.', 'mxchat'),
+        'unreadable'  => __('The answer from the server could not be read. Trying again shortly.', 'mxchat'),
+        'unreadablePaused' => __('The answers from the server could not be read. The import is paused: reload this page to go on with it.', 'mxchat'),
+        'noConnection' => __('no connection', 'mxchat'),
+    ));
 }
 
 /**
@@ -13785,6 +15310,9 @@ public function ajax_mxchat_get_queue_status() {
     
     global $wpdb;
     $table_name = $wpdb->prefix . 'mxchat_processing_queue';
+
+    // Requests the page saw fail since its last call (plan 2704af).
+    $this->mxchat_queue_take_reports($queue_id);
     
     // Get counts by status
     $counts = $wpdb->get_results($wpdb->prepare(
@@ -13863,6 +15391,9 @@ public function ajax_mxchat_get_queue_status() {
     // Determine if queue is complete
     $is_complete = ($pending === 0 && $processing === 0);
     
+    // Requests of this queue that did not finish, only when there are any (plan 2704af).
+    $problems = $this->mxchat_queue_problems($queue_id);
+
     wp_send_json_success(array(
         'queue_id' => $queue_id,
         'queue_type' => $queue_type,
@@ -13876,7 +15407,7 @@ public function ajax_mxchat_get_queue_status() {
         'is_complete' => $is_complete,
         'failed_items' => $failed_items,
         'status' => $is_complete ? 'complete' : 'processing'
-    ));
+    ) + ($problems === null ? array() : array('problems' => $problems)));
 }
 
 /**
@@ -13907,12 +15438,16 @@ public function ajax_mxchat_clear_queue() {
         array('%s')
     );
     
+    // The text read from its PDFs goes too (plan 2704af). Its own meta rows are left to it: one
+    // stays while a file could not be removed yet, for the daily sweep.
+    $this->mxchat_pdf_text_delete($queue_id);
+
     // Delete queue metadata
-    $wpdb->delete(
-        $meta_table,
-        array('queue_id' => $queue_id),
-        array('%s')
-    );
+    $wpdb->query($wpdb->prepare(
+        "DELETE FROM $meta_table WHERE queue_id = %s AND meta_key <> %s",
+        $queue_id,
+        self::PDF_TEXT_META
+    ));
     
     wp_send_json_success(array(
         'message' => 'Queue cleared successfully'
@@ -13939,6 +15474,9 @@ public function ajax_mxchat_retry_failed() {
     global $wpdb;
     $table_name = $wpdb->prefix . 'mxchat_processing_queue';
     
+    // A fresh start reads its PDFs again (plan 2704af).
+    $this->mxchat_pdf_text_delete($queue_id);
+
     // Reset failed items to pending and reset attempt count
     $updated = $wpdb->update(
         $table_name,
@@ -13975,6 +15513,9 @@ public function ajax_mxchat_mark_queue_complete() {
         wp_send_json_error('Missing queue ID');
     }
     
+    // A queue that ends on pages marked "Timed out" had no last page to take its text away (plan 2704af).
+    $this->mxchat_pdf_text_finish($queue_id);
+
     // Clear active queue transients
     if (strpos($queue_id, 'sitemap_') === 0) {
         delete_transient('mxchat_active_queue_sitemap');

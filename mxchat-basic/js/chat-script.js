@@ -3605,7 +3605,7 @@ function loadChatHistory(botId, onComplete) {
                                 }
 
                                 $fragment.append(messageElement);
-                                if (messageClass === 'bot-message') { mxRestoredReplies++; }
+                                if (messageClass === 'bot-message' && !message.document) { mxRestoredReplies++; }
 
                                 // Only a bot bubble from this turn takes the
                                 // turn's html parts; any other row ends the turn.
@@ -3743,7 +3743,13 @@ function loadChatHistory(botId, onComplete) {
                 container.style.display = 'none';
                 nameElement.textContent = '';
                 instance.activePdfFile = null;
-                appendMessage('bot', 'PDF removed.', '', [], false, botId);
+                // The line the transcript has now (plan 7c337b); the notice when the server had no document.
+                if (data.data && data.data.user_message) {
+                    appendMessage('user', data.data.user_message, '', [], false, botId);
+                    scrollToBottom(botId);
+                } else {
+                    appendMessage('bot', 'PDF removed.', '', [], false, botId);
+                }
             }
         })
         .catch(error => {
@@ -3776,7 +3782,13 @@ function loadChatHistory(botId, onComplete) {
                 container.style.display = 'none';
                 nameElement.textContent = '';
                 instance.activeWordFile = null;
-                appendMessage('bot', 'Word document removed.', '', [], false, botId);
+                // The line the transcript has now (plan 7c337b); the notice when the server had no document.
+                if (data.data && data.data.user_message) {
+                    appendMessage('user', data.data.user_message, '', [], false, botId);
+                    scrollToBottom(botId);
+                } else {
+                    appendMessage('bot', 'Word document removed.', '', [], false, botId);
+                }
             }
         })
         .catch(error => {
@@ -4266,6 +4278,10 @@ $(document).on('click', '.mxchat-youtube-embed .mxchat-youtube-facade', function
             formData.append('pdf_file', file);
             formData.append('session_id', sessionId);
             formData.append('nonce', mxchatChat.nonce);
+            formData.append('bot_id', botId);
+            // A chat can start with an upload: the page it started on, as a message sends it (plan 7c337b).
+            formData.append('current_page_url', window.location.href);
+            formData.append('current_page_title', document.title);
 
             uploadBtn.disabled = true;
             if (sendBtn) sendBtn.disabled = true;
@@ -4289,9 +4305,20 @@ $(document).on('click', '.mxchat-youtube-embed .mxchat-youtube-facade', function
                 // Show the active PDF name
                 showActivePdf(data.data.filename, botId);
 
+                // The visitor's line first, as the transcript has it (plan 7c337b).
+                if (data.data.user_message) {
+                    appendMessage('user', data.data.user_message, '', [], false, botId);
+                }
                 appendMessage('bot', data.data.message, '', [], false, botId);
                 scrollToBottom(botId);
                 instance.activePdfFile = data.data.filename;
+            } else if (data.status === 'lead_capture_required') {
+                // The pre-chat form first, as for a message (plan 7c337b).
+                if (typeof showEmailFormForBot === 'function') { showEmailFormForBot(botId); }
+            } else if ((data.status === 'rate_limit_exceeded' || data.status === 'banned') && data.message) {
+                // Too many uploads, or a banned visitor: said in the chat, as for a message (plan 7c337b).
+                appendMessage('bot', data.message, '', [], false, botId);
+                scrollToBottom(botId);
             } else {
                 alert('Failed to upload PDF. Please try again.');
             }
@@ -4341,6 +4368,10 @@ $(document).on('click', '.mxchat-youtube-embed .mxchat-youtube-facade', function
             formData.append('word_file', file);
             formData.append('session_id', sessionId);
             formData.append('nonce', mxchatChat.nonce);
+            formData.append('bot_id', botId);
+            // A chat can start with an upload: the page it started on, as a message sends it (plan 7c337b).
+            formData.append('current_page_url', window.location.href);
+            formData.append('current_page_title', document.title);
 
             uploadBtn.disabled = true;
             if (sendBtn) sendBtn.disabled = true;
@@ -4364,9 +4395,20 @@ $(document).on('click', '.mxchat-youtube-embed .mxchat-youtube-facade', function
                 // Show the active Word document name
                 showActiveWord(data.data.filename, botId);
 
+                // The visitor's line first, as the transcript has it (plan 7c337b).
+                if (data.data.user_message) {
+                    appendMessage('user', data.data.user_message, '', [], false, botId);
+                }
                 appendMessage('bot', data.data.message, '', [], false, botId);
                 scrollToBottom(botId);
                 instance.activeWordFile = data.data.filename;
+            } else if (data.status === 'lead_capture_required') {
+                // The pre-chat form first, as for a message (plan 7c337b).
+                if (typeof showEmailFormForBot === 'function') { showEmailFormForBot(botId); }
+            } else if ((data.status === 'rate_limit_exceeded' || data.status === 'banned') && data.message) {
+                // Too many uploads, or a banned visitor: said in the chat, as for a message (plan 7c337b).
+                appendMessage('bot', data.message, '', [], false, botId);
+                scrollToBottom(botId);
             } else {
                 alert('Failed to upload Word document. Please try again.');
             }

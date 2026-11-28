@@ -613,7 +613,7 @@ class MxChat_Content_Generator {
 
         // Allow add-ons to handle the edit via tool calling (str_replace, etc.)
         // Filter returns null to fall through to the default full-rewrite approach.
-        $result = apply_filters('mxchat_content_tool_edit', null, $full_content_for_ai, $edit_instruction, $current_title);
+        $result = $this->tool_edit($full_content_for_ai, $edit_instruction, $current_title);
 
         if ($result === null) {
             // Default: AI rewrites entire page
@@ -1200,6 +1200,7 @@ class MxChat_Content_Generator {
             'gpt-image-1-mini'     => '2026-12-01',
             'gpt-image-1.5'        => '2026-12-01',
             'chatgpt-image-latest' => '2026-12-01',
+            'gpt-image-2'          => '2027-02-10', // plan 2dded0
         );
         if (isset($shutdown[$image_model]) && time() >= strtotime($shutdown[$image_model] . ' 00:00:00 UTC')) {
             return 'gpt-image-2.5-flare';
@@ -2447,6 +2448,24 @@ article .entry-content,
         return array('openai', 'claude', 'gemini', 'xai', 'deepseek');
     }
 
+    /**
+     * The add-ons' tool editor, or null for the full rewrite.
+     *
+     * Not asked on a model whose tools only /v1/responses takes (plan 01c828): an
+     * Advanced Content older than that posts them to Chat Completions, which
+     * refuses the request. The current one answers null for these models itself.
+     */
+    private function tool_edit($content, $instruction, $title) {
+        if (class_exists('MxChat_Model_Catalog') && method_exists('MxChat_Model_Catalog', 'tools_endpoint')) {
+            $options = get_option('mxchat_options', array());
+            $model   = MxChat_Model_Catalog::resolve_retired($options['content_model'] ?? $options['model'] ?? '');
+            if (MxChat_Model_Catalog::tools_endpoint($model) === 'responses') {
+                return null;
+            }
+        }
+        return apply_filters('mxchat_content_tool_edit', null, $content, $instruction, $title);
+    }
+
     private function call_content_model($system_prompt, $messages, $max_tokens = 4096) {
         $options = get_option('mxchat_options', array());
         $model   = $options['content_model'] ?? $options['model'] ?? 'gpt-5.6-sol';
@@ -2480,7 +2499,7 @@ article .entry-content,
         if ($model === 'gpt-5.1-2025-11-13') return 'low';
         if ($model === 'gpt-5.5') return 'low';
         if ($model === 'gpt-5.4') return 'low';
-        if (in_array($model, array('gpt-6-astra', 'gpt-6.1-sol', 'gpt-6-sol', 'gpt-6-luna'), true)) return 'low'; // plan 45c22d; gpt-6.1-sol plan 6945f6
+        if (in_array($model, array('gpt-6-astra', 'gpt-6.1-sol', 'gpt-6-sol', 'gpt-6-luna', 'gpt-6.2-astra', 'gpt-6.2-sol', 'gpt-6.1-terra'), true)) return 'low'; // plan 45c22d; gpt-6.1-sol plan 6945f6; 6.2 + Terra plan 01c828
         if (in_array($model, array('gpt-5.6-sol', 'gpt-5.6-terra', 'gpt-5.6-luna'), true)) return 'low';
         return 'minimal';
     }
@@ -2639,7 +2658,7 @@ article .entry-content,
         // sourced from the core model catalog (plan-dcb71c); frozen list fallback.
         $omit_temp = (class_exists('MxChat_Model_Catalog') && method_exists('MxChat_Model_Catalog', 'supports_temperature'))
             ? !MxChat_Model_Catalog::supports_temperature($model)
-            : in_array($model, array('claude-opus-5', 'claude-opus-4-7', 'claude-opus-4-8', 'claude-fable-5', 'claude-sonnet-5', 'claude-haiku-5-5', 'claude-sonnet-5-5', 'claude-opus-5-5', 'claude-fable-5-1'), true); // 5.5 + Fable 5.1: direct task M2
+            : in_array($model, array('claude-opus-5', 'claude-opus-4-7', 'claude-opus-4-8', 'claude-fable-5', 'claude-sonnet-5', 'claude-haiku-5-5', 'claude-sonnet-5-5', 'claude-opus-5-5', 'claude-fable-5-1', 'claude-fable-5-2'), true); // 5.5 + Fable 5.1: direct task M2; Fable 5.2: plan 2dded0
         if ($omit_temp) {
             unset($body['temperature']);
         }
@@ -2722,6 +2741,18 @@ article .entry-content,
                 'maxOutputTokens' => $max_tokens,
             ),
         );
+        // plan 2dded0: Gemini 4 Hydrogen, Neon and Carbon take no sampling
+        // parameters (the catalog's omits_sampling()).
+        if (class_exists('MxChat_Model_Catalog') && method_exists('MxChat_Model_Catalog', 'omits_sampling') && MxChat_Model_Catalog::omits_sampling($model)) {
+            unset($body['generationConfig']['temperature'], $body['generationConfig']['topP'], $body['generationConfig']['topK']);
+        }
+        // Hydrogen and Neon think at a high level unless told otherwise, and the
+        // thoughts count against maxOutputTokens (4096 on an inline edit).
+        $thinking = (class_exists('MxChat_Model_Catalog') && method_exists('MxChat_Model_Catalog', 'gemini_thinking_config_if_high'))
+            ? MxChat_Model_Catalog::gemini_thinking_config_if_high($model) : null;
+        if ($thinking !== null) {
+            $body['generationConfig']['thinkingConfig'] = $thinking;
+        }
 
         $api_version = (strpos($model, 'preview') !== false || strpos($model, 'exp') !== false) ? 'v1beta' : 'v1';
         $url = "https://generativelanguage.googleapis.com/{$api_version}/models/{$model}:generateContent";

@@ -3,7 +3,7 @@
  * Plugin Name: MxChat
  * Plugin URI: https://mxchat.ai/
  * Description: AI chatbot for WordPress with OpenAI, Claude, xAI, DeepSeek, live agent, PDF uploads, WooCommerce, and training on website data.
- * Version: 3.2.29
+ * Version: 3.2.30
  * Author: MxChat
  * Author URI: https://mxchat.ai
  * License: GPLv2 or later
@@ -471,12 +471,14 @@ function mxchat_include_classes() {
     $class_files = array(
         'includes/class-mxchat-model-catalog.php',
         'includes/class-mxchat-model-liveness.php',
+        'includes/class-mxchat-provider-health.php',
         'includes/class-mxchat-license-check.php',
         'includes/class-mxchat-session-store.php',
         'includes/class-mxchat-live-agent-schedule.php',
         'includes/class-mxchat-tool-registry.php',
         'includes/class-mxchat-integrator.php',
         'includes/class-mxchat-admin.php',
+        'includes/class-mxchat-unanswered.php',
         'includes/class-mxchat-public.php',
         'includes/class-mxchat-block.php',
         'includes/class-mxchat-elementor.php',
@@ -528,11 +530,23 @@ function mxchat_include_classes() {
         MxChat_Session_Store::init();
     }
 
+    // Documents visitors upload in the chat: the daily clean-up of old files
+    // (7c337b). Scheduled here as well, so a lost event comes back.
+    if (class_exists('MxChat_Chat_Documents')) {
+        MxChat_Chat_Documents::init();
+    }
+
     // Daily model-liveness check + its warning notice (b65e8d). Read-only and
     // fail-open: one listing request per in-use provider per day, none at all
     // when no key is stored.
     if (class_exists('MxChat_Model_Liveness')) {
         MxChat_Model_Liveness::init();
+    }
+
+    // Rejected API keys and accounts out of credit (9fcfb4): admin notice and
+    // Site Health test. Recording happens in the chat and embedding calls.
+    if (class_exists('MxChat_Provider_Health')) {
+        MxChat_Provider_Health::init();
     }
 
     // Licence domain check (c93ede): once a day asks mxchat.ai whether this
@@ -1991,6 +2005,12 @@ function mxchat_setup_cron_jobs() {
             wp_schedule_event($next_run, 'daily', 'mxchat_cleanup_old_transcripts');
         }
     }
+
+    // Documents uploaded in the chat: the daily clean-up of old files (7c337b).
+    // Not at once: the first run comes an hour after the activation or update.
+    if (!wp_next_scheduled('mxchat_cleanup_chat_uploads')) {
+        wp_schedule_event(time() + HOUR_IN_SECONDS, 'daily', 'mxchat_cleanup_chat_uploads');
+    }
 }
 
 /**
@@ -2000,6 +2020,7 @@ function mxchat_deactivate() {
     // Clear scheduled cron jobs
     wp_clear_scheduled_hook('mxchat_reset_rate_limits');
     wp_clear_scheduled_hook('mxchat_cleanup_old_transcripts');
+    wp_clear_scheduled_hook('mxchat_cleanup_chat_uploads');
     wp_clear_scheduled_hook('mxchat_send_delayed_transcript');
     wp_clear_scheduled_hook('mxchat_model_liveness_check');
     wp_clear_scheduled_hook('mxchat_license_check');
@@ -3029,10 +3050,26 @@ function mxchat_save_session_rating() {
     // Only a conversation the bot actually answered can be rated (the widget
     // shows the prompt after the second bot reply).
     $transcripts_table = $wpdb->prefix . 'mxchat_chat_transcripts';
-    $has_reply = $wpdb->get_var($wpdb->prepare(
-        "SELECT 1 FROM {$transcripts_table} WHERE session_id = %s AND role IN ('bot', 'agent') LIMIT 1",
+    // plan 7c337b: the confirmation of a document upload is not an answer.
+    $not_document = (class_exists('MxChat_Chat_Documents') && get_option('mxchat_transcripts_usage_columns'))
+        ? $wpdb->prepare(' AND (model IS NULL OR model NOT LIKE %s)', $wpdb->esc_like(MxChat_Chat_Documents::ROW_MODEL) . '%')
+        : '';
+    $reply_sql = $wpdb->prepare(
+        "SELECT 1 FROM {$transcripts_table} WHERE session_id = %s AND role IN ('bot', 'agent')",
         $session_id
-    ));
+    );
+    $has_reply   = null;
+    $ask_plainly = true;
+    if ($not_document !== '') {
+        // A restored database can keep the option and lack the column: ask as before then.
+        $suppress    = $wpdb->suppress_errors(true);
+        $has_reply   = $wpdb->get_var($reply_sql . $not_document . ' LIMIT 1');
+        $ask_plainly = $wpdb->last_error !== '';
+        $wpdb->suppress_errors($suppress);
+    }
+    if ($ask_plainly) {
+        $has_reply = $wpdb->get_var($reply_sql . ' LIMIT 1');
+    }
     if (!$has_reply) {
         wp_send_json_error(array('message' => 'unknown_session'), 404);
     }

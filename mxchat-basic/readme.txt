@@ -5,7 +5,7 @@ Tags: ai chatbot, chatgpt, woocommerce, customer support, content generation
 Requires at least: 5.3
 Tested up to: 7.1
 Requires PHP: 7.4
-Stable tag: 3.2.29
+Stable tag: 3.2.30
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -302,6 +302,24 @@ Instant alerts for the MxChat mobile app use MxChat's notification service, host
 
 == Changelog ==
 
+= 3.2.30 - November 28, 2026 =
+* New: Unanswered questions in Transcripts lists what visitors asked that your chatbot found nothing for, and chats they rated down, grouped by question, so you can write the answer into your knowledge base right there.
+* New: A notice on the Dashboard and MxChat screens tells you when an AI provider rejects your API key or your account runs out of credit, with a link to the right key screen. Site Health shows the same.
+* New: GPT-6.2 Sol, GPT-6.2 Astra, GPT-6.1 Terra, Gemini 4 Hydrogen, Neon and Carbon, and Claude Fable 5.2 can be selected and work with AI Tools.
+* New: GPT Image 2.6 Flare and Sunburst for image generation, and the Voyage 4 embedding models. Your saved embedding model does not change.
+* Security: Hardened document uploads in the chat, including a limit on how many documents one visitor can upload per hour, plus general security improvements.
+* Fixed: AI Tools work again on GPT-6.1 Sol, GPT-6 and GPT-5.6. OpenAI stopped accepting tools for these models on the request MxChat used, so those chats were answered without tools.
+* Fixed: When a visitor uploads a PDF or Word document in the chat, the bot answers questions about it from the document first and uses the knowledge base for the rest.
+* Fixed: Saving a synced pattern used by many pages no longer slows the save or uses a lot of memory, and with Keep imported entries up to date only, every imported page that uses it is refreshed.
+* Fixed: Translating a conversation in Transcripts works with the GPT-5, GPT-6 and Claude Fable models, and the remove button for an uploaded Word document works on every page.
+* Fixed: Trigger Phrases confirm a save, a list that cannot load says why instead of showing none, and exports no longer cause deprecation notices on PHP 8.4 and later.
+* Improved: Uploading or removing a document shows in the conversation, in Transcripts and to live agents, and uploaded documents are removed from the server after 24 hours. Developers can change that with a filter.
+* Improved: PDF imports say why a page could not be processed, slow down when the server cannot keep up, and read each PDF once instead of once per page.
+* Improved: Gemini 2.5 Pro and Flash move to Gemini 3.8 Flash and 3.5 Flash-Lite on December 1, 2026, and Claude Opus 4.5 to Opus 5.5 on January 22, 2027, as Google and Anthropic retire them.
+* Improved: Claude Haiku 4.5 and GPT Image 2 are no longer offered for new choices. GPT Image 2 moves to GPT Image 2.6 Flare on February 10, 2027, and a saved Grok Imagine Pro becomes Grok Imagine 2.0.
+* Improved: When an AI Tool finds nothing, the chatbot no longer tells visitors the feature is unavailable, and the Hybrid keyword boost setting says what it does on each knowledge store.
+* Improved: The Actions screen no longer adds the main chatbot back to the trigger phrases of a form or wizard limited to other chatbots.
+
 = 3.2.29 - November 17, 2026 =
 * New: Developers can change the WooCommerce prices written into the knowledge base with the new mxchat_product_index_prices and mxchat_product_price_lines filters, for example to show Price on request for quote-only products.
 * New: Developers can store, list and delete knowledge base vectors in their own vector store instead of Pinecone with the new mxchat_pre_vector_store filter, the companion of mxchat_pre_vector_query. Thanks to Paul Argoud for the patch.
@@ -413,6 +431,9 @@ Instant alerts for the MxChat mobile app use MxChat's notification service, host
 Older releases are archived in the plugin's full version history on WordPress.org.
 
 == Upgrade Notice ==
+
+= 3.2.30 =
+AI Tools work again on GPT-6.1 Sol, GPT-6 and GPT-5.6. Adds Unanswered questions, a notice when an AI key is rejected, and the newest OpenAI, Gemini and Claude models. Uploaded chat documents are answered first and removed after 24 hours, with security improvements.
 
 = 3.2.29 =
 Long documents now import in the background and interrupted imports resume, ratings only show as saved once stored, the Testing tab works for custom admin roles, and the Knowledge screen shows which source your chatbot searches. Includes security hardening and new developer filters.

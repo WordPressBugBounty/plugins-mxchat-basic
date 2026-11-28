@@ -132,7 +132,7 @@ private function mxchat_provider_call_with_retry($url, $args, $provider_hint = '
                (string) $opts['auto_retry_on_transient_error'] !== '0';
 
     if (!$enabled) {
-        return wp_remote_post($url, $args);
+        return class_exists('MxChat_Provider_Health') ? MxChat_Provider_Health::observe($url, wp_remote_post($url, $args), $args) : wp_remote_post($url, $args); // plan 9fcfb4
     }
 
     $backoffs = array(0, 750, 2000); // ms — first attempt 0, then retry waits
@@ -146,7 +146,7 @@ private function mxchat_provider_call_with_retry($url, $args, $provider_hint = '
         $last_response = $response;
 
         if (!$this->mxchat_is_transient_provider_error($response, $provider_hint)) {
-            return $response;
+            return class_exists('MxChat_Provider_Health') ? MxChat_Provider_Health::observe($url, $response, $args) : $response; // plan 9fcfb4
         }
 
         if (defined('WP_DEBUG') && WP_DEBUG) {
@@ -162,7 +162,7 @@ private function mxchat_provider_call_with_retry($url, $args, $provider_hint = '
         }
     }
 
-    return $last_response;
+    return class_exists('MxChat_Provider_Health') ? MxChat_Provider_Health::observe($url, $last_response, $args) : $last_response; // plan 9fcfb4
 }
 
 /**
@@ -1841,7 +1841,7 @@ public function mxchat_send_delayed_transcript($session_id) {
     // (plan e19ea8, as the Transcripts view).
     $table_name = $wpdb->prefix . 'mxchat_chat_transcripts';
     $messages = $wpdb->get_results($wpdb->prepare(
-        "SELECT role, message, timestamp FROM {$table_name}
+        "SELECT id, role, message, timestamp FROM {$table_name}
          WHERE session_id = %s
          ORDER BY timestamp ASC, id ASC",
         $session_id
@@ -1862,7 +1862,25 @@ public function mxchat_send_delayed_transcript($session_id) {
 
     // Check if contact info is required and if it's present
     $require_contact = !empty($options['mxchat_auto_email_transcript_require_contact']);
-    if ($require_contact && !$this->chat_contains_contact_info($messages, $visitor['email'])) {
+    $contact_messages = $messages;
+    if ($require_contact && class_exists('MxChat_Chat_Documents') && get_option('mxchat_transcripts_usage_columns')) {
+        // plan 7c337b: the name of a file the visitor uploaded (20261118.pdf) is not a phone number.
+        // A restored database can keep the option and lack the column: every row is
+        // read then, as before this plan, and no error is printed.
+        $suppress = $wpdb->suppress_errors(true);
+        $document_rows = array_map('intval', (array) $wpdb->get_col($wpdb->prepare(
+            "SELECT id FROM {$table_name} WHERE session_id = %s AND model LIKE %s",
+            $session_id,
+            $wpdb->esc_like(MxChat_Chat_Documents::ROW_MODEL) . '%'
+        )));
+        $wpdb->suppress_errors($suppress);
+        if ($document_rows) {
+            $contact_messages = array_values(array_filter($messages, function ($row) use ($document_rows) {
+                return !in_array((int) $row->id, $document_rows, true);
+            }));
+        }
+    }
+    if ($require_contact && !$this->chat_contains_contact_info($contact_messages, $visitor['email'])) {
         // Contact info required but not found - skip sending
         return false;
     }
@@ -2695,7 +2713,10 @@ public function mxchat_handle_chat_request() {
 
     // Add debug before and after:
     //error_log('MxChat Core: About to call mxchat_pre_process_message filter with message: ' . $message);
-    $pre_processed_result = apply_filters('mxchat_pre_process_message', $message, $user_id, $session_id);
+    // 4th argument (plan 59db10): the bot this turn is counted on, already
+    // resolved (a bot that exists, else 'default'). Listeners that take three
+    // arguments are called exactly as before.
+    $pre_processed_result = apply_filters('mxchat_pre_process_message', $message, $user_id, $session_id, $this->mxchat_resolve_bot_id($bot_id));
     //error_log('MxChat Core: Filter returned: ' . (is_array($pre_processed_result) ? 'array' : $pre_processed_result));
 
 
@@ -2897,7 +2918,8 @@ public function mxchat_handle_chat_request() {
             $is_pdf_request = (bool) preg_match('/\.pdf$/i', $url_path)
                 || (bool) get_transient('mxchat_waiting_for_pdf_url_' . $session_id);
             if (!$is_pdf_request && preg_match('/\b(pdf|document|read|analyze)\b/i', $message)
-                && wp_http_validate_url($new_pdf_url) && parse_url($new_pdf_url, PHP_URL_SCHEME) === 'https') {
+                && wp_http_validate_url($new_pdf_url) && parse_url($new_pdf_url, PHP_URL_SCHEME) === 'https'
+                && MxChat_Chat_Documents::may_read()) {
                 $pdf_body = $this->mxchat_fetch_pdf_body($new_pdf_url);
                 $is_pdf_request = is_string($pdf_body) && preg_match('/^\s*%PDF-/', substr($pdf_body, 0, 16)) === 1;
             }
@@ -2906,6 +2928,10 @@ public function mxchat_handle_chat_request() {
             if ($is_pdf_request) {
                 // Validate HTTPS
                 if (wp_http_validate_url($new_pdf_url) && parse_url($new_pdf_url, PHP_URL_SCHEME) === 'https') {
+                    // A PDF by its link costs what an uploaded one costs: it counts
+                    // as one (plan 7c337b).
+                    MxChat_Chat_Documents::refuse_over_limit($session_id);
+
                     // Extract filename from URL
                     $pdf_filename = basename(parse_url($new_pdf_url, PHP_URL_PATH));
 
@@ -2915,6 +2941,9 @@ public function mxchat_handle_chat_request() {
                     // Process new PDF using current_options
                     $max_pages = $current_options['pdf_max_pages'] ?? 69;
                     $embeddings = $this->fetch_and_split_pdf_pages($new_pdf_url, $max_pages, $pdf_body);
+                    if (!is_array($embeddings) || empty($embeddings)) {
+                        MxChat_Chat_Documents::give_back_try();
+                    }
 
                     if ($embeddings === 'too_many_pages') {
                         $error_text = sprintf(
@@ -2937,6 +2966,7 @@ public function mxchat_handle_chat_request() {
                         set_transient('mxchat_pdf_filename_' . $session_id, $pdf_filename, HOUR_IN_SECONDS);
                         set_transient('mxchat_pdf_embeddings_' . $session_id, $embeddings, HOUR_IN_SECONDS);
                         set_transient('mxchat_include_pdf_in_context_' . $session_id, true, HOUR_IN_SECONDS);
+                        MxChat_Chat_Documents::note_new_document($session_id); // plan 7c337b
 
                         $success_text = $current_options['pdf_intent_success_text'] ??
                             esc_html__("I've processed the new PDF '{$pdf_filename}'. What questions do you have about it?", 'mxchat');
@@ -2960,7 +2990,7 @@ public function mxchat_handle_chat_request() {
                             esc_html__("Sorry, I couldn't process the PDF. Please ensure it's a valid file.", 'mxchat');
                         // Surface the embedding provider's reason when that is why zero
                         // pages came back, rather than blaming the file (104a75).
-                        $this->fallbackResponse['text'] = $this->mxchat_pdf_error_text_with_reason($error_text);
+                        $this->fallbackResponse['text'] = $this->mxchat_pdf_error_text_with_reason($error_text, isset($current_options['pdf_intent_error_text']));
                     }
 
                     $pdf_error_response = [
@@ -3208,6 +3238,11 @@ if ($testing_data !== null && $this->last_similarity_analysis !== null) {
     $testing_data['knowledge_base_type'] = $this->last_similarity_analysis['knowledge_base_type'];
     $testing_data['sources_used'] = $this->last_similarity_analysis['sources_used'] ?? 0;
     $testing_data['total_chunks_used'] = $this->last_similarity_analysis['total_chunks_used'] ?? 0;
+    // plan e758fd: which keyword search ran on a Pinecone document index ('' on every other store).
+    $keyword_search = class_exists('MxChat_Pinecone_Documents') ? MxChat_Pinecone_Documents::keyword_summary($this->last_similarity_analysis) : '';
+    if ($keyword_search !== '') {
+        $testing_data['keyword_search'] = $keyword_search;
+    }
 }
 // ===== END SIMILARITY DATA CAPTURE =====
 
@@ -3221,6 +3256,12 @@ if ($testing_data !== null && !empty($this->current_valid_urls)) {
             ? "===== OFFICIAL KNOWLEDGE DATABASE CONTENT =====\n" . $relevant_content . "\n===== END OF OFFICIAL KNOWLEDGE DATABASE CONTENT =====\n\n"
                 . $this->mxchat_kb_currency_note($relevant_content)
             : "===== NO RELEVANT CONTENT FOUND IN KNOWLEDGE DATABASE =====\n";
+
+        // A document the visitor added goes in front of the knowledge base block
+        // (plan 7c337b; it used to be a few lines at the very end). It always rides
+        // here, also when the instructions carry {context}: that text goes through
+        // do_shortcode(), where a visitor's file must never be.
+        $context_content .= $this->mxchat_document_context_block($session_id, $user_message_embedding, $message);
 
         // {context} placeholder (plan 59bc1b): when the resolved instructions
         // carry the token, the KB block is injected at that spot by
@@ -3245,35 +3286,6 @@ if ($testing_data !== null && !empty($this->current_valid_urls)) {
             $context_content .= "===== END APPROVED URLS =====\n\n";
         }
         
-        // Check for and include PDF content
-        $pdf_url = get_transient('mxchat_pdf_url_' . $session_id);
-        $pdf_embeddings = get_transient('mxchat_pdf_embeddings_' . $session_id);
-        $pdf_filename = get_transient('mxchat_pdf_filename_' . $session_id);
-        if ($pdf_url && $pdf_embeddings && get_transient('mxchat_include_pdf_in_context_' . $session_id)) {
-            $relevant_pdf_pages = $this->find_relevant_pdf_pages($user_message_embedding, $pdf_embeddings);
-            if (!empty($relevant_pdf_pages)) {
-                $context_content .= "Relevant content from PDF document '{$pdf_filename}':\n";
-                foreach ($relevant_pdf_pages as $page_data) {
-                    $context_content .= "Page {$page_data['page_number']} of '{$pdf_filename}': {$page_data['text']}\n";
-                }
-                $context_content .= "\n";
-            }
-        }
-
-        // Check for and include Word content
-        $word_url = get_transient('mxchat_word_url_' . $session_id);
-        $word_embeddings = get_transient('mxchat_word_embeddings_' . $session_id);
-        $word_filename = get_transient('mxchat_word_filename_' . $session_id);
-        if ($word_url && $word_embeddings && get_transient('mxchat_include_word_in_context_' . $session_id)) {
-            $relevant_word_chunks = $this->word_handler->mxchat_find_relevant_word_chunks($user_message_embedding, $word_embeddings);
-            if (!empty($relevant_word_chunks)) {
-                $context_content .= "Relevant content from Word document '{$word_filename}':\n";
-                foreach ($relevant_word_chunks as $chunk_data) {
-                    $context_content .= "Section {$chunk_data['chunk_number']} of '{$word_filename}': {$chunk_data['text']}\n";
-                }
-                $context_content .= "\n";
-            }
-        }
         
         $context_content = apply_filters('mxchat_prepare_context', $context_content, $session_id);
 
@@ -3929,9 +3941,11 @@ private function is_action_enabled_for_bot($intent, $bot_id) {
 private function clear_pdf_transients($session_id) {
     // PDF transients
     delete_transient('mxchat_pdf_url_' . $session_id);
+    delete_transient('mxchat_pdf_filename_' . $session_id);
     delete_transient('mxchat_pdf_embeddings_' . $session_id);
     delete_transient('mxchat_include_pdf_in_context_' . $session_id);
     delete_transient('mxchat_waiting_for_pdf_url_' . $session_id);
+    delete_transient('mxchat_document_new_' . $session_id);
 
     // Word document transients
     delete_transient('mxchat_word_url_' . $session_id);
@@ -4223,6 +4237,7 @@ private function mxchat_generate_openai_image($prompt, $api_key, $model = '', $t
     ];
 
     $response = wp_remote_post($api_url, $args);
+    if (class_exists('MxChat_Provider_Health')) { MxChat_Provider_Health::observe($api_url, $response, $args); } // plan 9fcfb4
 
     if (is_wp_error($response)) {
         return ['error' => esc_html__('Error generating image: ', 'mxchat') . $response->get_error_message()];
@@ -4267,6 +4282,7 @@ private function mxchat_generate_custom_image($prompt, $timeout = 90) {
         'method'  => 'POST',
         'timeout' => absint($timeout),
     ]);
+    if (class_exists('MxChat_Provider_Health')) { MxChat_Provider_Health::observe($url, $response, array('headers' => $this->mxchat_custom_provider_assoc_headers($cfg))); } // plan 9fcfb4
     if (is_wp_error($response)) {
         return ['error' => esc_html__('Error generating image (custom provider): ', 'mxchat') . $response->get_error_message()];
     }
@@ -4318,6 +4334,7 @@ private function mxchat_generate_imagen_image($prompt, $api_key, $timeout = 90) 
     ];
 
     $response = wp_remote_post($api_url, $args);
+    if (class_exists('MxChat_Provider_Health')) { MxChat_Provider_Health::observe($api_url, $response, $args); } // plan 9fcfb4
 
     if (is_wp_error($response)) {
         return ['error' => esc_html__('Error generating image: ', 'mxchat') . $response->get_error_message()];
@@ -4878,8 +4895,27 @@ private function mxchat_claude_omits_temperature($model) {
     if (class_exists('MxChat_Model_Catalog') && method_exists('MxChat_Model_Catalog', 'supports_temperature')) {
         return !MxChat_Model_Catalog::supports_temperature($model);
     }
-    $no_temp = array('claude-opus-5', 'claude-opus-4-7', 'claude-opus-4-8', 'claude-fable-5', 'claude-sonnet-5', 'claude-haiku-5-5', 'claude-sonnet-5-5', 'claude-opus-5-5', 'claude-fable-5-1'); // 5.5 + Fable 5.1: direct task M2
+    $no_temp = array('claude-opus-5', 'claude-opus-4-7', 'claude-opus-4-8', 'claude-fable-5', 'claude-sonnet-5', 'claude-haiku-5-5', 'claude-sonnet-5-5', 'claude-opus-5-5', 'claude-fable-5-1', 'claude-fable-5-2'); // 5.5 + Fable 5.1: direct task M2; Fable 5.2: plan 2dded0
     return in_array($model, $no_temp, true);
+}
+
+/**
+ * Whether the catalog says to leave temperature / topP / topK out of every
+ * request to this model, the default value included (plans 01c828 and 2dded0:
+ * GPT-6.2, GPT-6.1 Terra, Gemini 4 Hydrogen / Neon / Carbon). False for every
+ * other model, and while an older catalog is loaded.
+ */
+private function mxchat_omits_sampling($model) {
+    return class_exists('MxChat_Model_Catalog') && method_exists('MxChat_Model_Catalog', 'omits_sampling')
+        && MxChat_Model_Catalog::omits_sampling($model);
+}
+
+/** plan 2dded0: a Gemini generationConfig without the sampling keys when the model takes none. */
+private function mxchat_gemini_generation_config($config, $model) {
+    if ($this->mxchat_omits_sampling($model)) {
+        unset($config['temperature'], $config['topP'], $config['topK']);
+    }
+    return $config;
 }
 
 /**
@@ -4942,7 +4978,7 @@ private function mxchat_reasoning_effort_fallback($model, $context) {
         if ($model === 'gpt-5.1-2025-11-13') return 'low';
         if ($model === 'gpt-5.5') return 'low';
         if ($model === 'gpt-5.4') return 'low';
-        if (in_array($model, array('gpt-6-astra', 'gpt-6.1-sol', 'gpt-6-sol', 'gpt-6-luna'), true)) return 'low'; // plan 45c22d; gpt-6.1-sol plan 6945f6
+        if (in_array($model, array('gpt-6-astra', 'gpt-6.1-sol', 'gpt-6-sol', 'gpt-6-luna', 'gpt-6.2-astra', 'gpt-6.2-sol', 'gpt-6.1-terra'), true)) return 'low'; // plan 45c22d; gpt-6.1-sol plan 6945f6; 6.2 + Terra plan 01c828
         if (in_array($model, array('gpt-5.6-sol', 'gpt-5.6-terra', 'gpt-5.6-luna'), true)) return 'low';
         return null;
     }
@@ -4955,7 +4991,7 @@ private function mxchat_reasoning_effort_fallback($model, $context) {
     if ($model === 'gpt-5.1-2025-11-13') return 'low';
     if ($model === 'gpt-5.5') return 'none';
     if ($model === 'gpt-5.4') return 'none';
-    if (in_array($model, array('gpt-6-astra', 'gpt-6.1-sol', 'gpt-6-sol', 'gpt-6-luna'), true)) return 'low'; // plan 45c22d; gpt-6.1-sol plan 6945f6
+    if (in_array($model, array('gpt-6-astra', 'gpt-6.1-sol', 'gpt-6-sol', 'gpt-6-luna', 'gpt-6.2-astra', 'gpt-6.2-sol', 'gpt-6.1-terra'), true)) return 'low'; // plan 45c22d; gpt-6.1-sol plan 6945f6; 6.2 + Terra plan 01c828
     if (in_array($model, array('gpt-5.6-sol', 'gpt-5.6-terra', 'gpt-5.6-luna'), true)) return 'low';
     return 'minimal';
 }
@@ -5068,6 +5104,11 @@ private function interpret_query_with_gemini($user_query, $system_prompt, $api_k
     if ($model === 'gemini-3-pro-preview') {
         $model = 'gemini-3.1-pro-preview';
     }
+    // plan 2dded0: as the OpenAI and Claude rewrites do, so a 2.5 id saved past
+    // its date is asked as its replacement, with that model's thinking level.
+    if (class_exists('MxChat_Model_Catalog') && method_exists('MxChat_Model_Catalog', 'resolve_retired')) {
+        $model = MxChat_Model_Catalog::resolve_retired($model);
+    }
     // v1beta for every model (plan be6cbb): thinkingConfig is accepted there, and
     // the chat path already sends every Gemini request to v1beta.
     $url = "https://generativelanguage.googleapis.com/v1beta/models/{$model}:generateContent";
@@ -5079,10 +5120,10 @@ private function interpret_query_with_gemini($user_query, $system_prompt, $api_k
     // 256 tokens leaves room for the thoughts and a short query; the thinking
     // level is the catalog's for the model, as on the chat path (none for the
     // Flash-Lite ids).
-    $generation_config = [
+    $generation_config = $this->mxchat_gemini_generation_config([
         'temperature'     => 0.2,
         'maxOutputTokens' => 256,
-    ];
+    ], $model);
     if (class_exists('MxChat_Model_Catalog') && method_exists('MxChat_Model_Catalog', 'gemini_thinking_config')) {
         $thinking_config = MxChat_Model_Catalog::gemini_thinking_config($model);
         if (is_array($thinking_config) && !empty($thinking_config)) {
@@ -5576,7 +5617,7 @@ private function fetch_and_split_pdf_pages($pdf_source, $max_pages, $prefetched_
         //error_log("=== MXCHAT PDF PROCESSING END (BASIC) ===");
         return $embeddings;
         
-    } catch (\Exception $e) {
+    } catch (\Throwable $e) { // a damaged PDF can end the parser with an Error (plan 7c337b)
         //error_log("❌ BASIC PROCESSING ERROR: " . $e->getMessage());
         if ($is_remote && $temp_file && file_exists($temp_file)) {
             unlink($temp_file);
@@ -5592,10 +5633,20 @@ private function fetch_and_split_pdf_pages($pdf_source, $max_pages, $prefetched_
  * never discard a diagnosis the layer below already produced. Returns $base_text
  * unchanged when no reason was captured, so the healthy/unsupported-file wording
  * is byte-identical to before.
+ *
+ * The reason is for whoever runs the site: it can name the account, the model or
+ * the address of the provider. A visitor gets the owner's own error text, or one
+ * plain sentence that does not blame the file (plan 7c337b).
+ *
+ * @param string $base_text     The error text so far.
+ * @param bool   $is_owner_text Whether the owner wrote it.
  */
-private function mxchat_pdf_error_text_with_reason($base_text) {
+private function mxchat_pdf_error_text_with_reason($base_text, $is_owner_text = false) {
     if (empty($this->last_pdf_embedding_error)) {
         return $base_text;
+    }
+    if (!current_user_can('manage_options')) {
+        return $is_owner_text ? $base_text : esc_html__('The document could not be read right now. Please try again later.', 'mxchat');
     }
 
     return $base_text . ' ' . sprintf(
@@ -5646,11 +5697,15 @@ private function mxchat_clean_text($text) {
     return $text;
 }
 
-private function find_relevant_pdf_pages($query_embedding, $embeddings) {
+private function find_relevant_pdf_pages($query_embedding, $embeddings, $first_turn = false) {
     //error_log(esc_html__("find_relevant_pdf_pages called.", 'mxchat'));
 
     $most_relevant = null;
     $highest_similarity = -INF;
+
+    if (!is_array($embeddings)) {
+        return [];
+    }
 
     foreach ($embeddings as $page_data) {
         $similarity = $this->mxchat_calculate_cosine_similarity($query_embedding, $page_data['embedding']);
@@ -5662,13 +5717,184 @@ private function find_relevant_pdf_pages($query_embedding, $embeddings) {
     }
 
     if (!is_null($most_relevant)) {
-        $page_numbers = range(max(1, $most_relevant - 1), min(count($embeddings), $most_relevant + 1));
-        return array_filter($embeddings, function ($page) use ($page_numbers) {
-            return in_array($page['page_number'], $page_numbers);
-        });
+        return MxChat_Chat_Documents::pick_parts($embeddings, $most_relevant, 'page_number', $first_turn);
     }
 
     return [];
+}
+
+/**
+ * The documents in this conversation, as the block the model reads before the
+ * knowledge base (plan 7c337b). '' when there is none, so a chat without a
+ * document sends the prompt it always did.
+ *
+ * @param string $session_id      Chat session id.
+ * @param array  $query_embedding Embedding of the visitor's question.
+ * @param string $question        The question itself.
+ * @return string
+ */
+private function mxchat_document_context_block($session_id, $query_embedding, $question) {
+    $found = array();
+
+    $pdf_pages = get_transient('mxchat_pdf_embeddings_' . $session_id);
+    if ($pdf_pages && is_array($pdf_pages) && get_transient('mxchat_pdf_url_' . $session_id) && get_transient('mxchat_include_pdf_in_context_' . $session_id)) {
+        $found[] = 'pdf';
+    }
+    $word_chunks = get_transient('mxchat_word_embeddings_' . $session_id);
+    if ($word_chunks && is_array($word_chunks) && get_transient('mxchat_word_url_' . $session_id) && get_transient('mxchat_include_word_in_context_' . $session_id)) {
+        $found[] = 'word';
+    }
+    if (empty($found)) {
+        return '';
+    }
+
+    // The first answer after the document was added gets its first pages. The
+    // widget sends the same question again when a stream breaks; that is still
+    // the first answer, so the note keeps the question it was used for.
+    $new_key    = 'mxchat_document_new_' . $session_id;
+    $new        = (string) get_transient($new_key);
+    $asked      = md5((string) $question);
+    $first_turn = $new !== '' && ($new === $asked || strlen($new) !== 32);
+    if ($new !== '' && !$this->mxchat_streaming_test) {
+        if ($first_turn) {
+            set_transient($new_key, $asked, HOUR_IN_SECONDS);
+        } else {
+            delete_transient($new_key);
+        }
+    }
+
+    $documents = array();
+    if (in_array('pdf', $found, true)) {
+        $documents[] = array(
+            'name'       => get_transient('mxchat_pdf_filename_' . $session_id),
+            'fallback'   => 'document.pdf',
+            'label'      => 'Page',
+            'number_key' => 'page_number',
+            'parts'      => $this->find_relevant_pdf_pages($query_embedding, $pdf_pages, $first_turn),
+            'total'      => count($pdf_pages),
+        );
+    }
+    if (in_array('word', $found, true)) {
+        $documents[] = array(
+            'name'       => get_transient('mxchat_word_filename_' . $session_id),
+            'fallback'   => 'document.docx',
+            'label'      => 'Section',
+            'number_key' => 'chunk_number',
+            'parts'      => $this->word_handler->mxchat_find_relevant_word_chunks($query_embedding, $word_chunks, $first_turn),
+            'total'      => count($word_chunks),
+        );
+    }
+
+    return MxChat_Chat_Documents::context_block($documents, wp_generate_password(12, false, false));
+}
+
+/**
+ * The two checks a chat message passes before it is taken, for an uploaded
+ * document (plan 7c337b): the Moderation add-on's bans, then the pre-chat form.
+ * An upload is written into the transcript, can start a chat and reaches a live
+ * agent, so who may not write may not upload. Same checks, in the same order and
+ * with the same answers as in mxchat_handle_chat_request(); ends the request when
+ * one of them refuses.
+ *
+ * Called by handle_pdf_upload() and, as a callback, by MXChat_Word_Handler; not
+ * hooked to any request.
+ *
+ * @param string $session_id Sanitized session id.
+ */
+public function mxchat_refuse_document_upload($session_id) {
+    $bot_id = (isset($_POST['bot_id']) && !is_string($_POST['bot_id'])) ? 'default' : $this->get_current_bot_id($session_id);
+
+    if (class_exists('MX_Chat_Ban_Handler') && method_exists('MX_Chat_Ban_Handler', 'check_ban')) {
+        $ban_handler = new MX_Chat_Ban_Handler();
+
+        if ($ban_handler->check_ban(MxChat_User::mxchat_get_client_ip(), 'ip')) {
+            wp_send_json([
+                'success' => false,
+                'message' => $this->mxchat_chat_error_text(esc_html__('Access denied. Your IP address has been banned.', 'mxchat'), 'banned_ip', null, $bot_id),
+                'status' => 'banned'
+            ]);
+            wp_die();
+        }
+
+        $emails = array();
+        if (is_user_logged_in()) {
+            $emails[] = (string) wp_get_current_user()->user_email;
+        }
+        $emails[] = trim((string) MxChat_Session_Store::get($session_id, 'email', ''));
+        foreach (array_unique(array_filter($emails)) as $email) {
+            if ($ban_handler->check_ban($email, 'email')) {
+                wp_send_json([
+                    'success' => false,
+                    'message' => $this->mxchat_chat_error_text(esc_html__('Access denied. Your email address has been banned.', 'mxchat'), 'banned_email', null, $bot_id),
+                    'status' => 'banned'
+                ]);
+                wp_die();
+            }
+        }
+    }
+
+    $bot_options = $this->get_bot_options($bot_id);
+    $lead_gate   = $this->mxchat_lead_capture_gate($bot_id, $session_id, !empty($bot_options) ? $bot_options : $this->options);
+    if ($lead_gate !== true) {
+        wp_send_json([
+            'success' => false,
+            'message' => $lead_gate,
+            'status'  => 'lead_capture_required'
+        ]);
+        wp_die();
+    }
+}
+
+/**
+ * Write a document the visitor added or removed into the conversation (plan
+ * 7c337b): a visitor row that names the file and, for an upload, the success
+ * message as the bot's row. Both go through the save path of every chat
+ * message, so the transcript, the model's history, a restored chat and a
+ * live-agent handoff show them in order, and a chat that starts with an upload
+ * is a new chat like any other. While a live agent has the conversation the
+ * visitor's line is relayed to them, as the visitor's messages are.
+ *
+ * Called by the PDF handlers below and, as a callback, by MXChat_Word_Handler;
+ * not hooked to any request.
+ *
+ * @param string $session_id  Sanitized session id.
+ * @param string $event       'uploaded' or 'removed'.
+ * @param string $filename    The file's name (MxChat_Chat_Documents::display_name()).
+ * @param string $bot_message What the bot answers; '' saves no bot row.
+ * @return string The visitor's line, for the widget; '' when it was not saved.
+ */
+public function mxchat_record_document_event($session_id, $event, $filename, $bot_message = '') {
+    $text = MxChat_Chat_Documents::event_text($event, $filename);
+
+    // The page this chat starts on, when the upload is what starts it.
+    if (isset($_POST['current_page_url'], $_POST['current_page_title']) && is_string($_POST['current_page_url']) && is_string($_POST['current_page_title'])) {
+        $page_url   = esc_url_raw(wp_unslash($_POST['current_page_url']));
+        $page_title = sanitize_text_field(wp_unslash($_POST['current_page_title']));
+        if ($page_url !== '' && $page_title !== '') {
+            $this->pending_originating_page = array('url' => $page_url, 'title' => $page_title);
+        }
+    }
+
+    $rows = array($this->mxchat_save_chat_message($session_id, 'user', $text));
+    if (!$rows[0]) {
+        return '';
+    }
+
+    if (is_string($bot_message) && trim($bot_message) !== '') {
+        // Plain text: the widget's copy of the default message has its quotes escaped.
+        $rows[] = $this->mxchat_save_chat_message($session_id, 'bot', str_replace(array('&#039;', '&quot;'), array("'", '"'), $bot_message));
+    }
+    MxChat_Chat_Documents::mark_rows($session_id, $rows, $event);
+
+    if (MxChat_Session_Store::get($session_id, 'mode', 'ai') === 'agent') {
+        try {
+            $this->mxchat_send_user_message_to_agent($text, sanitize_key($this->mxchat_get_user_identifier()), $session_id);
+        } catch (\Exception $e) {
+            // The document is in the conversation either way.
+        }
+    }
+
+    return $text;
 }
 
 
@@ -5693,7 +5919,17 @@ public function handle_pdf_upload() {
 
     $file = $_FILES['pdf_file'];
     $session_id = MxChat_Utils::sanitize_session_id(wp_unslash($_POST['session_id']));
-    $original_filename = sanitize_text_field($file['name']);
+    // One file, and a conversation it belongs to (plan 7c337b): the upload is
+    // written into the transcript, so it needs a real session id, as a message does.
+    if (!is_array($file) || !isset($file['name'], $file['tmp_name']) || !is_string($file['name']) || !is_string($file['tmp_name'])
+        || $session_id === '' || $session_id === 'null' || $session_id === 'undefined') {
+        wp_send_json_error(esc_html__('Missing required parameters.', 'mxchat'));
+        return;
+    }
+    $original_filename = MxChat_Chat_Documents::display_name($file['name'], 'document.pdf');
+
+    // Who may not chat may not upload either.
+    $this->mxchat_refuse_document_upload($session_id);
 
     // Update session owner if it changed (e.g. IP changed due to network switch)
     $current_user_identifier = MxChat_User::mxchat_get_user_identifier();
@@ -5709,6 +5945,9 @@ public function handle_pdf_upload() {
         return;
     }
 
+    // Reading a file costs the site embedding calls: so many an hour per visitor.
+    MxChat_Chat_Documents::refuse_over_limit($session_id);
+
     $upload_dir = wp_upload_dir();
     
     // SECURITY FIX: Generate random filename without exposing session_id
@@ -5717,6 +5956,7 @@ public function handle_pdf_upload() {
     $pdf_path = $upload_dir['path'] . '/' . $pdf_filename;
 
     if (!move_uploaded_file($file['tmp_name'], $pdf_path)) {
+        MxChat_Chat_Documents::give_back_try();
         wp_send_json_error(esc_html__('Failed to upload file.', 'mxchat'));
         return;
     }
@@ -5725,6 +5965,9 @@ public function handle_pdf_upload() {
 
     $max_pages = isset($this->options['pdf_max_pages']) ? intval($this->options['pdf_max_pages']) : 69;
     $embeddings = $this->fetch_and_split_pdf_pages($pdf_path, $max_pages);
+    if (!is_array($embeddings) || empty($embeddings)) {
+        MxChat_Chat_Documents::give_back_try(); // not usable: not one of the visitor's uploads
+    }
 
     if ($embeddings === 'too_many_pages') {
         unlink($pdf_path);
@@ -5743,7 +5986,7 @@ public function handle_pdf_upload() {
             esc_html__('The uploaded PDF appears to be empty or contains unsupported content.', 'mxchat');
         // Zero pages can also mean every embedding call failed — say so instead of
         // blaming the file (104a75).
-        wp_send_json_error($this->mxchat_pdf_error_text_with_reason($error_message));
+        wp_send_json_error($this->mxchat_pdf_error_text_with_reason($error_message, isset($this->options['pdf_intent_error_text'])));
         return;
     }
 
@@ -5753,13 +5996,15 @@ public function handle_pdf_upload() {
         set_transient('mxchat_pdf_filename_' . $session_id, $original_filename, HOUR_IN_SECONDS);
         set_transient('mxchat_pdf_embeddings_' . $session_id, $embeddings, HOUR_IN_SECONDS);
         set_transient('mxchat_include_pdf_in_context_' . $session_id, true, HOUR_IN_SECONDS);
+        MxChat_Chat_Documents::note_new_document($session_id, $pdf_path);
 
         $success_message = $this->options['pdf_intent_success_text'] ??
             esc_html__("I've processed the PDF. What questions do you have about it?", 'mxchat');
 
         wp_send_json_success([
             'message' => $success_message,
-            'filename' => $original_filename
+            'filename' => $original_filename,
+            'user_message' => $this->mxchat_record_document_event($session_id, 'uploaded', $original_filename, $success_message)
         ]);
         return;
     }
@@ -5807,6 +6052,7 @@ public function handle_pdf_remove() {
     }
 
     $pdf_path = get_transient('mxchat_pdf_url_' . $session_id);
+    $pdf_name = MxChat_Chat_Documents::display_name(get_transient('mxchat_pdf_filename_' . $session_id), 'document.pdf');
 
     if ($pdf_path && file_exists($pdf_path)) {
         unlink($pdf_path);
@@ -5815,7 +6061,9 @@ public function handle_pdf_remove() {
     $this->clear_pdf_transients($session_id);
 
     wp_send_json_success([
-        'message' => esc_html__('PDF removed successfully.', 'mxchat')
+        'message' => esc_html__('PDF removed successfully.', 'mxchat'),
+        // Only a document that was there is recorded as removed (plan 7c337b).
+        'user_message' => $pdf_path ? $this->mxchat_record_document_event($session_id, 'removed', $pdf_name) : ''
     ]);
     wp_die();
 }
@@ -8057,14 +8305,15 @@ private function mxchat_note_slack_subtype_drop($event) {
 
 // For the word upload handler
 public function mxchat_handle_word_upload() {
-    // Delegate to word handler
-    $this->word_handler->mxchat_handle_word_upload();
+    // Delegate to word handler, with the writer of the transcript rows (plan 7c337b)
+    // and the checks a message passes
+    $this->word_handler->mxchat_handle_word_upload(array($this, 'mxchat_record_document_event'), array($this, 'mxchat_refuse_document_upload'));
 }
 
 // For the word removal handler
 public function mxchat_handle_word_remove() {
-    // Delegate to word handler
-    $this->word_handler->mxchat_handle_word_remove();
+    // Delegate to word handler, with the writer of the transcript rows (plan 7c337b)
+    $this->word_handler->mxchat_handle_word_remove(array($this, 'mxchat_record_document_event'));
 }
 
 // For the word status check
@@ -9193,6 +9442,7 @@ private function find_relevant_content_pinecone($user_embedding, $bot_id = 'defa
             'timeout' => 30
         ));
     
+        if (class_exists('MxChat_Provider_Health')) { MxChat_Provider_Health::observe($api_endpoint, $response, array('headers' => array('Api-Key' => $api_key))); } // plan 9fcfb4
         if (is_wp_error($response)) {
             //error_log("MXCHAT DEBUG ERROR: WP Error in Pinecone request: " . $response->get_error_message());
             // Store empty array for valid URLs
@@ -9591,6 +9841,10 @@ private function mxchat_rrf_fuse(array $vector_leg, array $keyword_leg, $rrf_k =
  *       that contain one of the codes — Pinecone cannot combine a dense and a
  *       text score in one search — falling back to a BM25 search on the whole
  *       question when the filter matches nothing;
+ *   (c) with the boost on, no code in the question and the word leg switched on
+ *       (plan e758fd, MxChat_Pinecone_Documents::WORD_RULE_MEASURED), the quoted
+ *       phrases or the words of it: sources found that way come after the dense
+ *       leg's, which all keep their place;
  *   fused by reciprocal rank (mxchat_rrf_fuse, k = 60), then the same
  *   source_url grouping, threshold, RAG Sources Limit, chunk reassembly and
  *   testing-panel rows as the classic path, with matched_via + fused_rank so
@@ -9876,6 +10130,75 @@ private function find_relevant_content_pinecone_documents($user_embedding, $bot_
     if ($rag_sources_limit > 10) $rag_sources_limit = 10;
     $top_urls = array_slice($url_groups, 0, $rag_sources_limit, true);
 
+    // ----- (c) word and phrase leg (plan e758fd): questions without a code only -----
+    $word_rows = array(); // document id => what put it in the context
+    $word_rule = ($hybrid_enabled && empty($keyword_tokens)) ? MxChat_Pinecone_Documents::bot_word_rule($bot_id) : array('enabled' => false);
+    if ($word_rule['enabled']) { // off until its numbers are measured: MxChat_Pinecone_Documents::WORD_RULE_MEASURED
+        $pinned    = array_fill_keys(array_keys($top_urls), true);
+        $word_leg  = MxChat_Pinecone_Documents::word_leg($user_query, $user_embedding, $dense, $similarity_threshold, $pinned, $user_filter, $docs_cfg, $word_rule);
+        $word_hits = array();
+        foreach ($word_leg['hits'] as $hit) {
+            $access = $access_for($hit);
+            if ($access['has_access']) {
+                $word_hits[] = $hit;
+            }
+        }
+        $word_seats = MxChat_Pinecone_Documents::word_seats(array_column($vector_candidates, 'id'), $word_hits, $pinned, $rag_sources_limit, $word_rule);
+        foreach ($word_seats as $seat) {
+            $chunks = array();
+            $best   = 0;
+            foreach ($seat['hits'] as $hit) {
+                $matches_by_id[$hit['id']]  = $hit;
+                $matched_via_map[$hit['id']] = $hit['word']['via'];
+                $word_rows[$hit['id']] = array(
+                    'keyword_leg'    => $hit['word']['reason'] === 'phrase' ? 'phrase' : 'words',
+                    'keyword_reason' => $hit['word']['reason'],
+                    'keyword_terms'  => array_slice($hit['word']['terms'], 0, 8),
+                );
+                $best     = max($best, (float) $hit['score']);
+                $chunks[] = array(
+                    'id'          => $hit['id'],
+                    'score'       => (float) $hit['score'],
+                    'chunk_index' => $hit['metadata']['chunk_index'] ?? 0,
+                    'text'        => $hit['metadata']['text'] ?? '',
+                );
+            }
+            // The chunks that matched, as they are: the first chunks of a long
+            // page need not be the ones that hold the name.
+            $top_urls[$seat['key']] = array(
+                'source_url'      => $seat['hits'][0]['metadata']['source_url'] ?? '',
+                'best_score'      => 0,
+                'best_similarity' => $best,
+                'is_chunked'      => true,
+                'chunks'          => $chunks,
+                'single_text'     => '',
+                'word_seat'       => true,
+            );
+        }
+        if (!empty($word_rows)) {
+            // Display rank: right after the sources the dense leg chose.
+            $ranked = array_values(array_diff(array_keys($fused_rank_map), array_keys($word_rows)));
+            $at     = 0;
+            $first  = array();
+            foreach ($ranked as $i => $ranked_id) {
+                $ranked_key = MxChat_Pinecone_Documents::source_key($matches_by_id[$ranked_id]);
+                if (isset($pinned[$ranked_key]) && !isset($first[$ranked_key])) {
+                    $first[$ranked_key] = true;
+                    $at = $i + 1;
+                }
+            }
+            array_splice($ranked, $at, 0, array_keys($word_rows));
+            $fused_rank_map = array();
+            foreach ($ranked as $i => $ranked_id) {
+                $fused_rank_map[$ranked_id] = $i + 1;
+            }
+        }
+        $word_leg['admitted'] = count($word_hits);
+        $word_leg['added']    = count($word_seats);
+        unset($word_leg['hits']);
+        $this->last_similarity_analysis['word_leg'] = $word_leg;
+    }
+
     foreach ($top_urls as $group) {
         if ($group['is_chunked']) {
             foreach ($group['chunks'] as $chunk) {
@@ -9888,12 +10211,16 @@ private function find_relevant_content_pinecone_documents($user_embedding, $bot_
 
     foreach ($top_urls as $group_key => $group) {
         $source_url = $group['source_url'];
-        if ($total_chunks_used >= $max_total_chunks) {
-            break;
+        $word_seat  = !empty($group['word_seat']);
+        if ($total_chunks_used >= $max_total_chunks && !$word_seat) {
+            continue;
         }
         $full_text = '';
         $chunks_in_this_source = 1;
-        if ($group['is_chunked']) {
+        if ($word_seat) {
+            $full_text = implode("\n\n", array_column($group['chunks'], 'text'));
+            $chunks_in_this_source = count($group['chunks']);
+        } elseif ($group['is_chunked']) {
             $chunks_remaining = min($max_chunks_per_source, $max_total_chunks - $total_chunks_used);
             $full_text = MxChat_Pinecone_Documents::reassemble_chunks($source_url, $docs_cfg, $chunks_remaining, $chunks_in_this_source);
             if (empty($full_text)) {
@@ -9983,7 +10310,7 @@ private function find_relevant_content_pinecone_documents($user_embedding, $bot_
         // Every fused-top-10 row appears (a keyword rescue may sit below the
         // dense top-10), stamped with matched_via + fused_rank (38ffa1's rule).
         foreach ($fused_rank_map as $fused_id => $fused_rank) {
-            if ($fused_rank > 10 || isset($displayed[$fused_id]) || !isset($matches_by_id[$fused_id])) {
+            if (($fused_rank > 10 && !isset($word_rows[$fused_id])) || isset($displayed[$fused_id]) || !isset($matches_by_id[$fused_id])) {
                 continue;
             }
             $all_matches[] = $display_row($matches_by_id[$fused_id]);
@@ -9992,6 +10319,9 @@ private function find_relevant_content_pinecone_documents($user_embedding, $bot_
         foreach ($all_matches as &$disp_ref) {
             $disp_ref['matched_via'] = $matched_via_map[$disp_ref['document_id']] ?? null;
             $disp_ref['fused_rank']  = $fused_rank_map[$disp_ref['document_id']] ?? null;
+            if (isset($word_rows[$disp_ref['document_id']])) {
+                $disp_ref += $word_rows[$disp_ref['document_id']];
+            }
         }
         unset($disp_ref);
         usort($all_matches, function ($a, $b) {
@@ -10993,7 +11323,8 @@ private function mxchat_fc_should_run($selected_model) {
     if (!class_exists('MxChat_Tool_Registry') || !MxChat_Tool_Registry::is_enabled()) {
         return false;
     }
-    if (class_exists('MxChat_Model_Catalog') && !MxChat_Model_Catalog::supports_tools($selected_model)) {
+    // true: the loop sends a Responses-only model's tools to /v1/responses (plan 01c828).
+    if (class_exists('MxChat_Model_Catalog') && !MxChat_Model_Catalog::supports_tools($selected_model, true)) {
         return false;
     }
     $tools = MxChat_Tool_Registry::enabled_tools();
@@ -11010,7 +11341,9 @@ private function mxchat_fc_log($msg) {
  * Resolve provider transport details. Returns null when FC can't run for this
  * model/config (missing key, unsupported provider) so the caller falls back to
  * the normal path. OpenAI/xAI/DeepSeek/OpenRouter/Custom share the
- * OpenAI-compatible 'openai' family; Claude and Gemini are distinct.
+ * OpenAI-compatible 'openai' family; Claude and Gemini are distinct. An OpenAI
+ * model whose tools the catalog places on /v1/responses (plan 01c828) is the
+ * 'openai_responses' family: same key, same headers, another endpoint and loop.
  */
 private function mxchat_fc_resolve_provider($selected_model, $opts) {
     // Anthropic retired claude-opus-4-20250514 / claude-sonnet-4-20250514 on 2026-06-15.
@@ -11028,6 +11361,10 @@ private function mxchat_fc_resolve_provider($selected_model, $opts) {
         case 'gpt': case 'o1': case 'o3': case 'o4':
             $key = isset($opts['api_key']) ? $opts['api_key'] : '';
             if ($key === '') return null;
+            if (method_exists('MxChat_Model_Catalog', 'tools_endpoint') && MxChat_Model_Catalog::tools_endpoint($selected_model) === 'responses') {
+                return array('family'=>'openai_responses','model'=>$selected_model,'url'=>'https://api.openai.com/v1/responses',
+                    'headers'=>array('Content-Type'=>'application/json','Authorization'=>'Bearer '.$key),'tag'=>'openai');
+            }
             return array('family'=>'openai','model'=>$selected_model,'url'=>'https://api.openai.com/v1/chat/completions',
                 'headers'=>array('Content-Type'=>'application/json','Authorization'=>'Bearer '.$key),'tag'=>'openai');
         case 'claude':
@@ -11092,6 +11429,8 @@ private function mxchat_fc_attempt($message, $relevant_content, $conversation_hi
             return $this->mxchat_fc_loop_anthropic($prov, $system, $relevant_content, $conversation_history, $tools, $message, $user_id, $session_id);
         } elseif ($prov['family'] === 'gemini') {
             return $this->mxchat_fc_loop_gemini($prov, $system, $relevant_content, $conversation_history, $tools, $message, $user_id, $session_id);
+        } elseif ($prov['family'] === 'openai_responses') {
+            return $this->mxchat_fc_loop_openai_responses($prov, $system, $relevant_content, $conversation_history, $tools, $message, $user_id, $session_id);
         }
         return $this->mxchat_fc_loop_openai($prov, $system, $relevant_content, $conversation_history, $tools, $message, $user_id, $session_id);
     } catch (\Throwable $e) {
@@ -11273,6 +11612,15 @@ private function mxchat_build_rag_context_for_storage() {
         $rag_context_for_storage['total_documents_checked'] = $this->last_similarity_analysis['total_checked'] ?? 0;
         $rag_context_for_storage['sources_used'] = $this->last_similarity_analysis['sources_used'] ?? 0;
         $rag_context_for_storage['total_chunks_used'] = $this->last_similarity_analysis['total_chunks_used'] ?? 0;
+        // plan e758fd: which keyword search ran on a Pinecone document index ('' on every other store).
+        $keyword_search = class_exists('MxChat_Pinecone_Documents') ? MxChat_Pinecone_Documents::keyword_summary($this->last_similarity_analysis) : '';
+        if ($keyword_search !== '') {
+            $rag_context_for_storage['keyword_search'] = $keyword_search;
+        }
+        // plan 5ea6e4: which chatbot answered, for the Unanswered list on Multi-Bot sites.
+        if (!empty($this->last_similarity_analysis['bot_id'])) {
+            $rag_context_for_storage['bot_id'] = $this->mxchat_resolve_bot_id($this->last_similarity_analysis['bot_id']);
+        }
     }
 
     if ($has_action_data) {
@@ -11549,7 +11897,7 @@ private function mxchat_fc_ui_payload_from($result) {
 /** Coerce a callback's return (string|array|true|false) into a tool-result string. */
 private function mxchat_fc_stringify_result($result) {
     if (is_string($result)) {
-        return $result === '' ? 'No result.' : $result;
+        return $result === '' ? 'The tool ran and found nothing for this request.' : $result;
     }
     if ($result === true) {
         // Callbacks that set fallbackResponse and return true.
@@ -11561,7 +11909,9 @@ private function mxchat_fc_stringify_result($result) {
         return 'Done.';
     }
     if ($result === false || $result === null) {
-        return 'No result.';
+        // 2026-11-27 support review: the bare "No result." read to the model like a broken feature
+        // ("catalog search is unavailable"). Say what happened instead.
+        return 'The tool ran and found nothing for this request.';
     }
     if (is_array($result)) {
         if (isset($result['text']) && $result['text'] !== '') return (string) $result['text'];
@@ -11588,8 +11938,11 @@ private function mxchat_fc_post($url, $body, $headers, $tag) {
         return array('code' => 0, 'data' => null, 'error' => $response->get_error_message());
     }
     $code = (int) wp_remote_retrieve_response_code($response);
-    $data = json_decode(wp_remote_retrieve_body($response), true);
-    return array('code' => $code, 'data' => $data, 'error' => null);
+    $raw  = wp_remote_retrieve_body($response);
+    $data = json_decode($raw, true);
+    // 'raw': the Responses loop replays the model's output items exactly as they
+    // came (plan 01c828); the other loops read 'data' only.
+    return array('code' => $code, 'data' => $data, 'error' => null, 'raw' => $raw);
 }
 
 /* ---------------- OpenAI-compatible loop (OpenAI/xAI/DeepSeek/OpenRouter/Custom) -------------- */
@@ -11622,6 +11975,9 @@ private function mxchat_fc_loop_openai($prov, $system, $relevant_content, $conve
         $offer_tools = ($step < $depth) && !empty($tool_schema) && ($calls_made < $budget);
         $body = array('model' => $prov['model'], 'messages' => $messages, 'temperature' => 1, 'stream' => false);
         if (strpos($prov['url'], 'api.openai.com') !== false) {
+            if ($this->mxchat_omits_sampling($prov['model'])) {
+                unset($body['temperature']); // plan 01c828 (only when the mxchat_model_tools_endpoint filter sends such a model here)
+            }
             // plan 12761a: prompt parity with the normal OpenAI path, which sets
             // reasoning_effort from the model catalog (plan dcb71c). Now that a
             // no-tool first hop is the visitor's answer, it must be generated
@@ -11726,6 +12082,252 @@ private function mxchat_fc_loop_openai($prov, $system, $relevant_content, $conve
         }
     }
     return $this->mxchat_fc_degrade('openai', 'hop depth exhausted', $used_tool, $calls_made, $tool_texts);
+}
+
+/* ---------------- OpenAI Responses loop (plan 01c828) ---------------- */
+
+/**
+ * The same loop as mxchat_fc_loop_openai(), on /v1/responses, for the OpenAI
+ * models whose function tools Chat Completions does not take (the catalog's
+ * tools_endpoint()). The turn, the per-turn budget, the last hop, the usage
+ * counters, the first-hop rule and every failure path are the other loop's;
+ * only the request and the response shapes differ (OpenAI docs 2026-11-23,
+ * probed live hop by hop on the test site 2026-11-27):
+ *   - the system text is a developer message at the START of input, not
+ *     top-level instructions (which GPT-6.2 places after input, out of reach
+ *     of the prompt cache);
+ *   - function tools are flat, and strict is sent as false: left out, the API
+ *     rewrites the schema so that every optional argument becomes required;
+ *   - the model's output items (reasoning, function_call, message) go back
+ *     exactly as received, followed by one function_call_output per call.
+ *     store is false (Responses stores every run unless told not to), so the
+ *     turn does not lean on a stored run and the reasoning travels in
+ *     encrypted_content;
+ *   - the hop that must answer in text keeps the tool list and says
+ *     tool_choice none, so the cached prefix and the earlier reasoning survive.
+ */
+private function mxchat_fc_loop_openai_responses($prov, $system, $relevant_content, $conversation_history, $tools, $orig_message, $user_id, $session_id) {
+    $depth = MxChat_Tool_Registry::max_depth();
+    $budget = MxChat_Tool_Registry::max_tool_calls_per_turn();
+    $tool_schema = $this->mxchat_fc_responses_tools(MxChat_Tool_Registry::to_openai_tools($tools));
+    $input = array();
+    $input[] = array('type' => 'message', 'role' => 'developer', 'content' => $system . ' ' . $relevant_content . $this->mxchat_fc_budget_notice($budget, $tool_schema));
+    foreach ($this->mxchat_fc_normalize_history($conversation_history) as $m) {
+        $input[] = array('type' => 'message', 'role' => $m['role'], 'content' => $m['content']);
+    }
+
+    $used_tool = false;   // a tool ran (or was refused by the registry)
+    $asked = false;       // the conversation holds a call: the tool list stays
+    $calls_made = 0;
+    $tool_texts = array();
+    $out_tokens = 0;
+    $effort = $this->mxchat_reasoning_effort_for($prov['model'], 'chat');
+    $cache_key = $this->mxchat_openai_prompt_cache_key($this->get_current_bot_id($session_id), $system, $prov['model']);
+
+    for ($step = 0; $step <= $depth; $step++) {
+        $offer_tools = ($step < $depth) && !empty($tool_schema) && ($calls_made < $budget);
+        $body = array(
+            'model'   => $prov['model'],
+            'input'   => $input,
+            'stream'  => false,
+            'store'   => false,
+            'include' => array('reasoning.encrypted_content'),
+        );
+        if ($effort !== null) {
+            $body['reasoning'] = array('effort' => $effort);
+        }
+        if ($cache_key !== null) {
+            $body['prompt_cache_key'] = $cache_key;
+        }
+        if ($offer_tools || ($asked && !empty($tool_schema))) {
+            $body['tools'] = $tool_schema;
+            $body['tool_choice'] = $offer_tools ? 'auto' : 'none';
+            if ($offer_tools && ($budget - $calls_made) === 1) {
+                // plan 150b72: one call left, ask for one call (see the other loop).
+                $body['parallel_tool_calls'] = false;
+            }
+        }
+        $r = $this->mxchat_fc_post($prov['url'], $body, $prov['headers'], $prov['tag']);
+        if (isset($body['prompt_cache_key']) && $this->mxchat_is_prompt_cache_key_rejection($r['code'], $r['data'])) {
+            $cache_key = null;
+            unset($body['prompt_cache_key']);
+            $r = $this->mxchat_fc_post($prov['url'], $body, $prov['headers'], $prov['tag']);
+        }
+        if (isset($body['reasoning']) && $this->mxchat_fc_responses_effort_rejected($r['code'], $r['data'])) {
+            // plan-25b972's rule: an effort value the model does not take is
+            // dropped for good after one 400 that names it.
+            $effort = null;
+            unset($body['reasoning']);
+            $r = $this->mxchat_fc_post($prov['url'], $body, $prov['headers'], $prov['tag']);
+        }
+        if ($r['code'] !== 200 || !is_array($r['data'])) {
+            return $this->mxchat_fc_degrade('openai-responses', $this->mxchat_fc_failure_detail($r), $used_tool, $calls_made, $tool_texts);
+        }
+        if (isset($r['data']['usage'])) {
+            $this->mxchat_usage_add('responses', $prov['model'], $r['data']['usage']); // plan 705b6c: every hop counts
+        }
+        $out_tokens += isset($r['data']['usage']['output_tokens']) ? (int) $r['data']['usage']['output_tokens'] : 0;
+        if (isset($r['data']['status']) && in_array($r['data']['status'], array('failed', 'cancelled'), true)) {
+            // A 200 that carries an error: Responses reports a failed run this way.
+            return $this->mxchat_fc_degrade('openai-responses', $this->mxchat_fc_failure_detail($r), $used_tool, $calls_made, $tool_texts);
+        }
+        $output = isset($r['data']['output']) && is_array($r['data']['output']) ? $r['data']['output'] : array();
+        if (empty($output)) {
+            return $this->mxchat_fc_degrade('openai-responses', 'response carried no output', $used_tool, $calls_made, $tool_texts);
+        }
+        $tool_calls = array();
+        foreach ($output as $item) {
+            if (is_array($item) && isset($item['type']) && $item['type'] === 'function_call') {
+                $tool_calls[] = $item;
+            }
+        }
+        if (empty($tool_calls)) {
+            $text = $this->mxchat_fc_responses_text($output);
+            // M7a: stopped at max_output_tokens → the reply ends with the 7428c4 note.
+            if ($text !== '' && isset($r['data']['status'], $r['data']['incomplete_details']['reason'])
+                && $r['data']['status'] === 'incomplete' && $r['data']['incomplete_details']['reason'] === 'max_output_tokens') {
+                $text = $this->mxchat_append_cutoff_notice($text);
+            }
+            if (!$used_tool) {
+                // plan 12761a: keep the no-tool first hop's answer (see the other loop).
+                if ($text !== '' && $this->mxchat_fc_keep_first_hop_text($prov['model'])) {
+                    $this->mxchat_fc_usage_log('openai-responses', $step + 1, 0, $out_tokens);
+                    return array('handled' => true, 'text' => $text, 'no_tool' => true);
+                }
+                return array('handled' => false);                        // normal path
+            }
+            if ($text === '') return $this->mxchat_fc_degrade('openai-responses', 'empty text after tool results', $used_tool, $calls_made, $tool_texts);
+            $this->mxchat_fc_usage_log('openai-responses', $step + 1, $calls_made, $out_tokens);
+            return array('handled' => true, 'text' => $text);
+        }
+        // Append the model's items as received, then one output per call.
+        $asked = true;
+        foreach ($this->mxchat_fc_responses_replay_items($r, $output) as $item) {
+            $input[] = $item;
+        }
+        foreach ($tool_calls as $tc) {
+            $call_id = isset($tc['call_id']) ? (string) $tc['call_id'] : '';
+            if ($calls_made >= $budget) {
+                // plan 3c23ab: never leave a call unanswered — a missing
+                // function_call_output is a 400 on the next hop.
+                $input[] = array('type' => 'function_call_output', 'call_id' => $call_id, 'output' => $this->mxchat_fc_budget_exhausted_text());
+                continue;
+            }
+            $name = isset($tc['name']) ? $tc['name'] : '';
+            $args = $this->mxchat_fc_responses_call_args($tc);
+            if ($args === null) {
+                // Cut off: answered, never run with arguments the model did not
+                // finish, and not counted (the hop depth still bounds the turn).
+                $this->mxchat_fc_log('openai-responses call cut off: ' . (is_string($name) ? $name : ''));
+                $input[] = array('type' => 'function_call_output', 'call_id' => $call_id, 'output' => 'This call was cut off before its arguments were complete, so the tool did not run. Call it again with complete, shorter arguments, or answer without it.');
+                continue;
+            }
+            $used_tool = true;
+            $calls_made++;
+            $exec = $this->mxchat_fc_execute_tool($name, $args, $orig_message, $user_id, $session_id);
+            if (!empty($exec['ok']) && empty($this->fc_ui_captured)) $tool_texts[] = $exec['content'];
+            $input[] = array('type' => 'function_call_output', 'call_id' => $call_id, 'output' => $exec['content']);
+        }
+        if ($calls_made < $budget) {
+            // plan 150b72: what is left, as its own message (never inside a result).
+            $input[] = array('type' => 'message', 'role' => 'developer', 'content' => $this->mxchat_fc_remaining_text($budget - $calls_made));
+        }
+    }
+    return $this->mxchat_fc_degrade('openai-responses', 'hop depth exhausted', $used_tool, $calls_made, $tool_texts);
+}
+
+/** plan 01c828: the registry's Chat Completions tool list in the Responses shape (flat, strict off). */
+private function mxchat_fc_responses_tools($openai_tools) {
+    $out = array();
+    foreach ((array) $openai_tools as $t) {
+        if (!isset($t['function']['name'])) {
+            continue;
+        }
+        $out[] = array(
+            'type'        => 'function',
+            'name'        => $t['function']['name'],
+            'description' => isset($t['function']['description']) ? $t['function']['description'] : '',
+            'parameters'  => isset($t['function']['parameters']) ? $t['function']['parameters'] : array('type' => 'object', 'properties' => new \stdClass()),
+            'strict'      => false,
+        );
+    }
+    return $out;
+}
+
+/**
+ * plan 01c828: the arguments of a Responses call, or null when the call was cut
+ * off (the item says it is incomplete, or its arguments stop mid-JSON). A call
+ * without arguments is a call with none.
+ */
+private function mxchat_fc_responses_call_args($tc) {
+    if (isset($tc['status']) && in_array($tc['status'], array('incomplete', 'in_progress'), true)) {
+        return null;
+    }
+    $raw = isset($tc['arguments']) && is_string($tc['arguments']) ? trim($tc['arguments']) : '';
+    if ($raw === '') {
+        return array();
+    }
+    $decoded = json_decode($raw, true);
+    if (json_last_error() !== JSON_ERROR_NONE) {
+        return null;
+    }
+    return is_array($decoded) ? $decoded : array();
+}
+
+/**
+ * plan 01c828: the reply text of a Responses output. A message the model marks
+ * phase 'commentary' is a progress note written before its answer; it is used
+ * only when there is nothing else. A refusal carries no output_text and reads
+ * as empty, as an empty content does on Chat Completions.
+ */
+private function mxchat_fc_responses_text($output) {
+    $answer = '';
+    $notes = '';
+    foreach ((array) $output as $item) {
+        if (!is_array($item) || !isset($item['type']) || $item['type'] !== 'message' || empty($item['content']) || !is_array($item['content'])) {
+            continue;
+        }
+        $text = '';
+        foreach ($item['content'] as $part) {
+            if (is_array($part) && isset($part['type'], $part['text']) && $part['type'] === 'output_text' && is_string($part['text'])) {
+                $text .= $part['text'];
+            }
+        }
+        if (isset($item['phase']) && $item['phase'] === 'commentary') {
+            $notes .= $text;
+        } else {
+            $answer .= $text;
+        }
+    }
+    $answer = trim($answer);
+    return $answer !== '' ? $answer : trim($notes);
+}
+
+/**
+ * plan 01c828: the output items to send back on the next hop. Decoded as
+ * objects from the raw body, so an empty object stays {} (an associative
+ * decode would return it as a list) and every item goes back as it came, in
+ * its order: reasoning items are dropped by the API when the history changes.
+ */
+private function mxchat_fc_responses_replay_items($r, $output) {
+    $raw = isset($r['raw']) && is_string($r['raw']) ? json_decode($r['raw']) : null;
+    if (is_object($raw) && isset($raw->output) && is_array($raw->output)) {
+        return $raw->output;
+    }
+    return array_values($output);
+}
+
+/** plan 01c828: a 400 about the reasoning effort we sent on /v1/responses. */
+private function mxchat_fc_responses_effort_rejected($code, $data) {
+    if ((int) $code !== 400 || !is_array($data) || !isset($data['error']) || !is_array($data['error'])) {
+        return false;
+    }
+    $param = isset($data['error']['param']) && is_string($data['error']['param']) ? $data['error']['param'] : '';
+    if ($param === 'reasoning.effort' || $param === 'reasoning') {
+        return true;
+    }
+    $message = isset($data['error']['message']) && is_string($data['error']['message']) ? $data['error']['message'] : '';
+    return preg_match('/unsupported (?:value|parameter).*reasoning[._]effort/i', $message) === 1;
 }
 
 /* ---------------- Anthropic Claude loop ---------------- */
@@ -11871,7 +12473,7 @@ private function mxchat_fc_loop_gemini($prov, $system, $relevant_content, $conve
         $offer_tools = ($step < $depth) && !empty($tool_schema) && ($calls_made < $budget);
         $body = array(
             'contents' => $contents,
-            'generationConfig' => array('temperature' => 0.7, 'topP' => 0.95, 'topK' => 40, 'maxOutputTokens' => 8192),
+            'generationConfig' => $this->mxchat_gemini_generation_config(array('temperature' => 0.7, 'topP' => 0.95, 'topK' => 40, 'maxOutputTokens' => 8192), $prov['model']),
         );
         // plan a9774b: thinking level from the catalog (Gemini 3.x → low; Flash-Lite → none).
         $thinking = MxChat_Model_Catalog::gemini_thinking_config($prov['model']);
@@ -12458,7 +13060,7 @@ private function mxchat_generate_response($relevant_content, $api_key, $xai_api_
 private function mxchat_stream_request_args($url, array $headers, $body, $provider, $model, $bot_id = 'default') {
     // plan d46bd3: the filter logic lives in MxChat_Utils so the admin streaming
     // test and the Editor Assistant stream share it.
-    return MxChat_Utils::filter_stream_request($url, $headers, $body, $provider, $model, $bot_id);
+    return class_exists('MxChat_Provider_Health') ? MxChat_Provider_Health::stream_sent(MxChat_Utils::filter_stream_request($url, $headers, $body, $provider, $model, $bot_id)) : MxChat_Utils::filter_stream_request($url, $headers, $body, $provider, $model, $bot_id); // plan 9fcfb4
 }
 
 private function mxchat_generate_response_openrouter_stream($selected_model, $openrouter_api_key, $conversation_history, $relevant_content, $session_id, $testing_data = null) {
@@ -12743,6 +13345,9 @@ private function mxchat_generate_response_openai_stream($selected_model, $api_ke
             // plan 705b6c: usage arrives on a last chunk only when asked for.
             'stream_options' => ['include_usage' => true]
         ];
+        if ($this->mxchat_omits_sampling($selected_model)) {
+            unset($request_body['temperature']); // plan 01c828: GPT-6.2 / 6.1 Terra
+        }
 
         // reasoning_effort — sourced from the core model catalog (plan-dcb71c);
         // frozen inline ladder lives in mxchat_reasoning_effort_fallback().
@@ -15307,6 +15912,9 @@ private function mxchat_generate_response_openai($selected_model, $api_key, $con
             'temperature' => 1,
             'stream' => false
         ];
+        if ($this->mxchat_omits_sampling($selected_model)) {
+            unset($request_body['temperature']); // plan 01c828: GPT-6.2 / 6.1 Terra
+        }
 
         // reasoning_effort — sourced from the core model catalog (plan-dcb71c);
         // frozen inline ladder lives in mxchat_reasoning_effort_fallback().
@@ -15956,12 +16564,12 @@ private function mxchat_generate_response_gemini($selected_model, $gemini_api_ke
     // Build the request body
     $request_payload = [
         'contents' => $formatted_messages,
-        'generationConfig' => [
+        'generationConfig' => $this->mxchat_gemini_generation_config([
             'temperature' => 0.7,
             'topP' => 0.95,
             'topK' => 40,
             'maxOutputTokens' => 8192,
-        ],
+        ], $selected_model),
     ];
     // plan 781afd: BLOCK_ONLY_HIGH on the four harm categories, through the
     // mxchat_gemini_safety_settings filter (see the helper). An empty filtered
@@ -18337,6 +18945,7 @@ private function mxchat_stream_finalize($text, $session_id, $bot_id) {
         return $text;
     }
     $this->stream_final_pass_done = true;
+    if (class_exists('MxChat_Provider_Health')) { MxChat_Provider_Health::stream_answered(); } // plan 9fcfb4
 
     $final = $this->mxchat_finalize_response_text($text, $session_id, $bot_id, true);
     if ($final !== $text && $this->streaming_headers_sent) {

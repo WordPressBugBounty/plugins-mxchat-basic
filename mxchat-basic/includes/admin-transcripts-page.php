@@ -25,6 +25,10 @@ function mxchat_render_transcripts_page($admin_instance, $page_data) {
     // (delete, translate, the Notifications settings) is left out for it, and
     // the handlers behind them refuse it with 403 regardless.
     $mxch_can_manage = current_user_can('manage_options');
+
+    // The Unanswered section (plan 5ea6e4). Its class is absent only while a
+    // partial update is being copied into place; the page then shows without it.
+    $mxch_unanswered = class_exists('MxChat_Unanswered');
     ?>
     <div class="mxch-admin-wrapper<?php echo $mxch_can_manage ? '' : ' mxch-transcripts-readonly'; ?>">
         <!-- Mobile Header -->
@@ -67,6 +71,12 @@ function mxchat_render_transcripts_page($admin_instance, $page_data) {
                         <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
                         <span><?php esc_html_e('All Chats', 'mxchat'); ?></span>
                     </button>
+                    <?php if ($mxch_unanswered): ?>
+                    <button class="mxch-mobile-nav-link" data-target="unanswered">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+                        <span><?php esc_html_e('Unanswered', 'mxchat'); ?></span>
+                    </button>
+                    <?php endif; ?>
                     <button class="mxch-mobile-nav-link" data-target="leads">
                         <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><polyline points="17 11 19 13 23 9"/></svg>
                         <span><?php esc_html_e('Leads', 'mxchat'); ?></span>
@@ -137,6 +147,19 @@ function mxchat_render_transcripts_page($admin_instance, $page_data) {
                             <span class="mxch-nav-link-badge"><?php echo esc_html($total_chats); ?></span>
                         </button>
                     </div>
+
+                    <?php if ($mxch_unanswered): /* plan 5ea6e4 */ ?>
+                    <div class="mxch-nav-item" data-section="unanswered">
+                        <button class="mxch-nav-link" data-target="unanswered">
+                            <span class="mxch-nav-link-icon">
+                                <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+                            </span>
+                            <span class="mxch-nav-link-text"><?php esc_html_e('Unanswered', 'mxchat'); ?></span>
+                            <?php $mxch_unanswered_badge = MxChat_Unanswered::nav_badge(); ?>
+                            <span class="mxch-nav-link-badge" id="mxch-unanswered-nav-badge"<?php echo $mxch_unanswered_badge === '' ? ' hidden' : ''; ?>><?php echo esc_html($mxch_unanswered_badge); ?></span>
+                        </button>
+                    </div>
+                    <?php endif; ?>
 
                     <div class="mxch-nav-item" data-section="leads">
                         <button class="mxch-nav-link" data-target="leads">
@@ -664,6 +687,12 @@ function mxchat_render_transcripts_page($admin_instance, $page_data) {
                 </div>
                 <?php endif; ?>
             </div>
+
+            <?php
+            if ($mxch_unanswered) {
+                MxChat_Unanswered::render_section();
+            }
+            ?>
 
             <!-- Leads Section -->
             <div id="leads" class="mxch-section">

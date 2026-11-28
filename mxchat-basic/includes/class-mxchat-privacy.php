@@ -94,6 +94,7 @@ class MxChat_Privacy {
         'mxchat_word_filename_',
         'mxchat_word_embeddings_',
         'mxchat_include_word_in_context_',
+        'mxchat_document_new_',
     );
 
     public static function init() {

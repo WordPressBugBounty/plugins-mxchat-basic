@@ -137,14 +137,38 @@ public static function get_session_history($session_id) {
     // created on activation (with an admin-load safety net). A genuinely
     // missing table fails the query and yields the same empty history the
     // old option read produced on a fresh session.
-    $rows = $wpdb->get_results(
-        $wpdb->prepare(
-            "SELECT id, role, message, user_identifier, timestamp
-             FROM `$table` WHERE session_id = %s ORDER BY id ASC",
-            $session_id
-        ),
-        ARRAY_A
-    );
+    // plan 7c337b: rows about a document the visitor attached are marked in the
+    // model column, which is newer than some sites' tables.
+    $mark_documents = class_exists('MxChat_Chat_Documents') && get_option('mxchat_transcripts_usage_columns');
+    $rows = null;
+    if ($mark_documents) {
+        // A restored database can keep the option and lack the column; the
+        // conversation must not go empty over a mark.
+        $suppress = $wpdb->suppress_errors(true);
+        $rows = $wpdb->get_results(
+            $wpdb->prepare(
+                "SELECT id, role, message, user_identifier, timestamp, model
+                 FROM `$table` WHERE session_id = %s ORDER BY id ASC",
+                $session_id
+            ),
+            ARRAY_A
+        );
+        if ($wpdb->last_error !== '') {
+            $rows = null;
+            $mark_documents = false;
+        }
+        $wpdb->suppress_errors($suppress);
+    }
+    if ($rows === null) {
+        $rows = $wpdb->get_results(
+            $wpdb->prepare(
+                "SELECT id, role, message, user_identifier, timestamp
+                 FROM `$table` WHERE session_id = %s ORDER BY id ASC",
+                $session_id
+            ),
+            ARRAY_A
+        );
+    }
 
     $history = array();
     if (is_array($rows)) {
@@ -159,6 +183,9 @@ public static function get_session_history($session_id) {
                 'timestamp'  => ($ts ? $ts : 0) * 1000,
                 'agent_name' => (string) $row['user_identifier'],
             );
+            if ($mark_documents && strpos((string) $row['model'], MxChat_Chat_Documents::ROW_MODEL) === 0) {
+                $history[count($history) - 1]['document'] = true;
+            }
         }
     }
 
@@ -1480,6 +1507,7 @@ private static function generate_embedding($text, $api_key, $bot_id = 'default')
     ];
     
     $response = wp_remote_post($endpoint, $args);
+    if (class_exists('MxChat_Provider_Health')) { MxChat_Provider_Health::observe($endpoint, $response, $args); } // plan 9fcfb4
     
     if (is_wp_error($response)) {
         $message = 'Embedding request failed (connection): ' . $response->get_error_message();
@@ -1633,6 +1661,7 @@ public static function generate_embedding_custom($text, $options) {
         );
     }
 
+    if (class_exists('MxChat_Provider_Health')) { MxChat_Provider_Health::observe($embed_url, $response, array('headers' => $headers)); } // plan 9fcfb4
     $status = wp_remote_retrieve_response_code($response);
     $body   = json_decode(wp_remote_retrieve_body($response), true);
     if ($status !== 200) {

@@ -469,6 +469,33 @@ function mxchat_render_knowledge_bot_selector($multibot_active, $current_bot_id)
 }
 
 /**
+ * Requests of an import that did not finish, and why (plan 2704af): the notice inside its status
+ * card, as js/knowledge-processing.js draws it once the import runs on in the browser.
+ *
+ * @param array $status A queue's status; 'problems' is only there when a request was lost.
+ */
+function mxchat_render_queue_problems($status) {
+    $problems = isset($status['problems']) && is_array($status['problems']) ? $status['problems'] : array();
+    if (empty($problems['lines'])) {
+        return;
+    }
+    ?>
+    <div class="mxch-notice mxch-notice-warning mxch-notice-block mxchat-queue-problems">
+        <svg class="mxch-notice-icon" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3Z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+        <div class="mxch-notice-body">
+            <strong><?php echo esc_html($problems['title']); ?></strong>
+            <?php foreach ($problems['lines'] as $line) : ?>
+                <p><?php echo esc_html($line); ?></p>
+            <?php endforeach; ?>
+            <?php if (!empty($problems['advice'])) : ?>
+                <p><?php echo esc_html($problems['advice']); ?></p>
+            <?php endif; ?>
+        </div>
+    </div>
+    <?php
+}
+
+/**
  * Render Global Processing Status - Always visible when processing is active
  */
 function mxchat_render_global_processing_status($page_data, $knowledge_manager) {
@@ -508,6 +535,7 @@ function mxchat_render_global_processing_status($page_data, $knowledge_manager) 
                         <p class="error-count" style="color: var(--mxch-error);"><strong><?php esc_html_e('Failed pages:', 'mxchat'); ?></strong> <?php echo esc_html($pdf_status['failed_pages']); ?></p>
                     <?php endif; ?>
                     <p><strong><?php esc_html_e('Status:', 'mxchat'); ?></strong> <?php esc_html_e('Processing', 'mxchat'); ?></p>
+                    <?php mxchat_render_queue_problems($pdf_status); ?>
                 </div>
             </div>
         <?php endif;
@@ -539,6 +567,7 @@ function mxchat_render_global_processing_status($page_data, $knowledge_manager) 
                         <p class="error-count" style="color: var(--mxch-error);"><strong><?php esc_html_e('Failed URLs:', 'mxchat'); ?></strong> <?php echo esc_html($sitemap_status['failed_urls']); ?></p>
                     <?php endif; ?>
                     <p><strong><?php esc_html_e('Status:', 'mxchat'); ?></strong> <?php esc_html_e('Processing', 'mxchat'); ?></p>
+                    <?php mxchat_render_queue_problems($sitemap_status); ?>
                 </div>
             </div>
         <?php endif;
@@ -573,6 +602,7 @@ function mxchat_render_global_processing_status($page_data, $knowledge_manager) 
                         <p class="error-count" style="color: var(--mxch-error);"><strong><?php esc_html_e('Failed chunks:', 'mxchat'); ?></strong> <?php echo esc_html($document_status['failed_chunks']); ?></p>
                     <?php endif; ?>
                     <p><strong><?php esc_html_e('Status:', 'mxchat'); ?></strong> <?php esc_html_e('Processing', 'mxchat'); ?></p>
+                    <?php mxchat_render_queue_problems($document_status); ?>
                 </div>
             </div>
         <?php endif;
@@ -1795,8 +1825,17 @@ function mxchat_render_chunking_section() {
                         </label>
                         <span style="font-weight: 500;"><?php esc_html_e('Hybrid keyword boost (WordPress database and Pinecone document indexes)', 'mxchat'); ?></span>
                     </div>
-                    <p class="mxch-field-description" style="margin-top: 8px;"><?php esc_html_e('Combines keyword matching with vector similarity when searching your WordPress-database knowledge base or a Pinecone document index. Helps exact-token questions — product codes, SKUs, error codes, names — find the right document even when semantic similarity alone would miss it.', 'mxchat'); ?></p>
-                    <p class="mxch-field-hint"><?php esc_html_e('Applies to the WordPress-database knowledge base and to Pinecone when the index type is Document index with full-text search; a classic Pinecone vector index is unaffected. Changes which sources are retrieved on existing installs, so test after enabling. The Transcripts sources panel labels how each match was found while this is on.', 'mxchat'); ?></p>
+                    <p class="mxch-field-description" style="margin-top: 8px;"><?php esc_html_e('Matches the wording of a question as well as its meaning. What it matches depends on where your knowledge is kept.', 'mxchat'); ?></p>
+                    <p class="mxch-field-hint"><?php esc_html_e('WordPress database: the words of every question are matched, and words and meaning together decide which sources are used.', 'mxchat'); ?></p>
+                    <p class="mxch-field-hint"><?php
+                    // Say what this site really does: the word search of a document index (plan e758fd) is off until its numbers are measured.
+                    if (class_exists('MxChat_Pinecone_Documents') && MxChat_Pinecone_Documents::word_leg_on()) {
+                        esc_html_e('Pinecone document index: a product code or part number leads to the records that hold it. In other questions, uncommon words, names and text in quotation marks can add a page the meaning search missed. The pages found by meaning stay; when the RAG Sources Limit is already full, one more page can be added. Chinese and Japanese words are matched only where spaces or punctuation set them apart.', 'mxchat');
+                    } else {
+                        esc_html_e('Pinecone document index: a product code or part number leads to the records that hold it. Questions without one are answered by their meaning alone.', 'mxchat');
+                    }
+                    ?></p>
+                    <p class="mxch-field-hint"><?php esc_html_e('Pinecone vector index and OpenAI Vector Store: no effect. Turning this on changes which sources are used, so test after enabling. The Testing tab and the Transcripts sources panel show how each match was found.', 'mxchat'); ?></p>
                 </div>
             </div>
         </div>

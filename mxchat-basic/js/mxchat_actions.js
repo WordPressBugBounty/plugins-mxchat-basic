@@ -846,6 +846,12 @@ jQuery(document).ready(function($) {
                     totalPages = response.data.total_pages;
                     updateActionCount(response.data.showing_start, response.data.showing_end, response.data.total_actions);
                     renderPagination(response.data.page, response.data.total_pages, searchTerm, filter);
+                } else if (!response.success) {
+                    // A refused or failed load is not an empty list (2026-11-27 support review).
+                    const $msg = $('<p></p>').text(typeof response.data === 'string' && response.data ? response.data : mxchActionsData.i18n.error);
+                    $container.empty().append($('<div class="mxch-list-empty"></div>').append($msg));
+                    $('#mxch-action-count').text('');
+                    $('#mxch-actions-pagination').html('');
                 } else {
                     $container.html('<div class="mxch-list-empty"><p>No trigger phrases found</p></div>');
                     updateActionCount(0, 0, 0);
@@ -1401,8 +1407,7 @@ jQuery(document).ready(function($) {
                     resetEditorPanel();
                     currentActionId = null;
 
-                    // Show success message (could use a toast notification)
-                    // For now, just reload
+                    showSavedNotice();
                 } else {
                     alert(response.data || mxchActionsData.i18n.error);
                 }
@@ -1537,6 +1542,16 @@ jQuery(document).ready(function($) {
     // ==========================================================================
     // Utility Functions
     // ==========================================================================
+
+    // A short confirmation above the list after a save (2026-11-27 support review: a save
+    // showed nothing, so a customer thought it had failed).
+    function showSavedNotice() {
+        $('#mxch-action-saved').remove();
+        const $notice = $('<div id="mxch-action-saved" class="mxch-notice mxch-notice-success mxch-notice-block" role="status" aria-live="polite"></div>')
+            .text(mxchActionsData.i18n.saved);
+        $('#mxch-action-list').before($notice);
+        setTimeout(function() { $notice.fadeOut(300, function() { $notice.remove(); }); }, 4000);
+    }
 
     function showLoading() {
         $('#mxch-action-loading').show();

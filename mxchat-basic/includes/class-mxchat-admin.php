@@ -1933,7 +1933,7 @@ public function export_chat_transcripts() {
         'Role',
         'Message',
         'Timestamp'
-    ));
+    ), ',', '"', '\\');
 
     // Add data rows
     foreach ($results as $row) {
@@ -1944,7 +1944,7 @@ public function export_chat_transcripts() {
             $row->role,
             $row->message,
             $row->timestamp
-        ));
+        ), ',', '"', '\\');
     }
 
     fclose($output);
@@ -2602,12 +2602,12 @@ public function mxchat_export_leads() {
     fputs($output, "\xEF\xBB\xBF"); // UTF-8 BOM for Excel
 
     if ($fields_mode === 'email_only') {
-        fputcsv($output, ['Email']);
+        fputcsv($output, ['Email'], ',', '"', '\\');
         foreach ($export_rows as $r) {
-            fputcsv($output, [$r['email']]);
+            fputcsv($output, [$r['email']], ',', '"', '\\');
         }
     } else {
-        fputcsv($output, ['Email', 'Name', 'Conversations', 'Last seen', 'Top page', 'Consent', 'Consent recorded', 'Consent text shown']);
+        fputcsv($output, ['Email', 'Name', 'Conversations', 'Last seen', 'Top page', 'Consent', 'Consent recorded', 'Consent text shown'], ',', '"', '\\');
         foreach ($export_rows as $r) {
             fputcsv($output, [
                 $r['email'],
@@ -2618,7 +2618,7 @@ public function mxchat_export_leads() {
                 $r['consent'] !== '' ? $r['consent'] : 'not recorded',
                 $r['consent_at'],
                 $r['consent_label'],
-            ]);
+            ], ',', '"', '\\');
         }
     }
 
@@ -3304,20 +3304,25 @@ private function translate_with_provider($provider, $model, $api_key, $system_pr
  * Translate text using OpenAI API
  */
 private function translate_with_openai($api_key, $model, $system_prompt, $text) {
+    $request = [
+        'model' => $model,
+        'messages' => [
+            ['role' => 'system', 'content' => $system_prompt],
+            ['role' => 'user', 'content' => $text]
+        ],
+        'temperature' => 0.3
+    ];
+    // The gpt-5 and gpt-6 families answer 400 to any temperature but their own.
+    if (!MxChat_Model_Catalog::supports_temperature($model)) {
+        unset($request['temperature']);
+    }
     $response = wp_remote_post('https://api.openai.com/v1/chat/completions', [
         'timeout' => 60,
         'headers' => [
             'Authorization' => 'Bearer ' . $api_key,
             'Content-Type' => 'application/json'
         ],
-        'body' => wp_json_encode([
-            'model' => $model,
-            'messages' => [
-                ['role' => 'system', 'content' => $system_prompt],
-                ['role' => 'user', 'content' => $text]
-            ],
-            'temperature' => 0.3
-        ])
+        'body' => wp_json_encode($request)
     ]);
 
     if (is_wp_error($response)) {
@@ -3376,8 +3381,13 @@ private function translate_with_claude($api_key, $model, $system_prompt, $text) 
         return new WP_Error('api_error', $body['error']['message']);
     }
 
-    if (isset($body['content'][0]['text'])) {
-        return $body['content'][0]['text'];
+    // The first block of type text: a Fable model puts its thinking block first.
+    if (isset($body['content']) && is_array($body['content'])) {
+        foreach ($body['content'] as $block) {
+            if (is_array($block) && isset($block['type'], $block['text']) && $block['type'] === 'text' && is_string($block['text'])) {
+                return $block['text'];
+            }
+        }
     }
 
     return new WP_Error('api_error', 'Invalid API response');
@@ -3469,24 +3479,38 @@ private function translate_with_gemini($api_key, $model, $system_prompt, $text) 
     }
     $url = 'https://generativelanguage.googleapis.com/v1beta/models/' . $model . ':generateContent';
 
+    $request = [
+        'contents' => [
+            [
+                'parts' => [
+                    ['text' => $system_prompt . "\n\n" . $text]
+                ]
+            ]
+        ],
+        'generationConfig' => [
+            'temperature' => 0.3
+        ]
+    ];
+    // Plan 2dded0: no sampling parameters on Gemini 4 Hydrogen, Neon and Carbon,
+    // and a thinking level on the two that think at a high one by themselves.
+    if (!MxChat_Model_Catalog::supports_temperature($model)) {
+        unset($request['generationConfig']['temperature']);
+    }
+    $thinking = MxChat_Model_Catalog::gemini_thinking_config_if_high($model);
+    if ($thinking !== null) {
+        $request['generationConfig']['thinkingConfig'] = $thinking;
+    }
+    if (empty($request['generationConfig'])) {
+        unset($request['generationConfig']); // an empty array would go out as a list
+    }
+
     $response = wp_remote_post($url, [
         'timeout' => 60,
         'headers' => [
             'Content-Type'   => 'application/json',
             'x-goog-api-key' => $api_key, // plan f4c0bf: key in a header, never the URL
         ],
-        'body' => wp_json_encode([
-            'contents' => [
-                [
-                    'parts' => [
-                        ['text' => $system_prompt . "\n\n" . $text]
-                    ]
-                ]
-            ],
-            'generationConfig' => [
-                'temperature' => 0.3
-            ]
-        ])
+        'body' => wp_json_encode($request)
     ]);
 
     if (is_wp_error($response)) {
@@ -5009,7 +5033,7 @@ public function mxchat_actions_page_html() {
     $fc_options       = get_option('mxchat_options', array());
     $fc_current_model = isset($fc_options['model']) ? $fc_options['model'] : 'gpt-5.6-sol';
     $fc_model_capable = class_exists('MxChat_Model_Catalog')
-        ? MxChat_Model_Catalog::supports_tools($fc_current_model) : true;
+        ? MxChat_Model_Catalog::supports_tools($fc_current_model, true) : true; // true: the loop has both endpoints (plan 01c828)
     $active_tab = (isset($_GET['tab']) && $_GET['tab'] === 'ai-tools') ? 'ai-tools' : 'dashboard';
 
     // Enrich each AI Tool with the dashicon its callback already uses on the
@@ -5597,6 +5621,37 @@ public function mxchat_handle_delete_intent() {
     wp_safe_redirect(admin_url('admin.php?page=mxchat-actions'));
     exit;
 }
+
+/**
+ * The chatbots an action is saved for. 'default' is always among them, for
+ * actions made before Multi-Bot, except on a row the Forms add-on owns: a form
+ * or wizard may be kept off the main chatbot (plan 59db10).
+ *
+ * @param array  $enabled_bots      Posted bot ids, sanitized.
+ * @param string $callback_function The row's callback.
+ * @param int    $intent_id         Row to read the callback from when none was posted.
+ * @return array
+ */
+private function mxchat_action_enabled_bots($enabled_bots, $callback_function, $intent_id = 0) {
+    $enabled_bots = (array) $enabled_bots;
+    if (in_array('default', $enabled_bots)) {
+        return $enabled_bots;
+    }
+    if ($callback_function === '' && $intent_id > 0) {
+        global $wpdb;
+        $callback_function = (string) $wpdb->get_var($wpdb->prepare(
+            "SELECT callback_function FROM {$wpdb->prefix}mxchat_intents WHERE id = %d",
+            $intent_id
+        ));
+    }
+    $forms_callbacks = array('mxchat_handle_form_collection', 'mxchat_handle_wizard_collection');
+    if (in_array($callback_function, $forms_callbacks, true) && array_filter($enabled_bots) !== array()) {
+        return $enabled_bots;
+    }
+    $enabled_bots[] = 'default';
+    return $enabled_bots;
+}
+
 public function mxchat_handle_edit_intent() {
     // Security checks (nonce and permissions)
     if (!current_user_can('manage_options')) {
@@ -5616,9 +5671,7 @@ public function mxchat_handle_edit_intent() {
     $enabled_bots = array_map('sanitize_text_field', $enabled_bots);
     
     // Ensure default is always included for backward compatibility
-    if (!in_array('default', $enabled_bots)) {
-        $enabled_bots[] = 'default';
-    }
+    $enabled_bots = $this->mxchat_action_enabled_bots($enabled_bots, '', $intent_id);
     
     $enabled_bots_json = json_encode($enabled_bots);
 
@@ -5721,9 +5774,7 @@ public function mxchat_handle_add_intent() {
     $enabled_bots = array_map('sanitize_text_field', $enabled_bots);
     
     // Ensure default is always included for backward compatibility with existing actions
-    if (!in_array('default', $enabled_bots)) {
-        $enabled_bots[] = 'default';
-    }
+    $enabled_bots = $this->mxchat_action_enabled_bots($enabled_bots, $callback_function);
     
     $enabled_bots_json = json_encode($enabled_bots);
     
@@ -6045,9 +6096,7 @@ public function mxchat_add_intent_ajax() {
     }
 
     // Ensure default bot is included
-    if (!in_array('default', $enabled_bots)) {
-        $enabled_bots[] = 'default';
-    }
+    $enabled_bots = $this->mxchat_action_enabled_bots($enabled_bots, $callback_function);
     $enabled_bots_json = json_encode($enabled_bots);
 
     if ($use_individual) {
@@ -6223,9 +6272,7 @@ public function mxchat_edit_intent_ajax() {
     }
 
     // Ensure default bot is included
-    if (!in_array('default', $enabled_bots)) {
-        $enabled_bots[] = 'default';
-    }
+    $enabled_bots = $this->mxchat_action_enabled_bots($enabled_bots, $callback_function, $intent_id);
     $update_data['enabled_bots'] = json_encode($enabled_bots);
 
     $result = $wpdb->update(
@@ -10446,6 +10493,10 @@ private function mxchat_enqueue_transcripts_readonly_assets() {
     wp_enqueue_style('mxchat-admin-sidebar-css', $plugin_url . 'css/admin-sidebar.css', array(), $version);
     wp_enqueue_style('mxchat-chat-transcripts-css', $plugin_url . 'css/chat-transcripts.css', array('mxchat-admin-sidebar-css'), $version);
     wp_enqueue_script('mxchat-transcripts-js', $plugin_url . 'js/mxchat_transcripts.js', array('jquery'), $version, true);
+    // The Unanswered section, without its write nonce for this role (plan 5ea6e4)
+    if (class_exists('MxChat_Unanswered')) {
+        MxChat_Unanswered::enqueue($plugin_url, $version);
+    }
     $this->mxchat_enqueue_admin_notices_script($plugin_url, $version); // plan bf8e9e
 
     wp_localize_script('mxchat-transcripts-js', 'mxchatAdmin', array(
@@ -10549,6 +10600,10 @@ private function enqueue_page_specific_assets($current_page, $plugin_url, $versi
             // Load transcripts-specific styles
             wp_enqueue_style('mxchat-chat-transcripts-css', $plugin_url . 'css/chat-transcripts.css', array('mxchat-admin-sidebar-css'), $version);
             wp_enqueue_script('mxchat-transcripts-js', $plugin_url . 'js/mxchat_transcripts.js', array('jquery'), $version, true);
+            // The Unanswered section (plan 5ea6e4)
+            if (class_exists('MxChat_Unanswered')) {
+                MxChat_Unanswered::enqueue($plugin_url, $version);
+            }
             break;
 
         case 'mxchat-actions':

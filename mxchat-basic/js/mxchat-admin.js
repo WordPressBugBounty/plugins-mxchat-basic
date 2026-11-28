@@ -1102,15 +1102,21 @@ function setupMxChatModelSelector() {
             ],
             gemini: [
                 { value: 'gemini-3.8-flash', label: 'Gemini 3.8 Flash', description: 'Recommended — newest stable Flash: fast and affordable, suited to customer chat' },
-                { value: 'gemini-4-argon', label: 'Gemini 4 Argon', description: 'Newest Google flagship — strongest reasoning, priced above Flash' },
+                { value: 'gemini-4-hydrogen', label: 'Gemini 4 Hydrogen', description: 'Newest Gemini for everyday work — fast, stronger and pricier than Flash' },
+                { value: 'gemini-4-neon', label: 'Gemini 4 Neon', description: 'Newest Google frontier model — fast on hard questions, priced above Hydrogen (paid Google tier)' },
+                { value: 'gemini-4-carbon', label: 'Gemini 4 Carbon', description: 'Strongest Google reasoning, for demanding work (paid Google tier)' },
+                { value: 'gemini-4-argon', label: 'Gemini 4 Argon', description: 'Efficient Gemini 4 reasoning, priced above Flash' },
             ],
             openai: [
                 { value: 'gpt-6.1-sol', label: 'GPT-6.1 Sol', description: 'Recommended — fast and affordable, close to GPT-6 Astra quality; suited to customer chat' },
+                { value: 'gpt-6.2-astra', label: 'GPT-6.2 Astra', description: 'Newest OpenAI flagship — strongest reasoning, coding and agentic work' },
+                { value: 'gpt-6.2-sol', label: 'GPT-6.2 Sol', description: 'Newest Sol — strong reasoning on demanding questions at mid-tier cost' },
+                { value: 'gpt-6.1-terra', label: 'GPT-6.1 Terra', description: 'Balanced GPT-6.1 — strong capability at lower cost' },
             ],
             claude: [
                 { value: 'claude-haiku-5-5', label: 'Claude Haiku 5.5', description: 'Recommended — fastest and lowest-cost current Claude; answers customer questions well' },
                 { value: 'claude-sonnet-5-5', label: 'Claude Sonnet 5.5', description: 'Newest Sonnet — best balance of speed and intelligence' },
-                { value: 'claude-fable-5-1', label: 'Claude Fable 5.1', description: 'Newest flagship — most capable Anthropic model, slower and priciest' },
+                { value: 'claude-fable-5-2', label: 'Claude Fable 5.2', description: 'Newest flagship — most capable Anthropic model, slower and priced above Opus' },
                 { value: 'claude-opus-5-5', label: 'Claude Opus 5.5', description: 'Newest Opus — long-running agentic and knowledge work' },
                 { value: 'claude-sonnet-5', label: 'Claude Sonnet 5', description: 'Previous Sonnet — fast, smart and affordable' },
             ],
