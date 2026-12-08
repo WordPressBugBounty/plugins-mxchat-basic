@@ -1619,6 +1619,9 @@ function checkForActiveQueues() {
         var $button = $(this);
         var $row = $button.closest('tr');
         var entryId = $button.data('entry-id');
+        // Multi-Bot (12-06): the server refuses a delete from another bot's view
+        // of the shared table, so it needs to know which bot is selected.
+        var botId = $button.data('bot-id') || 'default';
         var nonce = $button.data('nonce');
 
         $button.prop('disabled', true);
@@ -1631,7 +1634,8 @@ function checkForActiveQueues() {
             data: {
                 action: 'mxchat_delete_wordpress_prompt',
                 nonce: nonce,
-                entry_id: entryId
+                entry_id: entryId,
+                bot_id: botId
             },
             success: function(response) {
                 if (response.success) {

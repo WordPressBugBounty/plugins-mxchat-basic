@@ -2604,6 +2604,8 @@ public function mxchat_extract_main_content($html) {
         
         // Generic blog post selectors
         $selectors = [
+            // Bricks: the whole page body (its Post Content element alone would match "post-content" below)
+            '//main[@id="brx-content"]',
             // Blog post specific selectors
             '//div[contains(@class, "post-text")]',
             '//article[contains(@class, "blog-post-item")]//div[contains(@class, "post-text")]',
@@ -8172,6 +8174,16 @@ private function mxchat_prepare_post_content_for_indexing($post_id, $post, $args
 
     // Main content and ACF Block lines (plans 735943, c26d40, d99057): see mxchat_post_body_text().
     $parts      = $this->mxchat_post_body_text($raw_content);
+
+    // Bricks (3.2.31): a Bricks page keeps its text in _bricks_page_content_2, and
+    // post_content holds whatever the page had before Bricks. Read the builder's own
+    // data so the page imports fully even when the site cannot load its own pages
+    // (the rendered-page fallback below still runs and wins when clearly longer).
+    $bricks_text = $this->mxchat_bricks_page_text($post_id, $parts['body']);
+    if ($bricks_text !== '') {
+        $parts['body']  = $bricks_text;
+        $parts['known'] = $bricks_text . ($parts['acf_blocks']['text'] !== '' ? "\n\n" . $parts['acf_blocks']['text'] : '');
+    }
     $body_text  = $parts['body'];
     $acf_blocks = $parts['acf_blocks'];
 
@@ -8361,6 +8373,160 @@ private function mxchat_post_body_text($raw_content) {
         'acf_blocks' => $acf_blocks,
         'known'      => $body_text . ($acf_blocks['text'] !== '' ? "\n\n" . $acf_blocks['text'] : ''),
     );
+}
+
+/**
+ * Text of a page built with Bricks, read from the builder's saved element tree
+ * (_bricks_page_content_2) in page order (3.2.31). Text settings of each element
+ * (headings, text, buttons, accordion and tab items, list items, icon boxes, pricing
+ * tables...) are kept; style settings (keys starting with "_"), links, images, icons,
+ * queries, forms and menus are not. A Post Content element brings in the post's own
+ * body at its place, a Template element brings in that template's text (three levels
+ * deep at most). Dynamic data tags such as {post_title} are dropped.
+ *
+ * Returns '' when the post has no Bricks data or is set back to the WordPress editor
+ * (_bricks_editor_mode = wordpress), so every other page is read as before.
+ *
+ * Filter: mxchat_index_bricks_text( string $text, int $post_id ) to change or empty it.
+ *
+ * @param int    $post_id
+ * @param string $post_body The post's body as read from post_content.
+ * @param int    $depth     Template nesting level (internal).
+ * @param array  $seen      Template ids already read (internal).
+ * @return string
+ */
+private function mxchat_bricks_page_text($post_id, $post_body = '', $depth = 0, &$seen = null) {
+    $post_id = (int) $post_id;
+    if ($seen === null) {
+        $seen = array();
+    }
+    if ($post_id <= 0 || $depth > 3 || isset($seen[$post_id])) {
+        return '';
+    }
+    $seen[$post_id] = true;
+    if ($depth === 0 && get_post_meta($post_id, '_bricks_editor_mode', true) === 'wordpress') {
+        return '';
+    }
+    $elements = get_post_meta($post_id, '_bricks_page_content_2', true);
+    if (is_string($elements) && $elements !== '') {
+        $decoded  = json_decode($elements, true);
+        $elements = is_array($decoded) ? $decoded : maybe_unserialize($elements);
+    }
+    if (!is_array($elements) || empty($elements)) {
+        return '';
+    }
+
+    $by_id = array();
+    $order = array();
+    foreach ($elements as $el) {
+        if (is_array($el) && isset($el['id']) && is_scalar($el['id'])) {
+            $by_id[(string) $el['id']] = $el;
+            $order[] = (string) $el['id'];
+        }
+    }
+    $skip_elements = array('code', 'svg', 'icon', 'image', 'image-gallery', 'video', 'audio', 'map', 'map-leaflet',
+        'divider', 'form', 'search', 'logo', 'nav-menu', 'nav-nested', 'offcanvas', 'toggle', 'breadcrumbs',
+        'social-icons', 'facebook-page', 'instagram-feed', 'post-comments', 'post-navigation', 'post-meta',
+        'post-sharing', 'related-posts', 'posts', 'pagination', 'sidebar', 'wordpress', 'back-to-top', 'filter-search',
+        'filter-checkbox', 'filter-select', 'filter-radio', 'filter-range', 'filter-datepicker', 'filter-submit');
+    $chunks  = array();
+    $visited = array();
+    $walk = function ($id) use (&$walk, &$by_id, &$visited, &$chunks, &$seen, $skip_elements, $post_body, $depth) {
+        if (isset($visited[$id]) || !isset($by_id[$id])) {
+            return;
+        }
+        $visited[$id] = true;
+        $el       = $by_id[$id];
+        $name     = isset($el['name']) && is_string($el['name']) ? $el['name'] : '';
+        $settings = isset($el['settings']) && is_array($el['settings']) ? $el['settings'] : array();
+        if ($name === 'post-content') {
+            if (trim((string) $post_body) !== '') {
+                $chunks[] = trim((string) $post_body);
+            }
+        } elseif ($name === 'template') {
+            if (!empty($settings['template']) && is_numeric($settings['template'])) {
+                $text = $this->mxchat_bricks_page_text((int) $settings['template'], $post_body, $depth + 1, $seen);
+                if ($text !== '') {
+                    $chunks[] = $text;
+                }
+            }
+        } elseif ($name === 'shortcode') {
+            if (!empty($settings['shortcode']) && is_string($settings['shortcode'])) {
+                $text = $this->mxchat_bricks_clean_text($this->strip_shortcode_tags_preserve_content($settings['shortcode']));
+                if ($text !== '') {
+                    $chunks[] = $text;
+                }
+            }
+        } elseif (!in_array($name, $skip_elements, true)) {
+            $this->mxchat_bricks_collect_text($settings, $chunks);
+        }
+        if (!empty($el['children']) && is_array($el['children'])) {
+            foreach ($el['children'] as $child) {
+                if (is_scalar($child)) {
+                    $walk((string) $child);
+                }
+            }
+        }
+    };
+    foreach ($order as $id) {
+        $parent = isset($by_id[$id]['parent']) ? $by_id[$id]['parent'] : 0;
+        if (empty($parent) || !isset($by_id[(string) $parent])) {
+            $walk($id);
+        }
+    }
+    foreach ($order as $id) {
+        $walk($id);
+    }
+
+    $out = array();
+    foreach ($chunks as $chunk) {
+        if ($chunk !== '' && (empty($out) || end($out) !== $chunk)) {
+            $out[] = $chunk;
+        }
+    }
+    $text = implode("\n\n", $out);
+    if ($depth === 0) {
+        /**
+         * The text MxChat reads from a Bricks page's element data.
+         *
+         * @since 3.2.31
+         * @param string $text    The page's text; '' leaves the page to the usual reading.
+         * @param int    $post_id The post.
+         */
+        $text = (string) apply_filters('mxchat_index_bricks_text', $text, $post_id);
+    }
+    return trim($text);
+}
+
+/** Collect the text settings of one Bricks element, depth first (3.2.31). */
+private function mxchat_bricks_collect_text($settings, array &$chunks) {
+    static $text_keys = array('text', 'title', 'subtitle', 'content', 'description', 'meta', 'features',
+        'caption', 'label', 'question', 'answer', 'heading', 'excerpt', 'prefix', 'suffix', 'price', 'countTo');
+    static $skip_keys = array('link', 'image', 'icon', 'query', 'attributes', 'video', 'audio', 'map', 'css',
+        'interactions', 'conditions', 'fields', 'items-query', 'hasLoop');
+    foreach ($settings as $key => $value) {
+        if (is_string($key) && ($key === '' || $key[0] === '_' || in_array($key, $skip_keys, true))) {
+            continue;
+        }
+        if (is_array($value)) {
+            $this->mxchat_bricks_collect_text($value, $chunks);
+        } elseif (is_string($key) && in_array($key, $text_keys, true) && (is_string($value) || is_numeric($value))) {
+            $text = $this->mxchat_bricks_clean_text((string) $value);
+            if ($text !== '') {
+                $chunks[] = $text;
+            }
+        }
+    }
+}
+
+/** One Bricks text setting as plain text: dynamic tags dropped, block ends kept as line breaks (3.2.31). */
+private function mxchat_bricks_clean_text($html) {
+    $html = preg_replace('/\{[a-z][a-z0-9_]*(?::[^{}\n]*)?\}/i', '', (string) $html);
+    $html = preg_replace('#(<br\s*/?>|</(?:p|div|li|h[1-6]|tr|blockquote)>)#i', "$1\n", (string) $html);
+    $text = $this->mxchat_decode_entities_for_indexing(wp_strip_all_tags((string) $html, false));
+    $text = preg_replace("/[ \t]+\n/", "\n", (string) $text);
+    $text = preg_replace("/\n{3,}/", "\n\n", (string) $text);
+    return trim((string) $text);
 }
 
 /**
@@ -11878,6 +12044,13 @@ public function ajax_mxchat_delete_chunks_by_url() {
         ));
 
     } else {
+        // Multi-Bot (12-06): with another bot selected this table is the one
+        // every bot shares; a delete here would remove the entry for all bots.
+        if (MxChat_Pinecone_Manager::get_instance()->mxchat_bot_view_is_shared_table($bot_id)) {
+            wp_send_json_error(MxChat_Pinecone_Manager::mxchat_shared_table_delete_message());
+            exit;
+        }
+
         // WordPress database deletion
         global $wpdb;
         $table_name = $wpdb->prefix . 'mxchat_system_prompt_content';
@@ -11928,9 +12101,17 @@ public function ajax_mxchat_delete_wordpress_prompt() {
     }
 
     $entry_id = isset($_POST['entry_id']) ? intval($_POST['entry_id']) : 0;
+    $bot_id = isset($_POST['bot_id']) ? sanitize_text_field(wp_unslash($_POST['bot_id'])) : 'default';
 
     if (empty($entry_id)) {
         wp_send_json_error('Missing entry ID');
+        exit;
+    }
+
+    // Multi-Bot (12-06): the shared table, seen from another bot (see
+    // MxChat_Pinecone_Manager::mxchat_bot_view_is_shared_table()).
+    if (MxChat_Pinecone_Manager::get_instance()->mxchat_bot_view_is_shared_table($bot_id)) {
+        wp_send_json_error(MxChat_Pinecone_Manager::mxchat_shared_table_delete_message());
         exit;
     }
 
@@ -12008,6 +12189,13 @@ public function ajax_mxchat_bulk_delete_knowledge() {
 
     if (empty($entries) || !is_array($entries)) {
         wp_send_json_error('No entries provided');
+        exit;
+    }
+
+    // Multi-Bot (12-06): every entry on a shared-table view is a row all bots
+    // read; refuse the whole request before anything is deleted.
+    if (MxChat_Pinecone_Manager::get_instance()->mxchat_bot_view_is_shared_table($bot_id)) {
+        wp_send_json_error(MxChat_Pinecone_Manager::mxchat_shared_table_delete_message());
         exit;
     }
 

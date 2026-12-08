@@ -319,7 +319,13 @@ class MxChat_App_Settings {
             $key_option = (string) ($provider['key_option'] ?? '');
             $available  = $key_option === '' || trim((string) ($options[$key_option] ?? '')) !== '';
             foreach ((array) ($provider['models'] ?? array()) as $model_id => $model) {
-                if (!empty($model['legacy']) && $model_id !== $current) {
+                // Offered models only, as every other picker (loop 2026-12-06):
+                // a dated row (provider announced a shutdown) is hidden like a
+                // legacy one; the saved model still shows so the select is never blank.
+                $offered = method_exists('MxChat_Model_Catalog', 'is_offered')
+                    ? MxChat_Model_Catalog::is_offered($model)
+                    : empty($model['legacy']);
+                if (!$offered && $model_id !== $current) {
                     continue;
                 }
                 $out[] = array(

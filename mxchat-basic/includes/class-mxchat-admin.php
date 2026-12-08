@@ -11912,6 +11912,18 @@ public function mxchat_handle_delete_all_prompts() {
 
     // Get bot-specific Pinecone configuration
     $pinecone_manager = MxChat_Pinecone_Manager::get_instance();
+
+    // Multi-Bot (12-06): with another bot selected the WordPress table is the
+    // one every bot shares, so Delete All would empty it for all of them.
+    if ($pinecone_manager->mxchat_bot_view_is_shared_table($bot_id)) {
+        set_transient('mxchat_admin_notice_error', MxChat_Pinecone_Manager::mxchat_shared_table_delete_message(), 30);
+        wp_safe_redirect(add_query_arg(array(
+            'page' => 'mxchat-prompts',
+            'bot_id' => sanitize_key($bot_id),
+        ), admin_url('admin.php')));
+        exit;
+    }
+
     $pinecone_options = $pinecone_manager->mxchat_get_bot_pinecone_options($bot_id);
 
     $use_pinecone = ($pinecone_options['mxchat_use_pinecone'] ?? '0') === '1';
@@ -11934,11 +11946,10 @@ public function mxchat_handle_delete_all_prompts() {
         $where_clauses = array();
         $where_values = array();
 
-        // Bot filter
-        if ($bot_id !== 'default' && class_exists('MxChat_Multi_Bot_Manager')) {
-            $where_clauses[] = 'bot_id = %s';
-            $where_values[] = $bot_id;
-        }
+        // No bot filter: the table has no bot column (the old bot_id clause
+        // failed with an unknown-column error and deleted nothing). Only the
+        // Default bot's view reaches this point on a Multi-Bot site; another
+        // bot's shared-table view was refused above.
 
         // Content type filter
         if (!empty($content_type_filter)) {
@@ -12009,6 +12020,14 @@ public function mxchat_handle_delete_all_prompts() {
          // index entirely when the row belongs to a bot with its own host
          $bot_id = isset($_GET['bot_id']) ? sanitize_text_field($_GET['bot_id']) : 'default';
          $pinecone_manager = MxChat_Pinecone_Manager::get_instance();
+
+         // Multi-Bot (12-06): the shared WordPress table seen from another bot.
+         if ($pinecone_manager->mxchat_bot_view_is_shared_table($bot_id)) {
+             set_transient('mxchat_admin_notice_error', MxChat_Pinecone_Manager::mxchat_shared_table_delete_message(), 30);
+             wp_safe_redirect(add_query_arg(array('page' => 'mxchat-prompts', 'bot_id' => sanitize_key($bot_id)), admin_url('admin.php')));
+             exit;
+         }
+
          $pinecone_options = $pinecone_manager->mxchat_get_bot_pinecone_options($bot_id);
          $use_pinecone = ($pinecone_options['mxchat_use_pinecone'] ?? '0') === '1';
 

@@ -2,14 +2,14 @@
 # This file is distributed under the GPLv2 or later.
 msgid ""
 msgstr ""
-"Project-Id-Version: MxChat 3.2.30\n"
+"Project-Id-Version: MxChat 3.2.31\n"
 "Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/mxchat-basic/\n"
 "Last-Translator: MxChat <support@mxchat.ai>\n"
 "Language-Team: MxChat <support@mxchat.ai>\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2026-11-28T12:05:50+00:00\n"
+"POT-Creation-Date: 2026-12-08T02:11:15+00:00\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "X-Generator: WP-CLI 2.12.0\n"
 "X-Domain: mxchat\n"
@@ -292,9 +292,9 @@ msgstr ""
 #: admin/class-knowledge-manager.php:584
 #: admin/class-knowledge-manager.php:794
 #: admin/class-knowledge-manager.php:1862
-#: admin/class-knowledge-manager.php:4406
-#: admin/class-knowledge-manager.php:4509
-#: admin/class-knowledge-manager.php:4915
+#: admin/class-knowledge-manager.php:4408
+#: admin/class-knowledge-manager.php:4511
+#: admin/class-knowledge-manager.php:4917
 msgid "Unauthorized access"
 msgstr ""
 
@@ -367,7 +367,7 @@ msgstr ""
 
 #: admin/class-knowledge-manager.php:213
 #: includes/class-mxchat-admin.php:11897
-#: includes/class-mxchat-admin.php:11989
+#: includes/class-mxchat-admin.php:12000
 msgid "Nonce verification failed."
 msgstr ""
 
@@ -526,7 +526,7 @@ msgstr ""
 
 #: admin/class-knowledge-manager.php:1154
 #: admin/class-knowledge-manager.php:1460
-#: admin/class-knowledge-manager.php:11332
+#: admin/class-knowledge-manager.php:11498
 #: admin/class-pinecone-documents.php:2656
 #: admin/class-vectorstore-manager.php:645
 #: includes/class-mxchat-admin.php:864
@@ -581,10 +581,10 @@ msgstr ""
 
 #: admin/class-knowledge-manager.php:1845
 #: admin/class-knowledge-manager.php:2065
-#: admin/class-knowledge-manager.php:2832
-#: admin/class-knowledge-manager.php:2999
-#: admin/class-knowledge-manager.php:6616
-#: admin/class-knowledge-manager.php:6671
+#: admin/class-knowledge-manager.php:2834
+#: admin/class-knowledge-manager.php:3001
+#: admin/class-knowledge-manager.php:6618
+#: admin/class-knowledge-manager.php:6673
 msgid "ago"
 msgstr ""
 
@@ -657,150 +657,150 @@ msgstr ""
 msgid "Failed to add URLs to processing queue"
 msgstr ""
 
-#: admin/class-knowledge-manager.php:2999
+#: admin/class-knowledge-manager.php:3001
 #: includes/admin-api-page.php:74
 msgid "Just now"
 msgstr ""
 
-#: admin/class-knowledge-manager.php:3371
+#: admin/class-knowledge-manager.php:3373
 msgid "No knowledge entries found in Pinecone."
 msgstr ""
 
-#: admin/class-knowledge-manager.php:3405
-#: admin/class-knowledge-manager.php:3968
-#: includes/admin-knowledge-page.php:1322
+#: admin/class-knowledge-manager.php:3407
+#: admin/class-knowledge-manager.php:3970
+#: includes/admin-knowledge-page.php:1351
 msgid "chunks"
 msgstr ""
 
-#: admin/class-knowledge-manager.php:3426
-#: admin/class-knowledge-manager.php:3574
-#: includes/admin-knowledge-page.php:1343
-#: includes/admin-knowledge-page.php:1495
+#: admin/class-knowledge-manager.php:3428
+#: admin/class-knowledge-manager.php:3576
+#: includes/admin-knowledge-page.php:1372
+#: includes/admin-knowledge-page.php:1524
 msgid "View indexed content"
 msgstr ""
 
-#: admin/class-knowledge-manager.php:3436
-#: admin/class-knowledge-manager.php:3584
-#: admin/class-knowledge-manager.php:3990
-#: admin/class-knowledge-manager.php:4128
-#: includes/admin-knowledge-page.php:1353
-#: includes/admin-knowledge-page.php:1505
+#: admin/class-knowledge-manager.php:3438
+#: admin/class-knowledge-manager.php:3586
+#: admin/class-knowledge-manager.php:3992
+#: admin/class-knowledge-manager.php:4130
+#: includes/admin-knowledge-page.php:1382
+#: includes/admin-knowledge-page.php:1534
 msgid "Edit content"
 msgstr ""
 
-#: admin/class-knowledge-manager.php:3447
-#: admin/class-knowledge-manager.php:4002
-#: includes/admin-knowledge-page.php:1364
+#: admin/class-knowledge-manager.php:3449
+#: admin/class-knowledge-manager.php:4004
+#: includes/admin-knowledge-page.php:1393
 msgid "Delete all chunks"
 msgstr ""
 
-#: admin/class-knowledge-manager.php:3476
-#: admin/class-knowledge-manager.php:4031
-#: includes/admin-knowledge-page.php:1394
+#: admin/class-knowledge-manager.php:3478
+#: admin/class-knowledge-manager.php:4033
+#: includes/admin-knowledge-page.php:1423
 #, php-format
 msgid "Chunk %d of %d"
 msgstr ""
 
-#: admin/class-knowledge-manager.php:3501
-#: admin/class-knowledge-manager.php:4056
-#: includes/admin-knowledge-page.php:1419
+#: admin/class-knowledge-manager.php:3503
+#: admin/class-knowledge-manager.php:4058
+#: includes/admin-knowledge-page.php:1448
 msgid "Same as parent"
 msgstr ""
 
-#: admin/class-knowledge-manager.php:3504
-#: admin/class-knowledge-manager.php:4059
-#: includes/admin-knowledge-page.php:1422
+#: admin/class-knowledge-manager.php:3506
+#: admin/class-knowledge-manager.php:4061
+#: includes/admin-knowledge-page.php:1451
 msgid "Managed by group"
 msgstr ""
 
-#: admin/class-knowledge-manager.php:3612
-#: admin/class-knowledge-manager.php:3718
-#: admin/class-knowledge-manager.php:4149
-#: includes/admin-knowledge-page.php:1542
+#: admin/class-knowledge-manager.php:3614
+#: admin/class-knowledge-manager.php:3720
+#: admin/class-knowledge-manager.php:4151
+#: includes/admin-knowledge-page.php:1571
 #: includes/class-mxchat-admin.php:4536
 #: includes/class-mxchat-admin.php:5321
 msgid "&laquo; Previous"
 msgstr ""
 
-#: admin/class-knowledge-manager.php:3643
-#: admin/class-knowledge-manager.php:3722
-#: admin/class-knowledge-manager.php:4180
-#: includes/admin-knowledge-page.php:1573
+#: admin/class-knowledge-manager.php:3645
+#: admin/class-knowledge-manager.php:3724
+#: admin/class-knowledge-manager.php:4182
+#: includes/admin-knowledge-page.php:1602
 #: includes/class-mxchat-admin.php:4537
 #: includes/class-mxchat-admin.php:5322
 msgid "Next &raquo;"
 msgstr ""
 
-#: admin/class-knowledge-manager.php:3683
+#: admin/class-knowledge-manager.php:3685
 msgid "View Source"
 msgstr ""
 
-#: admin/class-knowledge-manager.php:3683
+#: admin/class-knowledge-manager.php:3685
 #: includes/admin-content-page.php:212
 msgid "View"
 msgstr ""
 
-#: admin/class-knowledge-manager.php:3684
-#: includes/admin-knowledge-page.php:2779
+#: admin/class-knowledge-manager.php:3686
+#: includes/admin-knowledge-page.php:2808
 msgid "Manual Content"
 msgstr ""
 
-#: admin/class-knowledge-manager.php:3684
+#: admin/class-knowledge-manager.php:3686
 #: includes/admin-settings-page.php:763
 msgid "Manual"
 msgstr ""
 
 #. translators: 1: file name, 2: page number
-#: admin/class-knowledge-manager.php:3697
+#: admin/class-knowledge-manager.php:3699
 #, php-format
 msgid "Uploaded file: %1$s, page %2$d"
 msgstr ""
 
 #. translators: %s: file name
-#: admin/class-knowledge-manager.php:3699
+#: admin/class-knowledge-manager.php:3701
 #, php-format
 msgid "Uploaded file: %s"
 msgstr ""
 
-#: admin/class-knowledge-manager.php:3934
-#: includes/admin-knowledge-page.php:1281
+#: admin/class-knowledge-manager.php:3936
+#: includes/admin-knowledge-page.php:1310
 msgid "No knowledge entries found. Use the Import Options to add content."
 msgstr ""
 
-#: admin/class-knowledge-manager.php:4494
+#: admin/class-knowledge-manager.php:4496
 msgid "Processing has been stopped successfully."
 msgstr ""
 
 #. translators: %s: what Pinecone answered, for example HTTP 401
-#: admin/class-knowledge-manager.php:4898
+#: admin/class-knowledge-manager.php:4900
 #, php-format
 msgid "Pinecone could not be read (%s), so this list cannot show what is already in the knowledge base. Nothing was changed. Check your Pinecone settings and try again."
 msgstr ""
 
-#: admin/class-knowledge-manager.php:5463
-#: admin/class-knowledge-manager.php:10543
-#: admin/class-knowledge-manager.php:10571
-#: admin/class-knowledge-manager.php:10599
+#: admin/class-knowledge-manager.php:5465
+#: admin/class-knowledge-manager.php:10709
+#: admin/class-knowledge-manager.php:10737
+#: admin/class-knowledge-manager.php:10765
 msgid "excluded by a filter"
 msgstr ""
 
 #. translators: 1: post title, 2: reason the post was skipped
 #. translators: 1: attachment title, 2: reason the file was skipped
-#: admin/class-knowledge-manager.php:5468
-#: admin/class-knowledge-manager.php:7570
+#: admin/class-knowledge-manager.php:5470
+#: admin/class-knowledge-manager.php:7572
 #: includes/class-mxchat-admin.php:10873
 #, php-format
 msgid "Skipped \"%1$s\": %2$s"
 msgstr ""
 
-#: admin/class-knowledge-manager.php:6408
-#: includes/admin-knowledge-page.php:517
-#: includes/admin-knowledge-page.php:1020
+#: admin/class-knowledge-manager.php:6410
+#: includes/admin-knowledge-page.php:531
+#: includes/admin-knowledge-page.php:1034
 msgid "PDF Processing Status"
 msgstr ""
 
-#: admin/class-knowledge-manager.php:6412
-#: admin/class-knowledge-manager.php:6498
+#: admin/class-knowledge-manager.php:6414
+#: admin/class-knowledge-manager.php:6500
 #: includes/class-mxchat-integrator.php:534
 #: includes/class-mxchat-provider-health.php:979
 #: includes/class-mxchat-unanswered.php:2013
@@ -810,324 +810,324 @@ msgstr ""
 msgid "Dismiss"
 msgstr ""
 
-#: admin/class-knowledge-manager.php:6420
-#: admin/class-knowledge-manager.php:6506
-#: includes/admin-knowledge-page.php:1029
-#: includes/admin-knowledge-page.php:1059
+#: admin/class-knowledge-manager.php:6422
+#: admin/class-knowledge-manager.php:6508
+#: includes/admin-knowledge-page.php:1043
+#: includes/admin-knowledge-page.php:1073
 msgid "Process Batch"
 msgstr ""
 
-#: admin/class-knowledge-manager.php:6425
-#: admin/class-knowledge-manager.php:6511
-#: admin/class-knowledge-manager.php:6599
-#: admin/class-knowledge-manager.php:6650
+#: admin/class-knowledge-manager.php:6427
+#: admin/class-knowledge-manager.php:6513
+#: admin/class-knowledge-manager.php:6601
+#: admin/class-knowledge-manager.php:6652
 msgid "Error"
-msgstr ""
-
-#: admin/class-knowledge-manager.php:6429
-#: admin/class-knowledge-manager.php:6515
-#, php-format
-msgid "Completed with %d failures"
 msgstr ""
 
 #: admin/class-knowledge-manager.php:6431
 #: admin/class-knowledge-manager.php:6517
+#, php-format
+msgid "Completed with %d failures"
+msgstr ""
+
+#: admin/class-knowledge-manager.php:6433
+#: admin/class-knowledge-manager.php:6519
 msgid "Complete"
 msgstr ""
 
-#: admin/class-knowledge-manager.php:6445
+#: admin/class-knowledge-manager.php:6447
 #, php-format
 msgid "Progress: %d of %d pages (%d%%)"
 msgstr ""
 
-#: admin/class-knowledge-manager.php:6453
-#: includes/admin-knowledge-page.php:535
-#: includes/admin-knowledge-page.php:1039
+#: admin/class-knowledge-manager.php:6455
+#: includes/admin-knowledge-page.php:549
+#: includes/admin-knowledge-page.php:1053
 msgid "Failed pages:"
 msgstr ""
 
-#: admin/class-knowledge-manager.php:6456
-#: admin/class-knowledge-manager.php:6542
-#: includes/admin-knowledge-page.php:537
-#: includes/admin-knowledge-page.php:569
-#: includes/admin-knowledge-page.php:604
+#: admin/class-knowledge-manager.php:6458
+#: admin/class-knowledge-manager.php:6544
+#: includes/admin-knowledge-page.php:551
+#: includes/admin-knowledge-page.php:583
+#: includes/admin-knowledge-page.php:618
 msgid "Status:"
 msgstr ""
 
-#: admin/class-knowledge-manager.php:6457
-#: admin/class-knowledge-manager.php:6543
-#: includes/admin-knowledge-page.php:1041
-#: includes/admin-knowledge-page.php:1071
+#: admin/class-knowledge-manager.php:6459
+#: admin/class-knowledge-manager.php:6545
+#: includes/admin-knowledge-page.php:1055
+#: includes/admin-knowledge-page.php:1085
 msgid "Last update:"
-msgstr ""
-
-#: admin/class-knowledge-manager.php:6463
-#: admin/class-knowledge-manager.php:6549
-msgid "Processing Summary"
-msgstr ""
-
-#: admin/class-knowledge-manager.php:6464
-msgid "Total Pages:"
 msgstr ""
 
 #: admin/class-knowledge-manager.php:6465
 #: admin/class-knowledge-manager.php:6551
-msgid "Successful:"
+msgid "Processing Summary"
 msgstr ""
 
 #: admin/class-knowledge-manager.php:6466
-#: admin/class-knowledge-manager.php:6552
-msgid "Failed:"
+msgid "Total Pages:"
 msgstr ""
 
 #: admin/class-knowledge-manager.php:6467
 #: admin/class-knowledge-manager.php:6553
+msgid "Successful:"
+msgstr ""
+
+#: admin/class-knowledge-manager.php:6468
+#: admin/class-knowledge-manager.php:6554
+msgid "Failed:"
+msgstr ""
+
+#: admin/class-knowledge-manager.php:6469
+#: admin/class-knowledge-manager.php:6555
 msgid "Completed:"
 msgstr ""
 
-#: admin/class-knowledge-manager.php:6494
-#: includes/admin-knowledge-page.php:549
-#: includes/admin-knowledge-page.php:1050
+#: admin/class-knowledge-manager.php:6496
+#: includes/admin-knowledge-page.php:563
+#: includes/admin-knowledge-page.php:1064
 msgid "Sitemap Processing Status"
 msgstr ""
 
-#: admin/class-knowledge-manager.php:6531
+#: admin/class-knowledge-manager.php:6533
 #, php-format
 msgid "Progress: %d of %d URLs (%d%%)"
 msgstr ""
 
-#: admin/class-knowledge-manager.php:6539
-#: includes/admin-knowledge-page.php:567
-#: includes/admin-knowledge-page.php:1069
+#: admin/class-knowledge-manager.php:6541
+#: includes/admin-knowledge-page.php:581
+#: includes/admin-knowledge-page.php:1083
 msgid "Failed URLs:"
 msgstr ""
 
-#: admin/class-knowledge-manager.php:6550
+#: admin/class-knowledge-manager.php:6552
 msgid "Total URLs:"
 msgstr ""
 
-#: admin/class-knowledge-manager.php:6566
-#: includes/admin-knowledge-page.php:2551
+#: admin/class-knowledge-manager.php:6568
+#: includes/admin-knowledge-page.php:2580
 msgid "Last error:"
 msgstr ""
 
-#: admin/class-knowledge-manager.php:6590
+#: admin/class-knowledge-manager.php:6592
 #, php-format
 msgid "Failed Pages (%d)"
 msgstr ""
 
-#: admin/class-knowledge-manager.php:6592
+#: admin/class-knowledge-manager.php:6594
 msgid "Show Failed Pages"
 msgstr ""
 
-#: admin/class-knowledge-manager.php:6598
-#: admin/class-knowledge-manager.php:6618
+#: admin/class-knowledge-manager.php:6600
+#: admin/class-knowledge-manager.php:6620
 #: includes/admin-transcripts-page.php:575
 msgid "Page"
 msgstr ""
 
-#: admin/class-knowledge-manager.php:6600
-#: admin/class-knowledge-manager.php:6651
+#: admin/class-knowledge-manager.php:6602
+#: admin/class-knowledge-manager.php:6653
 msgid "Retries"
 msgstr ""
 
-#: admin/class-knowledge-manager.php:6601
-#: admin/class-knowledge-manager.php:6652
+#: admin/class-knowledge-manager.php:6603
+#: admin/class-knowledge-manager.php:6654
 msgid "Time"
 msgstr ""
 
-#: admin/class-knowledge-manager.php:6641
+#: admin/class-knowledge-manager.php:6643
 #, php-format
 msgid "Failed URLs (%d)"
 msgstr ""
 
-#: admin/class-knowledge-manager.php:6643
+#: admin/class-knowledge-manager.php:6645
 msgid "Show Failed URLs"
 msgstr ""
 
-#: admin/class-knowledge-manager.php:6649
+#: admin/class-knowledge-manager.php:6651
 #: includes/admin-api-page.php:391
 msgid "URL"
 msgstr ""
 
-#: admin/class-knowledge-manager.php:6681
+#: admin/class-knowledge-manager.php:6683
 msgid "Unknown URL"
 msgstr ""
 
-#: admin/class-knowledge-manager.php:6695
+#: admin/class-knowledge-manager.php:6697
 msgid "more failed URLs not shown"
 msgstr ""
 
-#: admin/class-knowledge-manager.php:7401
+#: admin/class-knowledge-manager.php:7403
 msgid "PDF"
 msgstr ""
 
-#: admin/class-knowledge-manager.php:7402
+#: admin/class-knowledge-manager.php:7404
 msgid "Word"
 msgstr ""
 
-#: admin/class-knowledge-manager.php:7403
+#: admin/class-knowledge-manager.php:7405
 msgid "Text"
 msgstr ""
 
-#: admin/class-knowledge-manager.php:7404
+#: admin/class-knowledge-manager.php:7406
 msgid "Markdown"
 msgstr ""
 
-#: admin/class-knowledge-manager.php:7407
+#: admin/class-knowledge-manager.php:7409
 msgid "Document"
 msgstr ""
 
-#: admin/class-knowledge-manager.php:7433
+#: admin/class-knowledge-manager.php:7435
 msgid "Unsupported file type — only PDF, Word, text and Markdown files can be imported."
 msgstr ""
 
-#: admin/class-knowledge-manager.php:7447
+#: admin/class-knowledge-manager.php:7449
 msgid "No extractable text — the PDF is empty, scanned images only, or larger than the size limit."
 msgstr ""
 
-#: admin/class-knowledge-manager.php:7458
+#: admin/class-knowledge-manager.php:7460
 msgid "The file could not be read from disk."
 msgstr ""
 
-#: admin/class-knowledge-manager.php:7467
+#: admin/class-knowledge-manager.php:7469
 msgid "The Word file could not be read. It may be corrupt, empty, or not a real Word document."
 msgstr ""
 
-#: admin/class-knowledge-manager.php:7483
+#: admin/class-knowledge-manager.php:7485
 msgid "The file contains no readable text."
 msgstr ""
 
 #. translators: 1: estimated page count, 2: the document import limit in pages
-#: admin/class-knowledge-manager.php:7501
+#: admin/class-knowledge-manager.php:7503
 #, php-format
 msgid "Too large (about %1$d pages; the import limit is %2$d pages). Split the file."
 msgstr ""
 
 #. translators: 1: estimated page count, 2: pages a Media Library file can have, 3: the document import limit in pages
-#: admin/class-knowledge-manager.php:7512
+#: admin/class-knowledge-manager.php:7514
 #, php-format
 msgid "Too long to import from the Media Library (about %1$d pages; the limit there is %2$d pages). Import it with Document Upload, which takes documents of up to %3$d pages."
 msgstr ""
 
-#: admin/class-knowledge-manager.php:7589
+#: admin/class-knowledge-manager.php:7591
 msgid "The file has no URL — it may be missing from the uploads folder."
 msgstr ""
 
-#: admin/class-knowledge-manager.php:8471
+#: admin/class-knowledge-manager.php:8637
 msgid "text read from the published page"
 msgstr ""
 
-#: admin/class-knowledge-manager.php:8473
+#: admin/class-knowledge-manager.php:8639
 msgid "the published page has no more text than the saved content"
 msgstr ""
 
-#: admin/class-knowledge-manager.php:8552
+#: admin/class-knowledge-manager.php:8718
 msgid "the page has no address to read"
 msgstr ""
 
 #. translators: %s: the error the request returned
-#: admin/class-knowledge-manager.php:8578
+#: admin/class-knowledge-manager.php:8744
 #, php-format
 msgid "the published page could not be read (%s), so the saved content was used"
 msgstr ""
 
 #. translators: %d: HTTP status code
-#: admin/class-knowledge-manager.php:8583
+#: admin/class-knowledge-manager.php:8749
 #, php-format
 msgid "the published page answered HTTP %d, so the saved content was used"
 msgstr ""
 
-#: admin/class-knowledge-manager.php:8595
+#: admin/class-knowledge-manager.php:8761
 msgid "the published page sends visitors to another address, so the saved content was used"
 msgstr ""
 
-#: admin/class-knowledge-manager.php:8599
+#: admin/class-knowledge-manager.php:8765
 msgid "the published page is not an HTML page, so the saved content was used"
 msgstr ""
 
-#: admin/class-knowledge-manager.php:8609
+#: admin/class-knowledge-manager.php:8775
 msgid "the published page has no readable text, so the saved content was used"
 msgstr ""
 
-#: admin/class-knowledge-manager.php:10270
+#: admin/class-knowledge-manager.php:10436
 msgid "Pinecone is switched on but has no API key or host."
 msgstr ""
 
-#: admin/class-knowledge-manager.php:10500
+#: admin/class-knowledge-manager.php:10666
 msgid "a video entry, not an imported page"
 msgstr ""
 
-#: admin/class-knowledge-manager.php:10520
+#: admin/class-knowledge-manager.php:10686
 #, php-format
 msgid "the page could not be fetched (%s)"
 msgstr ""
 
-#: admin/class-knowledge-manager.php:10526
+#: admin/class-knowledge-manager.php:10692
 #, php-format
 msgid "the page is gone (HTTP %d)"
 msgstr ""
 
-#: admin/class-knowledge-manager.php:10553
+#: admin/class-knowledge-manager.php:10719
 msgid "the page has no readable text now"
 msgstr ""
 
-#: admin/class-knowledge-manager.php:10566
+#: admin/class-knowledge-manager.php:10732
 msgid "its source is gone (no post or file on this site has this address)"
 msgstr ""
 
-#: admin/class-knowledge-manager.php:10576
+#: admin/class-knowledge-manager.php:10742
 #, php-format
 msgid "the file could not be read (%s)"
 msgstr ""
 
-#: admin/class-knowledge-manager.php:10586
+#: admin/class-knowledge-manager.php:10752
 msgid "its source is no longer published"
 msgstr ""
 
-#: admin/class-knowledge-manager.php:10619
+#: admin/class-knowledge-manager.php:10785
 msgid "its source has no text now"
 msgstr ""
 
-#: admin/class-knowledge-manager.php:10790
+#: admin/class-knowledge-manager.php:10956
 msgid "its source reads differently now, and not because of these fixes"
 msgstr ""
 
-#: admin/class-knowledge-manager.php:10795
+#: admin/class-knowledge-manager.php:10961
 msgid "(imported by address: no edit date to compare)"
 msgstr ""
 
-#: admin/class-knowledge-manager.php:10812
+#: admin/class-knowledge-manager.php:10978
 msgid "edited since import"
 msgstr ""
 
-#: admin/class-knowledge-manager.php:10997
+#: admin/class-knowledge-manager.php:11163
 msgid "the embedding request failed"
 msgstr ""
 
-#: admin/class-knowledge-manager.php:11011
+#: admin/class-knowledge-manager.php:11177
 msgid "a manual Pinecone entry: open it on the Knowledge screen and save it to repair it"
 msgstr ""
 
-#: admin/class-knowledge-manager.php:11024
+#: admin/class-knowledge-manager.php:11190
 msgid "the entry could not be stored"
 msgstr ""
 
-#: admin/class-knowledge-manager.php:11052
+#: admin/class-knowledge-manager.php:11218
 #, php-format
 msgid "Manual entry %s"
 msgstr ""
 
-#: admin/class-knowledge-manager.php:11366
+#: admin/class-knowledge-manager.php:11532
 msgid "Check the knowledge base first."
 msgstr ""
 
-#: admin/class-knowledge-manager.php:11378
+#: admin/class-knowledge-manager.php:11544
 msgid "Unknown request."
 msgstr ""
 
-#: admin/class-knowledge-manager.php:11582
-#: admin/class-knowledge-manager.php:13060
+#: admin/class-knowledge-manager.php:11748
+#: admin/class-knowledge-manager.php:13248
 #: includes/class-mxchat-admin.php:4636
 #: includes/class-mxchat-admin.php:4880
 #: includes/class-mxchat-unanswered.php:1530
@@ -1135,142 +1135,142 @@ msgstr ""
 msgid "You do not have sufficient permissions."
 msgstr ""
 
-#: admin/class-knowledge-manager.php:11587
-#: admin/class-knowledge-manager.php:13069
+#: admin/class-knowledge-manager.php:11753
+#: admin/class-knowledge-manager.php:13257
 msgid "Security check failed."
 msgstr ""
 
-#: admin/class-knowledge-manager.php:11594
+#: admin/class-knowledge-manager.php:11760
 msgid "Invalid vector ID."
 msgstr ""
 
-#: admin/class-knowledge-manager.php:11607
+#: admin/class-knowledge-manager.php:11773
 msgid "Pinecone is not properly configured."
 msgstr ""
 
-#: admin/class-knowledge-manager.php:11632
+#: admin/class-knowledge-manager.php:11798
 msgid "Entry deleted successfully from Pinecone."
 msgstr ""
 
-#: admin/class-knowledge-manager.php:11637
+#: admin/class-knowledge-manager.php:11803
 msgid "Failed to delete entry: "
 msgstr ""
 
-#: admin/class-knowledge-manager.php:12286
+#: admin/class-knowledge-manager.php:12474
 msgid "Subscribers & Above"
 msgstr ""
 
-#: admin/class-knowledge-manager.php:12287
+#: admin/class-knowledge-manager.php:12475
 msgid "Contributors & Above"
 msgstr ""
 
-#: admin/class-knowledge-manager.php:12288
+#: admin/class-knowledge-manager.php:12476
 msgid "Authors & Above"
 msgstr ""
 
-#: admin/class-knowledge-manager.php:12289
+#: admin/class-knowledge-manager.php:12477
 msgid "Editors & Above"
 msgstr ""
 
-#: admin/class-knowledge-manager.php:12290
+#: admin/class-knowledge-manager.php:12478
 msgid "Administrators Only"
 msgstr ""
 
-#: admin/class-knowledge-manager.php:12294
-#: includes/admin-knowledge-page.php:1905
+#: admin/class-knowledge-manager.php:12482
+#: includes/admin-knowledge-page.php:1934
 msgid "Public (Everyone)"
 msgstr ""
 
-#: admin/class-knowledge-manager.php:12295
-#: includes/admin-knowledge-page.php:1906
+#: admin/class-knowledge-manager.php:12483
+#: includes/admin-knowledge-page.php:1935
 msgid "Logged In Users"
 msgstr ""
 
-#: admin/class-knowledge-manager.php:13976
-#: admin/class-knowledge-manager.php:14089
+#: admin/class-knowledge-manager.php:14164
+#: admin/class-knowledge-manager.php:14277
 msgid "The PDF file is no longer on the server. Upload it again."
 msgstr ""
 
 #. translators: %s: PHP memory limit, such as 128M
-#: admin/class-knowledge-manager.php:14803
+#: admin/class-knowledge-manager.php:14991
 #, php-format
 msgid "the server ran out of memory (limit %s)"
 msgstr ""
 
 #. translators: %s: PHP memory limit, such as 128M
-#: admin/class-knowledge-manager.php:14803
+#: admin/class-knowledge-manager.php:14991
 msgid "the server ran out of memory"
 msgstr ""
 
 #. translators: %s: PHP time limit in seconds
-#: admin/class-knowledge-manager.php:14806
+#: admin/class-knowledge-manager.php:14994
 #, php-format
 msgid "the server stopped the request at its time limit (%s s)"
 msgstr ""
 
 #. translators: %s: error message
-#: admin/class-knowledge-manager.php:14809
+#: admin/class-knowledge-manager.php:14997
 #, php-format
 msgid "the server stopped with an error: %s"
 msgstr ""
 
 #. translators: %s: error message
-#: admin/class-knowledge-manager.php:14809
+#: admin/class-knowledge-manager.php:14997
 msgid "the server stopped with an error"
 msgstr ""
 
 #. translators: %s: number of seconds
-#: admin/class-knowledge-manager.php:14812
+#: admin/class-knowledge-manager.php:15000
 #, php-format
 msgid "the server cut the request off after %s s"
 msgstr ""
 
 #. translators: 1: number of seconds, 2: HTTP status code
-#: admin/class-knowledge-manager.php:14815
+#: admin/class-knowledge-manager.php:15003
 #, php-format
 msgid "the server dropped the request after %1$s s (HTTP %2$s)"
 msgstr ""
 
 #. translators: %s: HTTP status code
-#: admin/class-knowledge-manager.php:14818
+#: admin/class-knowledge-manager.php:15006
 #, php-format
 msgid "the server was too busy to take the request (HTTP %s)"
 msgstr ""
 
 #. translators: %s: HTTP status code
-#: admin/class-knowledge-manager.php:14821
+#: admin/class-knowledge-manager.php:15009
 #, php-format
 msgid "the server refused the request (HTTP %s)"
 msgstr ""
 
 #. translators: %s: HTTP status code
-#: admin/class-knowledge-manager.php:14824
+#: admin/class-knowledge-manager.php:15012
 #, php-format
 msgid "the server stopped with an error (HTTP %s)"
 msgstr ""
 
 #. translators: %s: number of seconds
-#: admin/class-knowledge-manager.php:14827
+#: admin/class-knowledge-manager.php:15015
 #, php-format
 msgid "the connection was lost after %s s"
 msgstr ""
 
 #. translators: %s: number of seconds
-#: admin/class-knowledge-manager.php:14830
+#: admin/class-knowledge-manager.php:15018
 #, php-format
 msgid "no answer from the server for %s s"
 msgstr ""
 
-#: admin/class-knowledge-manager.php:14832
+#: admin/class-knowledge-manager.php:15020
 msgid "the answer from the server could not be read"
 msgstr ""
 
-#: admin/class-knowledge-manager.php:14834
+#: admin/class-knowledge-manager.php:15022
 msgid "the request ended before it was finished"
 msgstr ""
 
 #. translators: 1: page or pages, 2: why the request did not finish, 3: how many requests
-#: admin/class-knowledge-manager.php:14978
+#: admin/class-knowledge-manager.php:15166
 #, php-format
 msgid "%1$s: %2$s, %3$d request"
 msgid_plural "%1$s: %2$s, %3$d requests"
@@ -1278,13 +1278,13 @@ msgstr[0] ""
 msgstr[1] ""
 
 #. translators: 1: page, pages or URLs, 2: why the request did not finish
-#: admin/class-knowledge-manager.php:14980
+#: admin/class-knowledge-manager.php:15168
 #, php-format
 msgid "%1$s: %2$s"
 msgstr ""
 
 #. translators: %d: number of requests
-#: admin/class-knowledge-manager.php:14985
+#: admin/class-knowledge-manager.php:15173
 #, php-format
 msgid "%d request did not finish"
 msgid_plural "%d requests did not finish"
@@ -1292,7 +1292,7 @@ msgstr[0] ""
 msgstr[1] ""
 
 #. translators: %d: number of URLs
-#: admin/class-knowledge-manager.php:14995
+#: admin/class-knowledge-manager.php:15183
 #, php-format
 msgid "%d URL"
 msgid_plural "%d URLs"
@@ -1300,88 +1300,88 @@ msgstr[0] ""
 msgstr[1] ""
 
 #. translators: %s: page number
-#: admin/class-knowledge-manager.php:15003
+#: admin/class-knowledge-manager.php:15191
 #, php-format
 msgid "Page %s"
 msgstr ""
 
 #. translators: %s: chunk number
-#: admin/class-knowledge-manager.php:15003
+#: admin/class-knowledge-manager.php:15191
 #, php-format
 msgid "Chunk %s"
 msgstr ""
 
 #. translators: 1: list of page numbers, 2: how many more
-#: admin/class-knowledge-manager.php:15007
+#: admin/class-knowledge-manager.php:15195
 #, php-format
 msgid "Pages %1$s and %2$d more"
 msgstr ""
 
 #. translators: 1: list of chunk numbers, 2: how many more
-#: admin/class-knowledge-manager.php:15007
+#: admin/class-knowledge-manager.php:15195
 #, php-format
 msgid "Chunks %1$s and %2$d more"
 msgstr ""
 
 #. translators: %s: list of page numbers
-#: admin/class-knowledge-manager.php:15010
+#: admin/class-knowledge-manager.php:15198
 #, php-format
 msgid "Pages %s"
 msgstr ""
 
 #. translators: %s: list of chunk numbers
-#: admin/class-knowledge-manager.php:15010
+#: admin/class-knowledge-manager.php:15198
 #, php-format
 msgid "Chunks %s"
 msgstr ""
 
 #. translators: 1: current memory_limit, 2: current max_execution_time in seconds
-#: admin/class-knowledge-manager.php:15020
+#: admin/class-knowledge-manager.php:15208
 #, php-format
 msgid "If this keeps happening, ask your host to raise two PHP settings: memory_limit (now %1$s) and max_execution_time (now %2$d)."
 msgstr ""
 
 #. translators: %s: current memory_limit
-#: admin/class-knowledge-manager.php:15024
+#: admin/class-knowledge-manager.php:15212
 #, php-format
 msgid "If this keeps happening, ask your host to raise the PHP setting memory_limit (now %s)."
 msgstr ""
 
 #. translators: %d: current max_execution_time in seconds
-#: admin/class-knowledge-manager.php:15028
+#: admin/class-knowledge-manager.php:15216
 #, php-format
 msgid "If this keeps happening, ask your host to raise the PHP setting max_execution_time (now %d)."
 msgstr ""
 
 #. translators: %s: HTTP status, such as "HTTP 503"
-#: admin/class-knowledge-manager.php:15040
+#: admin/class-knowledge-manager.php:15228
 #, php-format
 msgid "The server is not answering (%s). Trying again shortly."
 msgstr ""
 
 #. translators: %s: HTTP status, such as "HTTP 503"
-#: admin/class-knowledge-manager.php:15042
+#: admin/class-knowledge-manager.php:15230
 #, php-format
 msgid "The server is not answering (%s). The import is paused: reload this page to go on with it."
 msgstr ""
 
-#: admin/class-knowledge-manager.php:15043
+#: admin/class-knowledge-manager.php:15231
 msgid "The answer from the server could not be read. Trying again shortly."
 msgstr ""
 
-#: admin/class-knowledge-manager.php:15044
+#: admin/class-knowledge-manager.php:15232
 msgid "The answers from the server could not be read. The import is paused: reload this page to go on with it."
 msgstr ""
 
-#: admin/class-knowledge-manager.php:15045
+#: admin/class-knowledge-manager.php:15233
 msgid "no connection"
 msgstr ""
 
-#: admin/class-knowledge-manager.php:15086
+#: admin/class-knowledge-manager.php:15274
 msgid "The document could not be split into chunks."
 msgstr ""
 
-#: admin/class-knowledge-manager.php:15103
+#: admin/class-knowledge-manager.php:15291
 msgid "Failed to add the document to the processing queue."
 msgstr ""
 
@@ -1565,6 +1565,10 @@ msgstr ""
 msgid "Old vector index \"%s\" deleted."
 msgstr ""
 
+#: admin/class-pinecone-manager.php:1494
+msgid "These entries are in the knowledge base that every bot shares, so deleting them here would remove them for all bots. Select the Default bot on the Knowledge screen to delete shared entries."
+msgstr ""
+
 #: admin/class-vectorstore-manager.php:526
 msgid "Sync was disabled or the target store changed mid-import."
 msgstr ""
@@ -1600,7 +1604,7 @@ msgstr ""
 #: includes/admin-actions-page.php:51
 #: includes/admin-actions-page.php:91
 #: includes/admin-actions-page.php:139
-#: includes/admin-knowledge-page.php:1274
+#: includes/admin-knowledge-page.php:1303
 #: includes/admin-onboarding-page.php:458
 #: includes/admin-onboarding-page.php:486
 #: includes/admin-transcripts-page.php:1131
@@ -1672,7 +1676,7 @@ msgid "Both let your chatbot take action during a conversation. Pick whichever f
 msgstr ""
 
 #: includes/admin-actions-page.php:164
-#: includes/admin-knowledge-page.php:744
+#: includes/admin-knowledge-page.php:758
 msgid "Recommended"
 msgstr ""
 
@@ -1712,7 +1716,7 @@ msgid "All"
 msgstr ""
 
 #: includes/admin-actions-page.php:212
-#: includes/admin-knowledge-page.php:1244
+#: includes/admin-knowledge-page.php:1272
 #: includes/admin-transcripts-page.php:497
 #: includes/admin-transcripts-page.php:785
 msgid "Delete Selected"
@@ -1730,7 +1734,7 @@ msgstr ""
 
 #: includes/admin-actions-page.php:229
 #: includes/admin-actions-page.php:591
-#: includes/admin-knowledge-page.php:832
+#: includes/admin-knowledge-page.php:846
 #: includes/admin-settings-page.php:862
 #: includes/admin-transcripts-page.php:511
 msgid "Refresh"
@@ -1847,9 +1851,9 @@ msgstr ""
 #: includes/admin-actions-page.php:703
 #: includes/admin-actions-page.php:755
 #: includes/admin-content-page.php:313
-#: includes/admin-knowledge-page.php:2494
-#: includes/admin-knowledge-page.php:2684
-#: includes/admin-knowledge-page.php:2716
+#: includes/admin-knowledge-page.php:2523
+#: includes/admin-knowledge-page.php:2713
+#: includes/admin-knowledge-page.php:2745
 #: includes/admin-settings-page.php:945
 #: includes/admin-transcripts-page.php:683
 #: includes/admin-transcripts-page.php:873
@@ -2462,7 +2466,7 @@ msgstr ""
 #: includes/admin-content-page.php:56
 #: includes/admin-content-page.php:99
 #: includes/admin-content-page.php:506
-#: includes/admin-knowledge-page.php:1272
+#: includes/admin-knowledge-page.php:1301
 #: includes/admin-onboarding-page.php:459
 #: includes/class-mxchat-admin.php:687
 #: includes/class-mxchat-admin.php:688
@@ -2511,7 +2515,7 @@ msgid "Draft"
 msgstr ""
 
 #: includes/admin-content-page.php:186
-#: includes/admin-knowledge-page.php:2634
+#: includes/admin-knowledge-page.php:2663
 msgid "Published"
 msgstr ""
 
@@ -2743,7 +2747,7 @@ msgid "Optimize All"
 msgstr ""
 
 #: includes/admin-content-page.php:447
-#: includes/admin-knowledge-page.php:2757
+#: includes/admin-knowledge-page.php:2786
 #: includes/class-mxchat-admin.php:8496
 #: includes/class-mxchat-public.php:415
 #: includes/class-mxchat-public.php:420
@@ -2798,20 +2802,20 @@ msgid "Image Model"
 msgstr ""
 
 #: includes/admin-content-page.php:591
-#: includes/class-mxchat-model-catalog.php:943
+#: includes/class-mxchat-model-catalog.php:959
 msgid "xAI"
 msgstr ""
 
 #: includes/admin-content-page.php:591
-#: includes/class-mxchat-model-catalog.php:951
+#: includes/class-mxchat-model-catalog.php:967
 msgid "Google"
 msgstr ""
 
 #: includes/admin-content-page.php:591
 #: includes/class-mxchat-editor-assistant-stream.php:123
-#: includes/class-mxchat-model-catalog.php:160
-#: includes/class-mxchat-model-catalog.php:426
-#: includes/class-mxchat-model-catalog.php:929
+#: includes/class-mxchat-model-catalog.php:176
+#: includes/class-mxchat-model-catalog.php:442
+#: includes/class-mxchat-model-catalog.php:945
 msgid "OpenAI"
 msgstr ""
 
@@ -2944,17 +2948,17 @@ msgid "Analyze and optimize SEO for all your content."
 msgstr ""
 
 #: includes/admin-content-page.php:852
-#: includes/admin-knowledge-page.php:1188
+#: includes/admin-knowledge-page.php:1215
 msgid "All Types"
 msgstr ""
 
 #: includes/admin-content-page.php:853
-#: includes/admin-knowledge-page.php:2622
+#: includes/admin-knowledge-page.php:2651
 msgid "Posts"
 msgstr ""
 
 #: includes/admin-content-page.php:854
-#: includes/admin-knowledge-page.php:2623
+#: includes/admin-knowledge-page.php:2652
 msgid "Pages"
 msgstr ""
 
@@ -3009,20 +3013,20 @@ msgstr ""
 #: includes/admin-knowledge-page.php:50
 #: includes/admin-knowledge-page.php:65
 #: includes/admin-knowledge-page.php:152
-#: includes/admin-knowledge-page.php:1139
+#: includes/admin-knowledge-page.php:1159
 #: includes/admin-settings-page.php:1444
 msgid "Knowledge Base"
 msgstr ""
 
 #: includes/admin-knowledge-page.php:58
 #: includes/admin-knowledge-page.php:136
-#: includes/admin-knowledge-page.php:871
+#: includes/admin-knowledge-page.php:885
 msgid "Import"
 msgstr ""
 
 #: includes/admin-knowledge-page.php:61
 #: includes/admin-knowledge-page.php:143
-#: includes/admin-knowledge-page.php:671
+#: includes/admin-knowledge-page.php:685
 msgid "Import Options"
 msgstr ""
 
@@ -3033,7 +3037,7 @@ msgstr ""
 
 #: includes/admin-knowledge-page.php:77
 #: includes/admin-knowledge-page.php:176
-#: includes/admin-knowledge-page.php:1776
+#: includes/admin-knowledge-page.php:1805
 msgid "Chunking & Retrieval"
 msgstr ""
 
@@ -3063,1193 +3067,1201 @@ msgstr ""
 
 #: includes/admin-knowledge-page.php:97
 #: includes/admin-knowledge-page.php:217
-#: includes/admin-knowledge-page.php:1170
-#: includes/admin-knowledge-page.php:2791
+#: includes/admin-knowledge-page.php:1197
+#: includes/admin-knowledge-page.php:2820
 msgid "Pinecone"
 msgstr ""
 
 #: includes/admin-knowledge-page.php:104
 #: includes/admin-knowledge-page.php:229
-#: includes/admin-knowledge-page.php:2397
+#: includes/admin-knowledge-page.php:2426
 msgid "OpenAI Vector Store"
 msgstr ""
 
-#: includes/admin-knowledge-page.php:391
+#: includes/admin-knowledge-page.php:403
 msgid "Auto-sync saves to your Pinecone index, which the chatbot does not search while Vector Store is on. Turn on Vector Store sync to send it there too."
 msgstr ""
 
-#: includes/admin-knowledge-page.php:392
+#: includes/admin-knowledge-page.php:404
 msgid "Your chatbot searches your OpenAI Vector Store. Content you import or auto-sync here is saved to your Pinecone index, which the chatbot does not search while Vector Store is on. Turn on Vector Store sync to send it there too."
 msgstr ""
 
-#: includes/admin-knowledge-page.php:395
+#: includes/admin-knowledge-page.php:407
 msgid "Auto-sync saves to the WordPress knowledge base, which the chatbot does not search while Vector Store is on. Turn on Vector Store sync to send it there too."
 msgstr ""
 
-#: includes/admin-knowledge-page.php:396
+#: includes/admin-knowledge-page.php:408
 msgid "Your chatbot searches your OpenAI Vector Store. Content you import or auto-sync here is saved to the WordPress knowledge base, which the chatbot does not search while Vector Store is on. Turn on Vector Store sync to send it there too."
 msgstr ""
 
-#: includes/admin-knowledge-page.php:404
+#: includes/admin-knowledge-page.php:416
 msgid "Open Vector Store settings"
 msgstr ""
 
-#: includes/admin-knowledge-page.php:414
+#: includes/admin-knowledge-page.php:426
 msgid "Your chat model is not an OpenAI model, so the chatbot searches your Pinecone index that Auto-sync updates."
 msgstr ""
 
-#: includes/admin-knowledge-page.php:415
+#: includes/admin-knowledge-page.php:427
 msgid "Vector Store is on, but your chat model is not an OpenAI model, so the chatbot searches your Pinecone index."
 msgstr ""
 
-#: includes/admin-knowledge-page.php:418
+#: includes/admin-knowledge-page.php:430
 msgid "Your chat model is not an OpenAI model, so the chatbot searches the WordPress knowledge base that Auto-sync updates."
 msgstr ""
 
-#: includes/admin-knowledge-page.php:419
+#: includes/admin-knowledge-page.php:431
 msgid "Vector Store is on, but your chat model is not an OpenAI model, so the chatbot searches the WordPress knowledge base."
 msgstr ""
 
-#: includes/admin-knowledge-page.php:444
+#: includes/admin-knowledge-page.php:456
 msgid "Select Bot Database:"
 msgstr ""
 
-#: includes/admin-knowledge-page.php:456
+#: includes/admin-knowledge-page.php:468
+msgid "This bot is set not to use the shared knowledge base, so it does not search the WordPress database. Content added here goes to that database, which the other bots share."
+msgstr ""
+
+#: includes/admin-knowledge-page.php:470
 msgid "This bot answers from the WordPress database, which is shared with all bots: content added here is available to every bot that uses it. A bot gets a knowledge base of its own on Pinecone (its own host or namespace) or an OpenAI Vector Store."
 msgstr ""
 
-#: includes/admin-knowledge-page.php:458
+#: includes/admin-knowledge-page.php:472
 msgid "Content will be added to the selected bot's knowledge base"
 msgstr ""
 
-#: includes/admin-knowledge-page.php:463
+#: includes/admin-knowledge-page.php:477
 #: includes/admin-onboarding-page.php:518
 msgid "Saved"
 msgstr ""
 
-#: includes/admin-knowledge-page.php:520
-#: includes/admin-knowledge-page.php:552
-#: includes/admin-knowledge-page.php:587
+#: includes/admin-knowledge-page.php:534
+#: includes/admin-knowledge-page.php:566
+#: includes/admin-knowledge-page.php:601
 msgid "Keep this tab open - Processing runs in your browser"
 msgstr ""
 
-#: includes/admin-knowledge-page.php:525
-#: includes/admin-knowledge-page.php:557
-#: includes/admin-knowledge-page.php:592
-#: includes/admin-knowledge-page.php:1025
-#: includes/admin-knowledge-page.php:1055
+#: includes/admin-knowledge-page.php:539
+#: includes/admin-knowledge-page.php:571
+#: includes/admin-knowledge-page.php:606
+#: includes/admin-knowledge-page.php:1039
+#: includes/admin-knowledge-page.php:1069
 msgid "Stop Processing"
 msgstr ""
 
-#: includes/admin-knowledge-page.php:533
-#: includes/admin-knowledge-page.php:1037
+#: includes/admin-knowledge-page.php:547
+#: includes/admin-knowledge-page.php:1051
 #, php-format
 msgid "Progress: %1$d of %2$d pages (%3$d%%)"
 msgstr ""
 
-#: includes/admin-knowledge-page.php:537
-#: includes/admin-knowledge-page.php:569
-#: includes/admin-knowledge-page.php:604
+#: includes/admin-knowledge-page.php:551
+#: includes/admin-knowledge-page.php:583
+#: includes/admin-knowledge-page.php:618
 msgid "Processing"
 msgstr ""
 
-#: includes/admin-knowledge-page.php:565
-#: includes/admin-knowledge-page.php:1067
+#: includes/admin-knowledge-page.php:579
+#: includes/admin-knowledge-page.php:1081
 #, php-format
 msgid "Progress: %1$d of %2$d URLs (%3$d%%)"
 msgstr ""
 
-#: includes/admin-knowledge-page.php:584
+#: includes/admin-knowledge-page.php:598
 msgid "Document Processing Status"
 msgstr ""
 
-#: includes/admin-knowledge-page.php:600
+#: includes/admin-knowledge-page.php:614
 #, php-format
 msgid "Progress: %1$d of %2$d chunks (%3$d%%)"
 msgstr ""
 
-#: includes/admin-knowledge-page.php:602
+#: includes/admin-knowledge-page.php:616
 msgid "Failed chunks:"
 msgstr ""
 
-#: includes/admin-knowledge-page.php:672
+#: includes/admin-knowledge-page.php:686
 msgid "Import content to your knowledge base from various sources."
 msgstr ""
 
 #. translators: %s: the embedding model name configured on the Custom Provider
-#: includes/admin-knowledge-page.php:696
+#: includes/admin-knowledge-page.php:710
 #, php-format
 msgid "Knowledge is embedded through your Custom Provider (model: %s). No OpenAI, Voyage AI or Google Gemini key is needed for imports."
 msgstr ""
 
-#: includes/admin-knowledge-page.php:699
-#: includes/admin-knowledge-page.php:705
+#: includes/admin-knowledge-page.php:713
+#: includes/admin-knowledge-page.php:719
 #: includes/class-mxchat-meta-box.php:237
 msgid "Important:"
 msgstr ""
 
-#: includes/admin-knowledge-page.php:701
-#: includes/admin-knowledge-page.php:707
+#: includes/admin-knowledge-page.php:715
+#: includes/admin-knowledge-page.php:721
 msgid "Go to API Key Settings"
 msgstr ""
 
-#: includes/admin-knowledge-page.php:703
+#: includes/admin-knowledge-page.php:717
 #, php-format
 msgid "We detected your %s API key. <strong>Remember to add credits to your %s account</strong> before using the knowledgebase."
 msgstr ""
 
-#: includes/admin-knowledge-page.php:706
+#: includes/admin-knowledge-page.php:720
 #, php-format
 msgid "Before importing knowledge, you must add a %s API key with sufficient credits in the Chatbot settings."
 msgstr ""
 
-#: includes/admin-knowledge-page.php:719
+#: includes/admin-knowledge-page.php:733
 msgid "Using WordPress Database:"
 msgstr ""
 
-#: includes/admin-knowledge-page.php:720
+#: includes/admin-knowledge-page.php:734
 msgid "The WordPress database is not optimized for vector search with large datasets. If you plan to have more than 500 knowledge entries, we highly recommend using Pinecone for better performance and scalability."
 msgstr ""
 
-#: includes/admin-knowledge-page.php:729
+#: includes/admin-knowledge-page.php:743
 msgid "Choose Import Method"
 msgstr ""
 
-#: includes/admin-knowledge-page.php:741
+#: includes/admin-knowledge-page.php:755
 msgid "WordPress Content"
 msgstr ""
 
-#: includes/admin-knowledge-page.php:742
+#: includes/admin-knowledge-page.php:756
 msgid "Import specific posts and pages to your knowledge base."
 msgstr ""
 
-#: includes/admin-knowledge-page.php:748
+#: includes/admin-knowledge-page.php:762
 msgid "Enter sitemap URL here"
 msgstr ""
 
-#: includes/admin-knowledge-page.php:753
+#: includes/admin-knowledge-page.php:767
 msgid "Sitemap Import"
 msgstr ""
 
-#: includes/admin-knowledge-page.php:754
+#: includes/admin-knowledge-page.php:768
 msgid "Use a content-specific sub-sitemap, not the sitemap index."
 msgstr ""
 
-#: includes/admin-knowledge-page.php:759
+#: includes/admin-knowledge-page.php:773
 msgid "Enter webpage URL here"
 msgstr ""
 
-#: includes/admin-knowledge-page.php:764
+#: includes/admin-knowledge-page.php:778
 msgid "Direct URL"
 msgstr ""
 
-#: includes/admin-knowledge-page.php:765
+#: includes/admin-knowledge-page.php:779
 msgid "Import content from any webpage."
 msgstr ""
 
-#: includes/admin-knowledge-page.php:775
+#: includes/admin-knowledge-page.php:789
 msgid "Direct Content"
 msgstr ""
 
-#: includes/admin-knowledge-page.php:776
+#: includes/admin-knowledge-page.php:790
 msgid "Submit content to be vectorized."
 msgstr ""
 
-#: includes/admin-knowledge-page.php:781
+#: includes/admin-knowledge-page.php:795
 msgid "Enter PDF URL here"
 msgstr ""
 
-#: includes/admin-knowledge-page.php:786
+#: includes/admin-knowledge-page.php:800
 msgid "PDF Import"
 msgstr ""
 
-#: includes/admin-knowledge-page.php:787
+#: includes/admin-knowledge-page.php:801
 msgid "Import knowledge from PDF URL."
 msgstr ""
 
-#: includes/admin-knowledge-page.php:797
+#: includes/admin-knowledge-page.php:811
 msgid "PDF Upload"
 msgstr ""
 
-#: includes/admin-knowledge-page.php:798
+#: includes/admin-knowledge-page.php:812
 msgid "Upload a PDF file from your computer."
 msgstr ""
 
-#: includes/admin-knowledge-page.php:808
+#: includes/admin-knowledge-page.php:822
 msgid "Document Upload"
 msgstr ""
 
-#: includes/admin-knowledge-page.php:809
+#: includes/admin-knowledge-page.php:823
 msgid "Upload a Word document, text, or Markdown file (.docx, .txt, .md)."
 msgstr ""
 
-#: includes/admin-knowledge-page.php:819
+#: includes/admin-knowledge-page.php:833
 msgid "YouTube"
 msgstr ""
 
-#: includes/admin-knowledge-page.php:820
+#: includes/admin-knowledge-page.php:834
 msgid "Index a video so the chat can surface it as a playable embed."
 msgstr ""
 
-#: includes/admin-knowledge-page.php:830
+#: includes/admin-knowledge-page.php:844
 msgid "Detected Sitemaps"
 msgstr ""
 
-#: includes/admin-knowledge-page.php:849
+#: includes/admin-knowledge-page.php:863
 msgid "No sitemaps detected. You can manually enter a sitemap URL using the input field above."
 msgstr ""
 
-#: includes/admin-knowledge-page.php:856
+#: includes/admin-knowledge-page.php:870
 msgid "Detecting sitemaps..."
 msgstr ""
 
-#: includes/admin-knowledge-page.php:869
+#: includes/admin-knowledge-page.php:883
 msgid "Enter URL here"
 msgstr ""
 
-#: includes/admin-knowledge-page.php:885
+#: includes/admin-knowledge-page.php:899
 msgid "Enter your content here..."
 msgstr ""
 
-#: includes/admin-knowledge-page.php:888
-#: includes/admin-knowledge-page.php:922
-#: includes/admin-knowledge-page.php:946
+#: includes/admin-knowledge-page.php:902
+#: includes/admin-knowledge-page.php:936
+#: includes/admin-knowledge-page.php:960
 msgid "Enter source URL (Optional)"
 msgstr ""
 
-#: includes/admin-knowledge-page.php:892
+#: includes/admin-knowledge-page.php:906
 msgid "Generate unique URL for duplicate content"
 msgstr ""
 
-#: includes/admin-knowledge-page.php:896
+#: includes/admin-knowledge-page.php:910
 msgid "Generate Unique"
 msgstr ""
 
-#: includes/admin-knowledge-page.php:900
+#: includes/admin-knowledge-page.php:914
 msgid "Enable this option to submit multiple entries with the same base URL. A unique reference will be appended."
 msgstr ""
 
-#: includes/admin-knowledge-page.php:904
+#: includes/admin-knowledge-page.php:918
 msgid "Import Content"
 msgstr ""
 
-#: includes/admin-knowledge-page.php:919
+#: includes/admin-knowledge-page.php:933
 msgid "Select a PDF file from your computer to import into the knowledge base. Maximum file size depends on your server settings."
 msgstr ""
 
-#: includes/admin-knowledge-page.php:924
+#: includes/admin-knowledge-page.php:938
 msgid "The page this PDF lives on. Answers drawn from it link to that page. Leave empty and answers name the file and page without a link."
 msgstr ""
 
-#: includes/admin-knowledge-page.php:928
+#: includes/admin-knowledge-page.php:942
 msgid "Import PDF"
 msgstr ""
 
-#: includes/admin-knowledge-page.php:943
+#: includes/admin-knowledge-page.php:957
 msgid "Select a .docx, .txt, or .md file to import into the knowledge base. The text is extracted and indexed; the file itself is not stored. Re-uploading a file with the same name replaces its previous content."
 msgstr ""
 
-#: includes/admin-knowledge-page.php:948
+#: includes/admin-knowledge-page.php:962
 msgid "The page this document lives on. Answers drawn from it link to that page. Leave empty and answers name the file without a link."
 msgstr ""
 
-#: includes/admin-knowledge-page.php:952
+#: includes/admin-knowledge-page.php:966
 msgid "Import Document"
 msgstr ""
 
-#: includes/admin-knowledge-page.php:972
+#: includes/admin-knowledge-page.php:986
 msgid "Paste a YouTube video URL (watch, youtu.be, or Shorts link)"
 msgstr ""
 
-#: includes/admin-knowledge-page.php:975
+#: includes/admin-knowledge-page.php:989
 msgid "How should this video be described for matching?"
 msgstr ""
 
-#: includes/admin-knowledge-page.php:980
+#: includes/admin-knowledge-page.php:994
 msgid "Auto-fetch"
 msgstr ""
 
-#: includes/admin-knowledge-page.php:981
+#: includes/admin-knowledge-page.php:995
 msgid "We pull the video's title, channel, and captions (when available) to describe it."
 msgstr ""
 
-#: includes/admin-knowledge-page.php:987
+#: includes/admin-knowledge-page.php:1001
 msgid "Write my own"
 msgstr ""
 
-#: includes/admin-knowledge-page.php:988
+#: includes/admin-knowledge-page.php:1002
 msgid "You write the description the chatbot matches against — best for curated guides."
 msgstr ""
 
-#: includes/admin-knowledge-page.php:994
+#: includes/admin-knowledge-page.php:1008
 msgid "Describe what this video covers and the questions it answers..."
 msgstr ""
 
-#: includes/admin-knowledge-page.php:995
+#: includes/admin-knowledge-page.php:1009
 msgid "This text is what gets matched against visitor questions. Importing the same video URL again updates its existing entry."
 msgstr ""
 
-#: includes/admin-knowledge-page.php:998
+#: includes/admin-knowledge-page.php:1012
 msgid "Import Video"
 msgstr ""
 
-#: includes/admin-knowledge-page.php:1140
+#: includes/admin-knowledge-page.php:1160
 msgid "View and manage your imported knowledge entries."
 msgstr ""
 
-#: includes/admin-knowledge-page.php:1152
+#: includes/admin-knowledge-page.php:1172
 msgid "OpenAI Vector Store is Active"
 msgstr ""
 
-#: includes/admin-knowledge-page.php:1152
+#: includes/admin-knowledge-page.php:1172
 msgid "Your chatbot is using OpenAI's hosted Vector Store for knowledge retrieval. The entries below are stored in your Pinecone index and are not being searched. To use your Pinecone index, disable Vector Store in the Integrations settings."
 msgstr ""
 
-#: includes/admin-knowledge-page.php:1152
+#: includes/admin-knowledge-page.php:1172
 msgid "Your chatbot is using OpenAI's hosted Vector Store for knowledge retrieval. The entries below are stored locally and are not being searched. To use this local database, disable Vector Store in the Integrations settings."
 msgstr ""
 
-#: includes/admin-knowledge-page.php:1159
-msgid "Knowledge Entries"
-msgstr ""
-
-#: includes/admin-knowledge-page.php:1161
-msgid "Pinecone reports vectors, not documents; a long entry is stored as several vectors."
-msgstr ""
-
-#: includes/admin-knowledge-page.php:1161
-msgid "vectors"
-msgstr ""
-
-#: includes/admin-knowledge-page.php:1165
-msgid "Not in use"
-msgstr ""
-
-#: includes/admin-knowledge-page.php:1175
-msgid "WordPress DB"
+#: includes/admin-knowledge-page.php:1179
+msgid "These entries are in the knowledge base that every bot shares, so they cannot be deleted while this bot is selected: a delete here would remove them for all bots. Select the Default bot at the top of this screen to delete shared entries."
 msgstr ""
 
 #: includes/admin-knowledge-page.php:1186
-#: includes/admin-knowledge-page.php:2617
+msgid "Knowledge Entries"
+msgstr ""
+
+#: includes/admin-knowledge-page.php:1188
+msgid "Pinecone reports vectors, not documents; a long entry is stored as several vectors."
+msgstr ""
+
+#: includes/admin-knowledge-page.php:1188
+msgid "vectors"
+msgstr ""
+
+#: includes/admin-knowledge-page.php:1192
+msgid "Not in use"
+msgstr ""
+
+#: includes/admin-knowledge-page.php:1202
+msgid "WordPress DB"
+msgstr ""
+
+#: includes/admin-knowledge-page.php:1213
+#: includes/admin-knowledge-page.php:2646
 msgid "Search..."
 msgstr ""
 
-#: includes/admin-knowledge-page.php:1195
+#: includes/admin-knowledge-page.php:1222
 msgid "PDFs"
 msgstr ""
 
-#: includes/admin-knowledge-page.php:1196
+#: includes/admin-knowledge-page.php:1223
 msgid "URLs"
 msgstr ""
 
-#: includes/admin-knowledge-page.php:1204
+#: includes/admin-knowledge-page.php:1232
 msgid "Delete All"
 msgstr ""
 
-#: includes/admin-knowledge-page.php:1205
+#: includes/admin-knowledge-page.php:1233
 msgid "Are you sure you want to delete all knowledge?"
 msgstr ""
 
 #. translators: %s: content type label (e.g. "Pages", "PDFs")
-#: includes/admin-knowledge-page.php:1218
+#: includes/admin-knowledge-page.php:1246
 #, php-format
 msgid "Delete All %s"
 msgstr ""
 
 #. translators: %s: content type label
-#: includes/admin-knowledge-page.php:1220
+#: includes/admin-knowledge-page.php:1248
 #, php-format
 msgid "Are you sure you want to delete all %s from the knowledge base?"
 msgstr ""
 
-#: includes/admin-knowledge-page.php:1255
+#: includes/admin-knowledge-page.php:1284
 msgid "Changes may take up to 60 seconds to process in Pinecone. Click \"Refresh Entries\" to see updates."
 msgstr ""
 
-#: includes/admin-knowledge-page.php:1259
+#: includes/admin-knowledge-page.php:1288
 msgid "Refresh Entries"
 msgstr ""
 
-#: includes/admin-knowledge-page.php:1269
+#: includes/admin-knowledge-page.php:1298
 #: includes/class-mxchat-admin.php:10865
 msgid "Select All"
 msgstr ""
 
-#: includes/admin-knowledge-page.php:1271
+#: includes/admin-knowledge-page.php:1300
 msgid "ID"
 msgstr ""
 
-#: includes/admin-knowledge-page.php:1273
-#: includes/admin-knowledge-page.php:2780
+#: includes/admin-knowledge-page.php:1302
+#: includes/admin-knowledge-page.php:2809
 msgid "Source"
 msgstr ""
 
-#: includes/admin-knowledge-page.php:1606
+#: includes/admin-knowledge-page.php:1635
 msgid "Re-import affected entries"
 msgstr ""
 
-#: includes/admin-knowledge-page.php:1610
+#: includes/admin-knowledge-page.php:1639
 msgid "Earlier versions stored some text incorrectly: currency signs and accents were dropped, HTML character codes were left in, right-to-left PDF text was saved backwards, and products lost their custom tab text. This finds the entries that still hold that text and rebuilds them from their source. Checking changes nothing."
 msgstr ""
 
-#: includes/admin-knowledge-page.php:1614
+#: includes/admin-knowledge-page.php:1643
 msgid "Entries last written before"
 msgstr ""
 
-#: includes/admin-knowledge-page.php:1617
+#: includes/admin-knowledge-page.php:1646
 msgid "Check knowledge base"
 msgstr ""
 
-#: includes/admin-knowledge-page.php:1619
+#: includes/admin-knowledge-page.php:1648
 msgid "The date is the release that carried the last of these fixes. Choose a later one if this site was updated after that."
 msgstr ""
 
-#: includes/admin-knowledge-page.php:1628
+#: includes/admin-knowledge-page.php:1657
 msgid "Also rewrite entries whose page was edited after they were imported"
 msgstr ""
 
-#: includes/admin-knowledge-page.php:1629
+#: includes/admin-knowledge-page.php:1658
 msgid "An entry older than its post, page, product or media file is rebuilt from it as it reads today. A site with auto-sync on does not need this."
 msgstr ""
 
-#: includes/admin-knowledge-page.php:1652
+#: includes/admin-knowledge-page.php:1681
 msgid "Never changed or removed by this tool"
 msgstr ""
 
-#: includes/admin-knowledge-page.php:1661
+#: includes/admin-knowledge-page.php:1690
 #: includes/admin-settings-page.php:866
 msgid "Clear"
 msgstr ""
 
-#: includes/admin-knowledge-page.php:1662
+#: includes/admin-knowledge-page.php:1691
 msgid "Each rewritten entry is embedded again with your embedding provider."
 msgstr ""
 
 #. translators: %s: the Auto-Sync switch this option belongs to, e.g. "Auto-sync Posts"
-#: includes/admin-knowledge-page.php:1694
+#: includes/admin-knowledge-page.php:1723
 #, php-format
 msgid "%s: keep imported entries up to date only"
 msgstr ""
 
-#: includes/admin-knowledge-page.php:1697
+#: includes/admin-knowledge-page.php:1726
 msgid "Keep imported entries up to date only"
 msgstr ""
 
-#: includes/admin-knowledge-page.php:1710
+#: includes/admin-knowledge-page.php:1739
 msgid "Auto-Sync Settings"
 msgstr ""
 
-#: includes/admin-knowledge-page.php:1711
+#: includes/admin-knowledge-page.php:1740
 msgid "Automatically sync WordPress content to your knowledge base when published or updated."
 msgstr ""
 
-#: includes/admin-knowledge-page.php:1718
+#: includes/admin-knowledge-page.php:1747
 msgid "Auto-sync Posts"
 msgstr ""
 
-#: includes/admin-knowledge-page.php:1719
+#: includes/admin-knowledge-page.php:1748
 msgid "Auto-sync Pages"
 msgstr ""
 
-#: includes/admin-knowledge-page.php:1721
+#: includes/admin-knowledge-page.php:1750
 msgid "With \"Keep imported entries up to date only\" on, Auto-sync updates or removes entries already in your knowledge base but never adds new ones, so only the posts you import with the WordPress importer stay in sync."
 msgstr ""
 
-#: includes/admin-knowledge-page.php:1730
+#: includes/admin-knowledge-page.php:1759
 msgid "Extract text from PDFs in ACF fields on save"
 msgstr ""
 
-#: includes/admin-knowledge-page.php:1732
+#: includes/admin-knowledge-page.php:1761
 msgid "When ON, editor saves re-extract every PDF referenced in ACF fields. Default OFF — saves stay fast and don't re-parse the same PDFs on every edit. The manual content selector has its own per-batch checkbox; this setting only controls the auto-sync path."
 msgstr ""
 
-#: includes/admin-knowledge-page.php:1737
+#: includes/admin-knowledge-page.php:1766
 msgid "Advanced Custom Post Sync Settings"
 msgstr ""
 
-#: includes/admin-knowledge-page.php:1741
+#: includes/admin-knowledge-page.php:1770
 msgid "Sync Custom Post Types"
 msgstr ""
 
-#: includes/admin-knowledge-page.php:1753
+#: includes/admin-knowledge-page.php:1782
 msgid "No custom post types found."
 msgstr ""
 
-#: includes/admin-knowledge-page.php:1777
+#: includes/admin-knowledge-page.php:1806
 msgid "Control how content is split for indexing and how the knowledge base is searched."
 msgstr ""
 
-#: includes/admin-knowledge-page.php:1782
+#: includes/admin-knowledge-page.php:1811
 msgid "Chunking"
 msgstr ""
 
-#: includes/admin-knowledge-page.php:1787
+#: includes/admin-knowledge-page.php:1816
 msgid "Chunking improves retrieval quality for long documents. All chunks are reassembled before sending to the AI. Only applies to new submissions."
 msgstr ""
 
-#: includes/admin-knowledge-page.php:1796
+#: includes/admin-knowledge-page.php:1825
 msgid "Enable Content Chunking"
 msgstr ""
 
-#: includes/admin-knowledge-page.php:1801
+#: includes/admin-knowledge-page.php:1830
 msgid "Chunk Size (characters)"
 msgstr ""
 
-#: includes/admin-knowledge-page.php:1803
+#: includes/admin-knowledge-page.php:1832
 msgid "Recommended: 4000 characters (~1000 tokens). Range: 1000-10000. Larger chunks preserve more context."
 msgstr ""
 
-#: includes/admin-knowledge-page.php:1817
+#: includes/admin-knowledge-page.php:1846
 msgid "Retrieval"
 msgstr ""
 
-#: includes/admin-knowledge-page.php:1826
+#: includes/admin-knowledge-page.php:1855
 msgid "Hybrid keyword boost (WordPress database and Pinecone document indexes)"
 msgstr ""
 
-#: includes/admin-knowledge-page.php:1828
+#: includes/admin-knowledge-page.php:1857
 msgid "Matches the wording of a question as well as its meaning. What it matches depends on where your knowledge is kept."
 msgstr ""
 
-#: includes/admin-knowledge-page.php:1829
+#: includes/admin-knowledge-page.php:1858
 msgid "WordPress database: the words of every question are matched, and words and meaning together decide which sources are used."
 msgstr ""
 
-#: includes/admin-knowledge-page.php:1833
+#: includes/admin-knowledge-page.php:1862
 msgid "Pinecone document index: a product code or part number leads to the records that hold it. In other questions, uncommon words, names and text in quotation marks can add a page the meaning search missed. The pages found by meaning stay; when the RAG Sources Limit is already full, one more page can be added. Chinese and Japanese words are matched only where spaces or punctuation set them apart."
 msgstr ""
 
-#: includes/admin-knowledge-page.php:1835
+#: includes/admin-knowledge-page.php:1864
 msgid "Pinecone document index: a product code or part number leads to the records that hold it. Questions without one are answered by their meaning alone."
 msgstr ""
 
-#: includes/admin-knowledge-page.php:1838
+#: includes/admin-knowledge-page.php:1867
 msgid "Pinecone vector index and OpenAI Vector Store: no effect. Turning this on changes which sources are used, so test after enabling. The Testing tab and the Transcripts sources panel show how each match was found."
 msgstr ""
 
-#: includes/admin-knowledge-page.php:1857
+#: includes/admin-knowledge-page.php:1886
 msgid "Video Cards"
 msgstr ""
 
-#: includes/admin-knowledge-page.php:1866
+#: includes/admin-knowledge-page.php:1895
 msgid "Show a video card when a YouTube source answers the question"
 msgstr ""
 
-#: includes/admin-knowledge-page.php:1868
+#: includes/admin-knowledge-page.php:1897
 msgid "Adds a click-to-play card beneath the reply when the answer came from a YouTube video you imported. Turn this off to stop video cards entirely without removing the videos from your knowledge base."
 msgstr ""
 
-#: includes/admin-knowledge-page.php:1872
+#: includes/admin-knowledge-page.php:1901
 msgid "Video Card Match Threshold (%)"
 msgstr ""
 
 #. translators: %d is the site-wide Similarity Threshold percentage.
-#: includes/admin-knowledge-page.php:1885
+#: includes/admin-knowledge-page.php:1914
 #, php-format
 msgid "How closely the video must match the question before its card is shown. Higher means fewer, more relevant cards. This is separate from the site-wide Similarity Threshold (currently %d%%), which decides what the AI reads — a video is worth reading from at a lower score than it is worth putting on screen."
 msgstr ""
 
-#: includes/admin-knowledge-page.php:1887
+#: includes/admin-knowledge-page.php:1916
 msgid "Range 20-95. Raise this if visitors are shown videos unrelated to what they asked; lower it if a video that clearly answers the question is not appearing. The right number depends on your embedding model: older models such as text-embedding-ada-002 score even unrelated content around 70%, so those sites usually need 80 or higher before this has any effect. The Transcripts sources panel shows the match percentage of each source, which is the number to compare against."
 msgstr ""
 
-#: includes/admin-knowledge-page.php:1911
+#: includes/admin-knowledge-page.php:1940
 msgid "Role-Based Content Restrictions"
 msgstr ""
 
-#: includes/admin-knowledge-page.php:1912
+#: includes/admin-knowledge-page.php:1941
 msgid "Automatically restrict tagged posts by role. Pages and untagged content are restricted per entry in the Knowledge list."
 msgstr ""
 
-#: includes/admin-knowledge-page.php:1919
+#: includes/admin-knowledge-page.php:1948
 msgid "How it works:"
 msgstr ""
 
-#: includes/admin-knowledge-page.php:1919
+#: includes/admin-knowledge-page.php:1948
 msgid "Add a tag below and select which role should have access. Content with that tag will be restricted to that role level. Tags apply to posts — pages and other content have no tags, so restrict those from the role dropdown on the entry itself in the Knowledge list. Any role on this site can be chosen, including custom ones."
 msgstr ""
 
-#: includes/admin-knowledge-page.php:1922
+#: includes/admin-knowledge-page.php:1951
 msgid "Add Tag-Role Mapping"
 msgstr ""
 
-#: includes/admin-knowledge-page.php:1925
+#: includes/admin-knowledge-page.php:1954
 msgid "Tag (name or slug)"
 msgstr ""
 
-#: includes/admin-knowledge-page.php:1926
+#: includes/admin-knowledge-page.php:1955
 msgid "e.g., Premium Content or premium-content"
 msgstr ""
 
-#: includes/admin-knowledge-page.php:1927
+#: includes/admin-knowledge-page.php:1956
 msgid "Enter an existing post tag by its display name or its slug."
 msgstr ""
 
-#: includes/admin-knowledge-page.php:1930
+#: includes/admin-knowledge-page.php:1959
 msgid "Required Role"
 msgstr ""
 
-#: includes/admin-knowledge-page.php:1939
+#: includes/admin-knowledge-page.php:1968
 msgid "Add Mapping"
 msgstr ""
 
-#: includes/admin-knowledge-page.php:1943
+#: includes/admin-knowledge-page.php:1972
 msgid "Current Tag-Role Mappings"
 msgstr ""
 
-#: includes/admin-knowledge-page.php:1946
+#: includes/admin-knowledge-page.php:1975
 msgid "Loading mappings..."
 msgstr ""
 
-#: includes/admin-knowledge-page.php:1951
+#: includes/admin-knowledge-page.php:1980
 msgid "No tag-role mappings yet. Add your first mapping above."
 msgstr ""
 
-#: includes/admin-knowledge-page.php:1955
+#: includes/admin-knowledge-page.php:1984
 msgid "Bulk Update Existing Content"
 msgstr ""
 
-#: includes/admin-knowledge-page.php:1956
+#: includes/admin-knowledge-page.php:1985
 msgid "Apply role restrictions to all existing content that has the mapped tags."
 msgstr ""
 
-#: includes/admin-knowledge-page.php:1959
+#: includes/admin-knowledge-page.php:1988
 msgid "Update All Existing Content"
 msgstr ""
 
-#: includes/admin-knowledge-page.php:1965
+#: includes/admin-knowledge-page.php:1994
 msgid "Processing..."
 msgstr ""
 
-#: includes/admin-knowledge-page.php:1986
+#: includes/admin-knowledge-page.php:2015
 msgid "ACF Field Settings"
 msgstr ""
 
-#: includes/admin-knowledge-page.php:1987
+#: includes/admin-knowledge-page.php:2016
 msgid "Control which Advanced Custom Fields are included in knowledge base embeddings."
 msgstr ""
 
-#: includes/admin-knowledge-page.php:2003
+#: includes/admin-knowledge-page.php:2032
 msgid "Extract text from PDFs linked in ACF File/Image fields during imports"
 msgstr ""
 
-#: includes/admin-knowledge-page.php:2005
+#: includes/admin-knowledge-page.php:2034
 msgid "Applies to WordPress Content imports. Adds 200-500ms per post and ~30 KB to each knowledge base entry. Recommended only if your ACF setup uses PDF attachments for primary content. Editor-save extraction has its own toggle under Auto-Sync."
 msgstr ""
 
-#: includes/admin-knowledge-page.php:2010
+#: includes/admin-knowledge-page.php:2039
 msgid "Advanced Custom Fields (ACF) plugin is not detected. Install and activate ACF to use this feature."
 msgstr ""
 
-#: includes/admin-knowledge-page.php:2018
+#: includes/admin-knowledge-page.php:2047
 msgid "No ACF field groups found. Create field groups in ACF to control which fields are included in embeddings."
 msgstr ""
 
-#: includes/admin-knowledge-page.php:2023
+#: includes/admin-knowledge-page.php:2052
 msgid "Toggle fields ON to include them in knowledge base embeddings. Toggle OFF to exclude sensitive or irrelevant fields. Exclusions apply everywhere a field appears — ACF location rules (post types, templates) do not scope this list."
 msgstr ""
 
-#: includes/admin-knowledge-page.php:2044
+#: includes/admin-knowledge-page.php:2073
 msgid "Include or exclude every field in this group"
 msgstr ""
 
-#: includes/admin-knowledge-page.php:2097
+#: includes/admin-knowledge-page.php:2126
 msgid "Custom Post Meta"
 msgstr ""
 
-#: includes/admin-knowledge-page.php:2098
+#: includes/admin-knowledge-page.php:2127
 msgid "Include custom post meta fields (non-ACF) in knowledge base embeddings."
 msgstr ""
 
-#: includes/admin-knowledge-page.php:2105
+#: includes/admin-knowledge-page.php:2134
 msgid "Enter post meta keys to include in embeddings. This is useful for OptionTree fields, theme meta boxes, or any custom post meta that is not managed by ACF."
 msgstr ""
 
-#: includes/admin-knowledge-page.php:2111
+#: includes/admin-knowledge-page.php:2140
 msgid "Discover meta keys"
 msgstr ""
 
-#: includes/admin-knowledge-page.php:2113
+#: includes/admin-knowledge-page.php:2142
 msgid "Scan your published content for custom meta keys, then click any you want to include. This gives non-ACF meta the same discover-and-click experience as the ACF picker."
 msgstr ""
 
-#: includes/admin-knowledge-page.php:2118
+#: includes/admin-knowledge-page.php:2147
 msgid "Scan my content for meta keys"
 msgstr ""
 
-#: includes/admin-knowledge-page.php:2122
+#: includes/admin-knowledge-page.php:2151
 msgid "Include internal keys (underscore-prefixed)"
 msgstr ""
 
-#: includes/admin-knowledge-page.php:2130
+#: includes/admin-knowledge-page.php:2159
 msgid "Meta Key Whitelist"
 msgstr ""
 
-#: includes/admin-knowledge-page.php:2142
+#: includes/admin-knowledge-page.php:2171
 msgid "Enter one meta key per line. These fields will be appended to the content during embedding. Text values are added as-is; array or repeater values are flattened into a comma-separated list. Empty values are skipped."
 msgstr ""
 
-#: includes/admin-knowledge-page.php:2147
+#: includes/admin-knowledge-page.php:2176
 msgid "How to find meta keys:"
 msgstr ""
 
-#: includes/admin-knowledge-page.php:2149
+#: includes/admin-knowledge-page.php:2178
 msgid "Check your theme documentation for meta key names"
 msgstr ""
 
-#: includes/admin-knowledge-page.php:2150
+#: includes/admin-knowledge-page.php:2179
 msgid "Look in the wp_postmeta database table"
 msgstr ""
 
-#: includes/admin-knowledge-page.php:2151
+#: includes/admin-knowledge-page.php:2180
 msgid "Use the Scan my content for meta keys button above to discover the keys on your published content automatically"
 msgstr ""
 
-#: includes/admin-knowledge-page.php:2152
+#: includes/admin-knowledge-page.php:2181
 msgid "Meta keys starting with underscore (_) are usually hidden/internal"
 msgstr ""
 
-#: includes/admin-knowledge-page.php:2170
+#: includes/admin-knowledge-page.php:2199
 msgid "Pinecone Vector Database"
 msgstr ""
 
-#: includes/admin-knowledge-page.php:2171
+#: includes/admin-knowledge-page.php:2200
 msgid "Configure Pinecone for enhanced search performance with larger knowledge bases."
 msgstr ""
 
-#: includes/admin-knowledge-page.php:2178
+#: includes/admin-knowledge-page.php:2207
 msgid "Pinecone is optional."
 msgstr ""
 
-#: includes/admin-knowledge-page.php:2178
+#: includes/admin-knowledge-page.php:2207
 msgid "MxChat works without it. When enabled, content is stored in Pinecone for faster similarity searches."
 msgstr ""
 
-#: includes/admin-knowledge-page.php:2190
+#: includes/admin-knowledge-page.php:2219
 msgid "Enable Pinecone Database"
 msgstr ""
 
-#: includes/admin-knowledge-page.php:2198
+#: includes/admin-knowledge-page.php:2227
 msgid "Pinecone is enabled. All new knowledge base content will be stored in Pinecone."
 msgstr ""
 
-#: includes/admin-knowledge-page.php:2204
+#: includes/admin-knowledge-page.php:2233
 msgid "Pinecone API Key"
 msgstr ""
 
-#: includes/admin-knowledge-page.php:2208
+#: includes/admin-knowledge-page.php:2237
 msgid "Found in your Pinecone dashboard under API Keys."
 msgstr ""
 
-#: includes/admin-knowledge-page.php:2209
+#: includes/admin-knowledge-page.php:2238
 msgid "Open Pinecone Dashboard"
 msgstr ""
 
-#: includes/admin-knowledge-page.php:2231
+#: includes/admin-knowledge-page.php:2260
 msgid "Index type"
 msgstr ""
 
-#: includes/admin-knowledge-page.php:2236
+#: includes/admin-knowledge-page.php:2265
 msgid "Vector index (current)"
 msgstr ""
 
-#: includes/admin-knowledge-page.php:2237
+#: includes/admin-knowledge-page.php:2266
 msgid "The classic Pinecone index. Nothing changes for existing setups."
 msgstr ""
 
-#: includes/admin-knowledge-page.php:2243
+#: includes/admin-knowledge-page.php:2272
 msgid "Document index with full-text search (new)"
 msgstr ""
 
-#: includes/admin-knowledge-page.php:2244
+#: includes/admin-knowledge-page.php:2273
 msgid "A Pinecone document index keeps a keyword index of your content next to the vectors, so questions with part numbers, SKUs and codes find the exact record. It is a new index: create one below and copy your existing index into it, no re-embedding needed. Turn on the Hybrid keyword boost under Retrieval to use it."
 msgstr ""
 
-#: includes/admin-knowledge-page.php:2254
-#: includes/admin-knowledge-page.php:2291
+#: includes/admin-knowledge-page.php:2283
+#: includes/admin-knowledge-page.php:2320
 #, php-format
 msgid "Document index checked: %1$s (%2$d dimensions)."
 msgstr ""
 
-#: includes/admin-knowledge-page.php:2255
-#: includes/admin-knowledge-page.php:2293
+#: includes/admin-knowledge-page.php:2284
+#: includes/admin-knowledge-page.php:2322
 msgid "Not checked yet. Create a document index below, or enter its host above and click Check index. The index type only saves once the host has been checked."
 msgstr ""
 
-#: includes/admin-knowledge-page.php:2265
+#: includes/admin-knowledge-page.php:2294
 msgid "Region"
 msgstr ""
 
-#: includes/admin-knowledge-page.php:2267
+#: includes/admin-knowledge-page.php:2296
 msgid "Your Pinecone environment/region (e.g., gcp-starter, us-west1-gcp)"
 msgstr ""
 
-#: includes/admin-knowledge-page.php:2272
+#: includes/admin-knowledge-page.php:2301
 msgid "Index Name"
 msgstr ""
 
-#: includes/admin-knowledge-page.php:2275
+#: includes/admin-knowledge-page.php:2304
 msgid "The name of your Pinecone index. Must be created in your Pinecone dashboard first."
 msgstr ""
 
-#: includes/admin-knowledge-page.php:2280
+#: includes/admin-knowledge-page.php:2309
 msgid "Pinecone Host"
 msgstr ""
 
-#: includes/admin-knowledge-page.php:2283
+#: includes/admin-knowledge-page.php:2312
 msgid "The hostname from your Pinecone index URL (exclude https://). Found in index details."
 msgstr ""
 
-#: includes/admin-knowledge-page.php:2299
+#: includes/admin-knowledge-page.php:2328
 msgid "Cloud and region for a new index"
 msgstr ""
 
-#: includes/admin-knowledge-page.php:2313
+#: includes/admin-knowledge-page.php:2342
 #, php-format
 msgid "Create index for me makes a new document index named after the Index Name field (a free name ending in -docs is suggested when you switch to this type), sized for your embedding model (%d dimensions, cosine), with full-text search on the content in the chosen language, then fills in the host. Check index confirms the host above points at a document index MxChat can use. Neither moves your chatbot — that happens when you save."
 msgstr ""
 
-#: includes/admin-knowledge-page.php:2317
+#: includes/admin-knowledge-page.php:2346
 msgid "Create index for me"
 msgstr ""
 
-#: includes/admin-knowledge-page.php:2318
+#: includes/admin-knowledge-page.php:2347
 msgid "Check index"
 msgstr ""
 
-#: includes/admin-knowledge-page.php:2321
+#: includes/admin-knowledge-page.php:2350
 msgid "Check the document index host before saving."
 msgstr ""
 
-#: includes/admin-knowledge-page.php:2326
+#: includes/admin-knowledge-page.php:2355
 msgid "Switch anyway — point the chatbot at the document index now and copy the rest afterwards"
 msgstr ""
 
-#: includes/admin-knowledge-page.php:2331
+#: includes/admin-knowledge-page.php:2360
 msgid "Copy from vector index host"
 msgstr ""
 
-#: includes/admin-knowledge-page.php:2333
+#: includes/admin-knowledge-page.php:2362
 msgid "Migrate copies every record of that index into the document index above — text, vector and metadata, same ids — with no embedding calls. It runs while your chatbot keeps answering from the vector index; save the Pinecone settings afterwards to switch. Safe to run again: records already copied are simply replaced, and an interrupted copy continues where it stopped. Both indexes must use the same embedding dimension."
 msgstr ""
 
-#: includes/admin-knowledge-page.php:2336
+#: includes/admin-knowledge-page.php:2365
 msgid "Migrate"
 msgstr ""
 
-#: includes/admin-knowledge-page.php:2338
+#: includes/admin-knowledge-page.php:2367
 msgid "Copy the records of every namespace of the vector index, each into the same-named namespace of the document index, in one run."
 msgstr ""
 
-#: includes/admin-knowledge-page.php:2341
+#: includes/admin-knowledge-page.php:2370
 msgid "Copy every namespace"
 msgstr ""
 
-#: includes/admin-knowledge-page.php:2351
-#: includes/admin-knowledge-page.php:2355
+#: includes/admin-knowledge-page.php:2380
+#: includes/admin-knowledge-page.php:2384
 msgid "Delete old index"
 msgstr ""
 
-#: includes/admin-knowledge-page.php:2352
+#: includes/admin-knowledge-page.php:2381
 msgid "Available once the copy count matches. Type the old index name to confirm. This deletes the whole vector index at Pinecone and cannot be undone."
 msgstr ""
 
-#: includes/admin-knowledge-page.php:2354
+#: includes/admin-knowledge-page.php:2383
 msgid "old index name"
 msgstr ""
 
-#: includes/admin-knowledge-page.php:2362
+#: includes/admin-knowledge-page.php:2391
 msgid "Results Per Query (topK)"
 msgstr ""
 
-#: includes/admin-knowledge-page.php:2365
+#: includes/admin-knowledge-page.php:2394
 msgid "How many candidate matches each Pinecone query requests (1-1000, default 50). Higher values improve grouping of chunked content at the cost of slightly larger responses."
 msgstr ""
 
-#: includes/admin-knowledge-page.php:2369
+#: includes/admin-knowledge-page.php:2398
 msgid "Save Pinecone Settings"
 msgstr ""
 
-#: includes/admin-knowledge-page.php:2398
+#: includes/admin-knowledge-page.php:2427
 msgid "Use OpenAI's hosted vector database for knowledge retrieval. Your documents are stored and searched directly on OpenAI's platform."
 msgstr ""
 
-#: includes/admin-knowledge-page.php:2405
+#: includes/admin-knowledge-page.php:2434
 msgid "Requires OpenAI Chat Model."
 msgstr ""
 
-#: includes/admin-knowledge-page.php:2405
+#: includes/admin-knowledge-page.php:2434
 msgid "Vector Store search only works with OpenAI models (gpt-5.6-sol, gpt-5.6-terra, etc.). Create Vector Stores in your OpenAI Dashboard."
 msgstr ""
 
-#: includes/admin-knowledge-page.php:2411
+#: includes/admin-knowledge-page.php:2440
 msgid "Model Incompatible:"
 msgstr ""
 
-#: includes/admin-knowledge-page.php:2411
+#: includes/admin-knowledge-page.php:2440
 #, php-format
 msgid "Your current chat model (%s) is not an OpenAI model. Vector Store search will not work until you switch to an OpenAI model."
 msgstr ""
 
-#: includes/admin-knowledge-page.php:2424
+#: includes/admin-knowledge-page.php:2453
 msgid "Enable OpenAI Vector Store"
 msgstr ""
 
-#: includes/admin-knowledge-page.php:2432
+#: includes/admin-knowledge-page.php:2461
 msgid "OpenAI Vector Store is enabled. Queries will search your Vector Store for relevant content."
 msgstr ""
 
-#: includes/admin-knowledge-page.php:2438
+#: includes/admin-knowledge-page.php:2467
 msgid "Vector Store ID(s)"
 msgstr ""
 
-#: includes/admin-knowledge-page.php:2442
+#: includes/admin-knowledge-page.php:2471
 msgid "Enter your Vector Store ID from the OpenAI Dashboard. For multiple stores, separate with commas."
 msgstr ""
 
-#: includes/admin-knowledge-page.php:2443
+#: includes/admin-knowledge-page.php:2472
 msgid "Open OpenAI Vector Store Dashboard"
 msgstr ""
 
-#: includes/admin-knowledge-page.php:2449
+#: includes/admin-knowledge-page.php:2478
 msgid "Max Results"
 msgstr ""
 
-#: includes/admin-knowledge-page.php:2456
+#: includes/admin-knowledge-page.php:2485
 msgid "Maximum number of content chunks to retrieve from the Vector Store."
 msgstr ""
 
-#: includes/admin-knowledge-page.php:2466
+#: includes/admin-knowledge-page.php:2495
 msgid "Sync Knowledge Base to Vector Store"
 msgstr ""
 
-#: includes/admin-knowledge-page.php:2469
+#: includes/admin-knowledge-page.php:2498
 msgid "Keeps your Vector Store up to date automatically: knowledge base additions, edits, and deletions are mirrored to the store (one file per entry, replaced on change). Without this, the store is frozen at whatever you uploaded manually. Role-restricted entries are never uploaded — OpenAI file search cannot filter by user role."
 msgstr ""
 
-#: includes/admin-knowledge-page.php:2473
+#: includes/admin-knowledge-page.php:2502
 msgid "Sync Target Vector Store ID"
 msgstr ""
 
-#: includes/admin-knowledge-page.php:2477
+#: includes/admin-knowledge-page.php:2506
 msgid "Leave blank to use the first Vector Store ID above. Syncing writes to exactly one store."
 msgstr ""
 
-#: includes/admin-knowledge-page.php:2481
+#: includes/admin-knowledge-page.php:2510
 msgid "Save Vector Store Settings"
 msgstr ""
 
-#: includes/admin-knowledge-page.php:2487
+#: includes/admin-knowledge-page.php:2516
 msgid "Import Existing Knowledge Base"
 msgstr ""
 
-#: includes/admin-knowledge-page.php:2489
+#: includes/admin-knowledge-page.php:2518
 #, php-format
 msgid "One-time (re-runnable) import of every knowledge base entry into the sync target store. Runs in the background via WP-Cron; safe to interrupt and resume — already-imported, unchanged entries are skipped. Currently mirrored: %s files."
 msgstr ""
 
-#: includes/admin-knowledge-page.php:2492
+#: includes/admin-knowledge-page.php:2521
 msgid "Import Knowledge Base to Vector Store"
 msgstr ""
 
-#: includes/admin-knowledge-page.php:2493
+#: includes/admin-knowledge-page.php:2522
 msgid "Resume Import"
 msgstr ""
 
-#: includes/admin-knowledge-page.php:2524
+#: includes/admin-knowledge-page.php:2553
 msgid "Request failed — check the browser console."
 msgstr ""
 
-#: includes/admin-knowledge-page.php:2540
+#: includes/admin-knowledge-page.php:2569
 msgid "Import stalled (cron missed) — click Resume."
 msgstr ""
 
-#: includes/admin-knowledge-page.php:2540
+#: includes/admin-knowledge-page.php:2569
 msgid "Importing…"
 msgstr ""
 
-#: includes/admin-knowledge-page.php:2541
+#: includes/admin-knowledge-page.php:2570
 msgid "Import complete."
 msgstr ""
 
-#: includes/admin-knowledge-page.php:2542
+#: includes/admin-knowledge-page.php:2571
 msgid "Import cancelled."
 msgstr ""
 
-#: includes/admin-knowledge-page.php:2543
+#: includes/admin-knowledge-page.php:2572
 msgid "Import error:"
 msgstr ""
 
-#: includes/admin-knowledge-page.php:2546
+#: includes/admin-knowledge-page.php:2575
 msgid "uploaded"
 msgstr ""
 
-#: includes/admin-knowledge-page.php:2547
+#: includes/admin-knowledge-page.php:2576
 msgid "unchanged"
 msgstr ""
 
-#: includes/admin-knowledge-page.php:2548
+#: includes/admin-knowledge-page.php:2577
 msgid "skipped (role-restricted)"
 msgstr ""
 
-#: includes/admin-knowledge-page.php:2549
+#: includes/admin-knowledge-page.php:2578
 msgid "failed"
 msgstr ""
 
-#: includes/admin-knowledge-page.php:2570
+#: includes/admin-knowledge-page.php:2599
 msgid "Starting…"
 msgstr ""
 
-#: includes/admin-knowledge-page.php:2574
+#: includes/admin-knowledge-page.php:2603
 msgid "Could not start the import."
 msgstr ""
 
-#: includes/admin-knowledge-page.php:2610
+#: includes/admin-knowledge-page.php:2639
 msgid "Select WordPress Content"
 msgstr ""
 
-#: includes/admin-knowledge-page.php:2611
+#: includes/admin-knowledge-page.php:2640
 msgid "(Content imported here will be tagged \"In Knowledge Base\")"
 msgstr ""
 
-#: includes/admin-knowledge-page.php:2621
+#: includes/admin-knowledge-page.php:2650
 msgid "All Content Types"
 msgstr ""
 
-#: includes/admin-knowledge-page.php:2635
+#: includes/admin-knowledge-page.php:2664
 msgid "Drafts"
 msgstr ""
 
-#: includes/admin-knowledge-page.php:2636
+#: includes/admin-knowledge-page.php:2665
 msgid "All Statuses"
 msgstr ""
 
-#: includes/admin-knowledge-page.php:2639
+#: includes/admin-knowledge-page.php:2668
 msgid "All Content"
 msgstr ""
 
-#: includes/admin-knowledge-page.php:2640
+#: includes/admin-knowledge-page.php:2669
 msgid "In Knowledge Base"
 msgstr ""
 
-#: includes/admin-knowledge-page.php:2641
+#: includes/admin-knowledge-page.php:2670
 msgid "Not In Knowledge Base"
 msgstr ""
 
-#: includes/admin-knowledge-page.php:2655
+#: includes/admin-knowledge-page.php:2684
 msgid "Media lists PDF, Word, text and Markdown files — the types MxChat can read text from. Images, audio and video are not shown."
 msgstr ""
 
-#: includes/admin-knowledge-page.php:2661
+#: includes/admin-knowledge-page.php:2690
 msgid "Select All on Page"
 msgstr ""
 
-#: includes/admin-knowledge-page.php:2663
+#: includes/admin-knowledge-page.php:2692
 msgid "selected"
 msgstr ""
 
-#: includes/admin-knowledge-page.php:2666
+#: includes/admin-knowledge-page.php:2695
 msgid "Selections persist across pages"
 msgstr ""
 
-#: includes/admin-knowledge-page.php:2672
-#: includes/admin-knowledge-page.php:2706
+#: includes/admin-knowledge-page.php:2701
+#: includes/admin-knowledge-page.php:2735
 msgid "Loading content..."
 msgstr ""
 
-#: includes/admin-knowledge-page.php:2680
+#: includes/admin-knowledge-page.php:2709
 msgid "Process Selected Content"
 msgstr ""
 
-#: includes/admin-knowledge-page.php:2701
+#: includes/admin-knowledge-page.php:2730
 msgid "Edit Knowledge Entry"
 msgstr ""
 
-#: includes/admin-knowledge-page.php:2719
+#: includes/admin-knowledge-page.php:2748
 msgid "Save & Re-embed"
 msgstr ""
 
-#: includes/admin-knowledge-page.php:2722
+#: includes/admin-knowledge-page.php:2751
 #: includes/class-mxchat-admin.php:10635
 #: includes/class-mxchat-unanswered.php:2029
 msgid "Saving..."
 msgstr ""
 
-#: includes/admin-knowledge-page.php:2744
-#: includes/admin-knowledge-page.php:2777
+#: includes/admin-knowledge-page.php:2773
+#: includes/admin-knowledge-page.php:2806
 msgid "Indexed Content"
 msgstr ""
 
-#: includes/admin-knowledge-page.php:2750
-#: includes/admin-knowledge-page.php:2778
+#: includes/admin-knowledge-page.php:2779
+#: includes/admin-knowledge-page.php:2807
 msgid "Loading indexed content…"
 msgstr ""
 
-#: includes/admin-knowledge-page.php:2781
+#: includes/admin-knowledge-page.php:2810
 msgid "Storage"
 msgstr ""
 
-#: includes/admin-knowledge-page.php:2782
+#: includes/admin-knowledge-page.php:2811
 msgid "Content type"
 msgstr ""
 
-#: includes/admin-knowledge-page.php:2783
+#: includes/admin-knowledge-page.php:2812
 msgid "Chunks"
 msgstr ""
 
-#: includes/admin-knowledge-page.php:2784
+#: includes/admin-knowledge-page.php:2813
 msgid "Total indexed length"
 msgstr ""
 
-#: includes/admin-knowledge-page.php:2785
+#: includes/admin-knowledge-page.php:2814
 msgid "Chunk"
 msgstr ""
 
-#: includes/admin-knowledge-page.php:2786
+#: includes/admin-knowledge-page.php:2815
 msgid "Indexed"
 msgstr ""
 
-#: includes/admin-knowledge-page.php:2787
+#: includes/admin-knowledge-page.php:2816
 msgid "chars"
 msgstr ""
 
-#: includes/admin-knowledge-page.php:2788
+#: includes/admin-knowledge-page.php:2817
 msgid "Show indexed text"
 msgstr ""
 
-#: includes/admin-knowledge-page.php:2789
+#: includes/admin-knowledge-page.php:2818
 msgid "Hide indexed text"
 msgstr ""
 
-#: includes/admin-knowledge-page.php:2790
+#: includes/admin-knowledge-page.php:2819
 msgid "Local WordPress database"
 msgstr ""
 
-#: includes/admin-knowledge-page.php:2792
+#: includes/admin-knowledge-page.php:2821
 msgid "Vector metadata"
 msgstr ""
 
-#: includes/admin-knowledge-page.php:2793
+#: includes/admin-knowledge-page.php:2822
 msgid "Failed to load indexed content."
 msgstr ""
 
-#: includes/admin-knowledge-page.php:2794
+#: includes/admin-knowledge-page.php:2823
 msgid "Network error: "
 msgstr ""
 
-#: includes/admin-knowledge-page.php:3012
+#: includes/admin-knowledge-page.php:3041
 msgid "Use a content-specific sub-sitemap (e.g., post-sitemap.xml), not the main sitemap index."
 msgstr ""
 
-#: includes/admin-knowledge-page.php:3013
+#: includes/admin-knowledge-page.php:3042
 msgid "Enter the URL of any webpage to import its content."
 msgstr ""
 
-#: includes/admin-knowledge-page.php:3014
+#: includes/admin-knowledge-page.php:3043
 msgid "Enter the URL of a publicly accessible PDF file."
 msgstr ""
 
-#: includes/admin-knowledge-page.php:3075
+#: includes/admin-knowledge-page.php:3104
 msgid "Discard your unsaved changes to this entry?"
 msgstr ""
 
@@ -4450,7 +4462,6 @@ msgstr ""
 
 #: includes/admin-onboarding-page.php:618
 #: includes/admin-onboarding-page.php:725
-#: includes/class-mxchat-app-addons.php:202
 #: includes/class-mxchat-app-settings.php:202
 msgid "Model"
 msgstr ""
@@ -5991,7 +6002,7 @@ msgstr ""
 #: includes/admin-settings-page.php:1697
 #: includes/class-mxchat-admin.php:488
 #: includes/class-mxchat-admin.php:7866
-#: includes/class-mxchat-integrator.php:17655
+#: includes/class-mxchat-integrator.php:17698
 #: includes/class-mxchat-public.php:308
 msgid "Rate limit exceeded. Please try again later."
 msgstr ""
@@ -6330,7 +6341,7 @@ msgid "Last 7 days"
 msgstr ""
 
 #: includes/admin-transcripts-page.php:817
-#: includes/class-mxchat-app-addons.php:170
+#: includes/class-mxchat-app-addons.php:188
 msgid "Last 30 days"
 msgstr ""
 
@@ -6560,7 +6571,7 @@ msgid "MxChat AI Search"
 msgstr ""
 
 #: includes/class-mxchat-addons.php:24
-#: includes/class-mxchat-app-addons.php:188
+#: includes/class-mxchat-app-addons.php:206
 #: mxchat-basic.php:1502
 msgid "AI Search"
 msgstr ""
@@ -7075,7 +7086,7 @@ msgstr ""
 
 #: includes/class-mxchat-addons.php:396
 #: includes/class-mxchat-addons.php:397
-#: includes/class-mxchat-app-addons.php:220
+#: includes/class-mxchat-app-addons.php:238
 msgid "MxChat Anywhere"
 msgstr ""
 
@@ -8211,7 +8222,7 @@ msgid "Display product information in the chat"
 msgstr ""
 
 #: includes/class-mxchat-admin.php:6687
-#: includes/class-mxchat-app-addons.php:179
+#: includes/class-mxchat-app-addons.php:197
 msgid "Add to Cart"
 msgstr ""
 
@@ -9559,330 +9570,350 @@ msgstr ""
 msgid "You do not have sufficient permissions to delete all prompts."
 msgstr ""
 
-#: includes/class-mxchat-admin.php:11994
+#: includes/class-mxchat-admin.php:12005
 msgid "You do not have sufficient permissions to delete prompts."
 msgstr ""
 
-#: includes/class-mxchat-admin.php:12002
+#: includes/class-mxchat-admin.php:12013
 msgid "Invalid prompt ID."
 msgstr ""
 
-#: includes/class-mxchat-admin.php:12026
+#: includes/class-mxchat-admin.php:12045
 msgid "Pinecone configuration is missing."
 msgstr ""
 
-#: includes/class-mxchat-admin.php:12044
+#: includes/class-mxchat-admin.php:12063
 msgid "Vector deleted successfully from Pinecone."
 msgstr ""
 
-#: includes/class-mxchat-admin.php:12048
+#: includes/class-mxchat-admin.php:12067
 msgid "Failed to delete from Pinecone: "
 msgstr ""
 
-#: includes/class-mxchat-admin.php:12069
+#: includes/class-mxchat-admin.php:12088
 msgid "Entry deleted successfully."
 msgstr ""
 
-#: includes/class-mxchat-admin.php:12072
+#: includes/class-mxchat-admin.php:12091
 msgid "Failed to delete entry from database."
 msgstr ""
 
+#: includes/class-mxchat-app-addons.php:149
+msgid "Fast (recommended)"
+msgstr ""
+
+#: includes/class-mxchat-app-addons.php:149
+msgid "Low effort: multi-step research"
+msgstr ""
+
+#: includes/class-mxchat-app-addons.php:149
+msgid "Medium effort: wider research, slower"
+msgstr ""
+
+#: includes/class-mxchat-app-addons.php:149
+msgid "High effort: deep research, can take minutes"
+msgstr ""
+
 #. translators: 1: orders, 2: revenue
-#: includes/class-mxchat-app-addons.php:161
+#: includes/class-mxchat-app-addons.php:179
 #, php-format
 msgid "%1$d orders, %2$s revenue from chats in the last 30 days"
 msgstr ""
 
-#: includes/class-mxchat-app-addons.php:166
+#: includes/class-mxchat-app-addons.php:184
 msgid "WooCommerce"
 msgstr ""
 
-#: includes/class-mxchat-app-addons.php:167
+#: includes/class-mxchat-app-addons.php:185
 msgid "Product cards, prices, add to cart and chat sales"
 msgstr ""
 
-#: includes/class-mxchat-app-addons.php:169
+#: includes/class-mxchat-app-addons.php:187
 msgid "Sales from chat"
 msgstr ""
 
-#: includes/class-mxchat-app-addons.php:171
+#: includes/class-mxchat-app-addons.php:189
 msgid "Track orders that came from a chat"
 msgstr ""
 
-#: includes/class-mxchat-app-addons.php:173
+#: includes/class-mxchat-app-addons.php:191
 msgid "In the chat"
 msgstr ""
 
-#: includes/class-mxchat-app-addons.php:174
+#: includes/class-mxchat-app-addons.php:192
 msgid "Let the chatbot use your store"
 msgstr ""
 
-#: includes/class-mxchat-app-addons.php:175
+#: includes/class-mxchat-app-addons.php:193
 msgid "Show product cards"
 msgstr ""
 
-#: includes/class-mxchat-app-addons.php:175
+#: includes/class-mxchat-app-addons.php:193
 msgid "Only when asked"
 msgstr ""
 
-#: includes/class-mxchat-app-addons.php:175
+#: includes/class-mxchat-app-addons.php:193
 msgid "For every product found"
 msgstr ""
 
-#: includes/class-mxchat-app-addons.php:175
+#: includes/class-mxchat-app-addons.php:193
 msgid "For products the AI mentions"
 msgstr ""
 
-#: includes/class-mxchat-app-addons.php:176
+#: includes/class-mxchat-app-addons.php:194
 msgid "Show prices"
 msgstr ""
 
-#: includes/class-mxchat-app-addons.php:177
+#: includes/class-mxchat-app-addons.php:195
 msgid "Add to cart button"
 msgstr ""
 
-#: includes/class-mxchat-app-addons.php:178
+#: includes/class-mxchat-app-addons.php:196
 msgid "Variation pickers"
 msgstr ""
 
-#: includes/class-mxchat-app-addons.php:179
+#: includes/class-mxchat-app-addons.php:197
 msgid "Add to cart button text"
 msgstr ""
 
-#: includes/class-mxchat-app-addons.php:181
+#: includes/class-mxchat-app-addons.php:199
 msgid "Filtered product search"
 msgstr ""
 
-#: includes/class-mxchat-app-addons.php:182
+#: includes/class-mxchat-app-addons.php:200
 msgid "Search by price, category and attributes"
 msgstr ""
 
-#: includes/class-mxchat-app-addons.php:183
+#: includes/class-mxchat-app-addons.php:201
 msgid "Products per answer"
 msgstr ""
 
-#: includes/class-mxchat-app-addons.php:189
+#: includes/class-mxchat-app-addons.php:207
 msgid "An AI answer on your site's search results"
 msgstr ""
 
-#: includes/class-mxchat-app-addons.php:191
+#: includes/class-mxchat-app-addons.php:209
 msgid "Show an AI answer on search results"
 msgstr ""
 
-#: includes/class-mxchat-app-addons.php:192
+#: includes/class-mxchat-app-addons.php:210
 msgid "Where it appears"
 msgstr ""
 
-#: includes/class-mxchat-app-addons.php:192
+#: includes/class-mxchat-app-addons.php:210
 msgid "Above the results"
 msgstr ""
 
-#: includes/class-mxchat-app-addons.php:192
+#: includes/class-mxchat-app-addons.php:210
 msgid "Instead of the results"
 msgstr ""
 
-#: includes/class-mxchat-app-addons.php:193
+#: includes/class-mxchat-app-addons.php:211
 msgid "Match threshold"
 msgstr ""
 
-#: includes/class-mxchat-app-addons.php:194
+#: includes/class-mxchat-app-addons.php:212
 msgid "Show sources"
 msgstr ""
 
-#: includes/class-mxchat-app-addons.php:195
+#: includes/class-mxchat-app-addons.php:213
 msgid "Number of sources"
 msgstr ""
 
-#: includes/class-mxchat-app-addons.php:199
+#: includes/class-mxchat-app-addons.php:217
 msgid "Perplexity web search"
 msgstr ""
 
-#: includes/class-mxchat-app-addons.php:200
+#: includes/class-mxchat-app-addons.php:218
 msgid "Up-to-date answers from the web"
 msgstr ""
 
-#: includes/class-mxchat-app-addons.php:203
-msgid "Answer style"
-msgstr ""
-
-#: includes/class-mxchat-app-addons.php:203
-msgid "Conversational"
-msgstr ""
-
-#: includes/class-mxchat-app-addons.php:203
-msgid "Structured"
-msgstr ""
-
-#: includes/class-mxchat-app-addons.php:204
-msgid "Show the Perplexity logo"
-msgstr ""
-
-#: includes/class-mxchat-app-addons.php:205
-msgid "Perplexity API key"
-msgstr ""
-
-#: includes/class-mxchat-app-addons.php:209
-msgid "Image analysis"
-msgstr ""
-
-#: includes/class-mxchat-app-addons.php:210
-msgid "Let visitors send photos to the chatbot"
-msgstr ""
-
-#: includes/class-mxchat-app-addons.php:212
-msgid "Accept images in the chat"
-msgstr ""
-
-#: includes/class-mxchat-app-addons.php:213
-msgid "What it does with them"
-msgstr ""
-
-#: includes/class-mxchat-app-addons.php:213
-msgid "Describe and answer"
-msgstr ""
-
-#: includes/class-mxchat-app-addons.php:213
-msgid "Edit the image"
-msgstr ""
-
-#: includes/class-mxchat-app-addons.php:214
-msgid "Vision model"
-msgstr ""
-
-#: includes/class-mxchat-app-addons.php:215
-msgid "Images per message"
-msgstr ""
-
-#: includes/class-mxchat-app-addons.php:216
-msgid "Largest image"
+#: includes/class-mxchat-app-addons.php:220
+msgid "Search effort"
 msgstr ""
 
 #: includes/class-mxchat-app-addons.php:221
-msgid "Your chatbot on sites that are not WordPress"
+msgid "Answer style"
+msgstr ""
+
+#: includes/class-mxchat-app-addons.php:221
+msgid "Conversational"
+msgstr ""
+
+#: includes/class-mxchat-app-addons.php:221
+msgid "Structured"
+msgstr ""
+
+#: includes/class-mxchat-app-addons.php:222
+msgid "Show the Perplexity logo"
 msgstr ""
 
 #: includes/class-mxchat-app-addons.php:223
-msgid "Allow the chatbot on other sites"
+msgid "Perplexity API key"
 msgstr ""
 
-#: includes/class-mxchat-app-addons.php:224
-msgid "Allowed domains"
-msgstr ""
-
-#: includes/class-mxchat-app-addons.php:224
-msgid "One per line. Empty allows any site with the embed code."
+#: includes/class-mxchat-app-addons.php:227
+msgid "Image analysis"
 msgstr ""
 
 #: includes/class-mxchat-app-addons.php:228
-msgid "Trigger"
+msgid "Let visitors send photos to the chatbot"
 msgstr ""
 
-#: includes/class-mxchat-app-addons.php:229
-msgid "Buttons and links on your pages that open the chat"
+#: includes/class-mxchat-app-addons.php:230
+msgid "Accept images in the chat"
 msgstr ""
 
 #: includes/class-mxchat-app-addons.php:231
-msgid "Open the chat from page elements"
+msgid "What it does with them"
 msgstr ""
 
-#: includes/class-mxchat-app-addons.php:235
-msgid "MCP server"
+#: includes/class-mxchat-app-addons.php:231
+msgid "Describe and answer"
 msgstr ""
 
-#: includes/class-mxchat-app-addons.php:236
-msgid "What Claude, ChatGPT and other AI apps may do on your site"
+#: includes/class-mxchat-app-addons.php:231
+msgid "Edit the image"
 msgstr ""
 
-#: includes/class-mxchat-app-addons.php:237
-msgid "These apply to AI apps you connect to the site. The app's Assistant always asks you before changing anything."
+#: includes/class-mxchat-app-addons.php:232
+msgid "Vision model"
 msgstr ""
 
-#: includes/class-mxchat-app-addons.php:238
-msgid "Access"
+#: includes/class-mxchat-app-addons.php:233
+msgid "Images per message"
 msgstr ""
 
-#: includes/class-mxchat-app-addons.php:238
-msgid "Read only"
-msgstr ""
-
-#: includes/class-mxchat-app-addons.php:238
-msgid "Read and change"
+#: includes/class-mxchat-app-addons.php:234
+msgid "Largest image"
 msgstr ""
 
 #: includes/class-mxchat-app-addons.php:239
-msgid "Posts, pages and media tools"
-msgstr ""
-
-#: includes/class-mxchat-app-addons.php:240
-msgid "Install and update plugins and themes"
+msgid "Your chatbot on sites that are not WordPress"
 msgstr ""
 
 #: includes/class-mxchat-app-addons.php:241
-msgid "Let editors connect"
+msgid "Allow the chatbot on other sites"
 msgstr ""
 
-#: includes/class-mxchat-app-addons.php:245
-msgid "Admin Assistant"
+#: includes/class-mxchat-app-addons.php:242
+msgid "Allowed domains"
+msgstr ""
+
+#: includes/class-mxchat-app-addons.php:242
+msgid "One per line. Empty allows any site with the embed code."
 msgstr ""
 
 #: includes/class-mxchat-app-addons.php:246
-msgid "The AI assistant for running your site"
+msgid "Trigger"
 msgstr ""
 
-#: includes/class-mxchat-app-addons.php:248
-msgid "Keep assistant chats for"
+#: includes/class-mxchat-app-addons.php:247
+msgid "Buttons and links on your pages that open the chat"
 msgstr ""
 
-#: includes/class-mxchat-app-addons.php:248
-#: includes/class-mxchat-app-addons.php:271
-msgid "days"
-msgstr ""
-
-#: includes/class-mxchat-app-addons.php:252
-msgid "Advanced Content"
+#: includes/class-mxchat-app-addons.php:249
+msgid "Open the chat from page elements"
 msgstr ""
 
 #: includes/class-mxchat-app-addons.php:253
-msgid "Editor assistant and FAQ block"
+msgid "MCP server"
+msgstr ""
+
+#: includes/class-mxchat-app-addons.php:254
+msgid "What Claude, ChatGPT and other AI apps may do on your site"
 msgstr ""
 
 #: includes/class-mxchat-app-addons.php:255
-msgid "AI help in the post editor"
+msgid "These apply to AI apps you connect to the site. The app's Assistant always asks you before changing anything."
 msgstr ""
 
 #: includes/class-mxchat-app-addons.php:256
-msgid "FAQ block"
+msgid "Access"
 msgstr ""
 
-#: includes/class-mxchat-app-addons.php:260
-msgid "Video studio"
+#: includes/class-mxchat-app-addons.php:256
+msgid "Read only"
 msgstr ""
 
-#: includes/class-mxchat-app-addons.php:261
-msgid "Models for generated images and video"
+#: includes/class-mxchat-app-addons.php:256
+msgid "Read and change"
+msgstr ""
+
+#: includes/class-mxchat-app-addons.php:257
+msgid "Posts, pages and media tools"
+msgstr ""
+
+#: includes/class-mxchat-app-addons.php:258
+msgid "Install and update plugins and themes"
+msgstr ""
+
+#: includes/class-mxchat-app-addons.php:259
+msgid "Let editors connect"
 msgstr ""
 
 #: includes/class-mxchat-app-addons.php:263
-msgid "Image model"
+msgid "Admin Assistant"
 msgstr ""
 
 #: includes/class-mxchat-app-addons.php:264
+msgid "The AI assistant for running your site"
+msgstr ""
+
+#: includes/class-mxchat-app-addons.php:266
+msgid "Keep assistant chats for"
+msgstr ""
+
+#: includes/class-mxchat-app-addons.php:266
+#: includes/class-mxchat-app-addons.php:289
+msgid "days"
+msgstr ""
+
+#: includes/class-mxchat-app-addons.php:270
+msgid "Advanced Content"
+msgstr ""
+
+#: includes/class-mxchat-app-addons.php:271
+msgid "Editor assistant and FAQ block"
+msgstr ""
+
+#: includes/class-mxchat-app-addons.php:273
+msgid "AI help in the post editor"
+msgstr ""
+
+#: includes/class-mxchat-app-addons.php:274
+msgid "FAQ block"
+msgstr ""
+
+#: includes/class-mxchat-app-addons.php:278
+msgid "Video studio"
+msgstr ""
+
+#: includes/class-mxchat-app-addons.php:279
+msgid "Models for generated images and video"
+msgstr ""
+
+#: includes/class-mxchat-app-addons.php:281
+msgid "Image model"
+msgstr ""
+
+#: includes/class-mxchat-app-addons.php:282
 msgid "Video model"
 msgstr ""
 
-#: includes/class-mxchat-app-addons.php:268
+#: includes/class-mxchat-app-addons.php:286
 msgid "Forms"
 msgstr ""
 
-#: includes/class-mxchat-app-addons.php:269
+#: includes/class-mxchat-app-addons.php:287
 msgid "Forms and wizards inside the chat"
 msgstr ""
 
-#: includes/class-mxchat-app-addons.php:271
+#: includes/class-mxchat-app-addons.php:289
 msgid "Delete submissions after"
 msgstr ""
 
-#: includes/class-mxchat-app-addons.php:271
+#: includes/class-mxchat-app-addons.php:289
 msgid "0 keeps them."
 msgstr ""
 
@@ -11187,8 +11218,8 @@ msgstr ""
 
 #: includes/class-mxchat-integrator.php:4267
 #: includes/class-mxchat-integrator.php:8426
-#: includes/class-mxchat-integrator.php:13721
-#: includes/class-mxchat-integrator.php:13940
+#: includes/class-mxchat-integrator.php:13764
+#: includes/class-mxchat-integrator.php:13983
 #: includes/class-mxchat-utils.php:1328
 msgid "Custom provider Base URL is not configured."
 msgstr ""
@@ -11353,13 +11384,13 @@ msgid "Voyage AI API key is not configured"
 msgstr ""
 
 #: includes/class-mxchat-integrator.php:8364
-#: includes/class-mxchat-integrator.php:12781
+#: includes/class-mxchat-integrator.php:12824
 msgid "Google Gemini API key is not configured"
 msgstr ""
 
 #: includes/class-mxchat-integrator.php:8372
-#: includes/class-mxchat-integrator.php:12925
-#: includes/class-mxchat-integrator.php:12974
+#: includes/class-mxchat-integrator.php:12968
+#: includes/class-mxchat-integrator.php:13017
 msgid "OpenAI API key is not configured"
 msgstr ""
 
@@ -11408,283 +11439,287 @@ msgstr ""
 msgid "Embedding API error - check embedding API key.: "
 msgstr ""
 
-#: includes/class-mxchat-integrator.php:9260
+#: includes/class-mxchat-integrator.php:8582
+msgid "None: this bot does not use the shared knowledge base"
+msgstr ""
+
+#: includes/class-mxchat-integrator.php:9303
 msgid "YouTube video"
 msgstr ""
 
-#: includes/class-mxchat-integrator.php:9263
+#: includes/class-mxchat-integrator.php:9306
 #, php-format
 msgid "Play video: %s"
 msgstr ""
 
-#: includes/class-mxchat-integrator.php:9269
+#: includes/class-mxchat-integrator.php:9312
 msgid "Watch on YouTube"
 msgstr ""
 
 #. translators: 1: formatted local date and time, 2: site timezone name
-#: includes/class-mxchat-integrator.php:11169
+#: includes/class-mxchat-integrator.php:11212
 #, php-format
 msgid "Current date and time: %1$s (%2$s). Anything dated before today is in the past."
 msgstr ""
 
-#: includes/class-mxchat-integrator.php:11866
+#: includes/class-mxchat-integrator.php:11909
 msgid "[A visual result has already been shown to the user in the chat. Do not repeat or describe it in detail — reply with at most a brief one-line caption.]"
 msgstr ""
 
-#: includes/class-mxchat-integrator.php:12566
+#: includes/class-mxchat-integrator.php:12609
 msgid "I looked into that but could not put together a final answer. Please try rephrasing your request."
 msgstr ""
 
-#: includes/class-mxchat-integrator.php:12701
+#: includes/class-mxchat-integrator.php:12744
 msgid "I couldn't find relevant information on that topic."
 msgstr ""
 
-#: includes/class-mxchat-integrator.php:12723
+#: includes/class-mxchat-integrator.php:12766
 msgid "No OpenRouter model selected. Please select a model in settings."
 msgstr ""
 
-#: includes/class-mxchat-integrator.php:12734
+#: includes/class-mxchat-integrator.php:12777
 msgid "OpenRouter API key is not configured"
 msgstr ""
 
-#: includes/class-mxchat-integrator.php:12801
+#: includes/class-mxchat-integrator.php:12844
 msgid "Claude API key is not configured"
 msgstr ""
 
-#: includes/class-mxchat-integrator.php:12832
+#: includes/class-mxchat-integrator.php:12875
 msgid "X.AI API key is not configured"
 msgstr ""
 
-#: includes/class-mxchat-integrator.php:12863
+#: includes/class-mxchat-integrator.php:12906
 msgid "DeepSeek API key is not configured"
 msgstr ""
 
-#: includes/class-mxchat-integrator.php:12896
+#: includes/class-mxchat-integrator.php:12939
 msgid "Custom provider is not configured. Set Base URL in MxChat → API Keys → Custom Provider."
 msgstr ""
 
-#: includes/class-mxchat-integrator.php:13030
+#: includes/class-mxchat-integrator.php:13073
 #, php-format
 msgid "An error occurred: %s"
 msgstr ""
 
-#: includes/class-mxchat-integrator.php:13929
+#: includes/class-mxchat-integrator.php:13972
 #, php-format
 msgid "Custom provider error: %s"
 msgstr ""
 
-#: includes/class-mxchat-integrator.php:13989
+#: includes/class-mxchat-integrator.php:14032
 #, php-format
 msgid "Custom provider request failed: %s"
 msgstr ""
 
-#: includes/class-mxchat-integrator.php:13993
+#: includes/class-mxchat-integrator.php:14036
 #, php-format
 msgid "Custom provider returned HTTP %d."
 msgstr ""
 
-#: includes/class-mxchat-integrator.php:14006
+#: includes/class-mxchat-integrator.php:14049
 msgid "Custom provider returned an unexpected response shape."
 msgstr ""
 
-#: includes/class-mxchat-integrator.php:14089
+#: includes/class-mxchat-integrator.php:14132
 #, php-format
 msgid "Web search error: %s"
 msgstr ""
 
-#: includes/class-mxchat-integrator.php:14113
+#: includes/class-mxchat-integrator.php:14156
 msgid "Failed to connect to OpenAI web search API"
 msgstr ""
 
-#: includes/class-mxchat-integrator.php:14148
+#: includes/class-mxchat-integrator.php:14191
 #, php-format
 msgid "OpenAI API error: %s"
 msgstr ""
 
-#: includes/class-mxchat-integrator.php:14157
+#: includes/class-mxchat-integrator.php:14200
 msgid "Invalid response from OpenAI"
 msgstr ""
 
-#: includes/class-mxchat-integrator.php:14314
-#: includes/class-mxchat-integrator.php:14398
+#: includes/class-mxchat-integrator.php:14357
+#: includes/class-mxchat-integrator.php:14441
 msgid "The AI provider returned an empty response. Please try again."
 msgstr ""
 
-#: includes/class-mxchat-integrator.php:15176
+#: includes/class-mxchat-integrator.php:15219
 #, php-format
 msgid "response incomplete: %s"
 msgstr ""
 
-#: includes/class-mxchat-integrator.php:15180
+#: includes/class-mxchat-integrator.php:15223
 #, php-format
 msgid "%1$s returned an empty response (%2$s). Please try again."
 msgstr ""
 
-#: includes/class-mxchat-integrator.php:15181
+#: includes/class-mxchat-integrator.php:15224
 #, php-format
 msgid "%s returned an empty response. Please try again."
 msgstr ""
 
 #. translators: shown in italics at the end of a chat reply that the AI provider cut off at its output limit.
-#: includes/class-mxchat-integrator.php:15199
+#: includes/class-mxchat-integrator.php:15242
 msgid "(Reply shortened: it reached the length limit.)"
 msgstr ""
 
-#: includes/class-mxchat-integrator.php:15598
+#: includes/class-mxchat-integrator.php:15641
 msgid "OpenRouter API error: "
 msgstr ""
 
-#: includes/class-mxchat-integrator.php:15623
+#: includes/class-mxchat-integrator.php:15666
 msgid "Unexpected response format from OpenRouter."
 msgstr ""
 
-#: includes/class-mxchat-integrator.php:15630
+#: includes/class-mxchat-integrator.php:15673
 msgid "System error when processing OpenRouter request: "
 msgstr ""
 
 #. translators: %s: raw provider error detail
-#: includes/class-mxchat-integrator.php:15700
+#: includes/class-mxchat-integrator.php:15743
 #, php-format
 msgid "The selected AI model isn't available on your API key. Choose another model in MxChat → Settings. (Details: %s)"
 msgstr ""
 
-#: includes/class-mxchat-integrator.php:15703
+#: includes/class-mxchat-integrator.php:15746
 msgid "The selected AI model isn't available on your API key. Choose another model in MxChat → Settings."
 msgstr ""
 
 #. translators: 1: provider label, 2: raw provider error detail
-#: includes/class-mxchat-integrator.php:15708
+#: includes/class-mxchat-integrator.php:15751
 #, php-format
 msgid "The AI provider (%1$s) returned an error: %2$s. Check your model and API key in MxChat → Settings."
 msgstr ""
 
-#: includes/class-mxchat-integrator.php:15709
+#: includes/class-mxchat-integrator.php:15752
 msgid "AI"
 msgstr ""
 
-#: includes/class-mxchat-integrator.php:15712
+#: includes/class-mxchat-integrator.php:15755
 msgid "The AI provider returned an error. Check your model and API key in MxChat → Settings."
 msgstr ""
 
-#: includes/class-mxchat-integrator.php:15716
+#: includes/class-mxchat-integrator.php:15759
 msgid "Sorry, I'm having trouble responding right now. Please try again in a moment."
 msgstr ""
 
-#: includes/class-mxchat-integrator.php:16010
+#: includes/class-mxchat-integrator.php:16053
 msgid "Invalid OpenAI API key. Please check your API key configuration."
 msgstr ""
 
-#: includes/class-mxchat-integrator.php:16019
+#: includes/class-mxchat-integrator.php:16062
 msgid "Authentication failed with OpenAI. Please check your API key."
 msgstr ""
 
-#: includes/class-mxchat-integrator.php:16026
+#: includes/class-mxchat-integrator.php:16069
 msgid "OpenAI rate limit exceeded. Please try again later."
 msgstr ""
 
-#: includes/class-mxchat-integrator.php:16033
+#: includes/class-mxchat-integrator.php:16076
 msgid "OpenAI API quota exceeded. Please check your billing details."
 msgstr ""
 
-#: includes/class-mxchat-integrator.php:16068
+#: includes/class-mxchat-integrator.php:16111
 msgid "Unexpected response format from OpenAI."
 msgstr ""
 
-#: includes/class-mxchat-integrator.php:16075
+#: includes/class-mxchat-integrator.php:16118
 msgid "System error when processing OpenAI request: "
 msgstr ""
 
-#: includes/class-mxchat-integrator.php:16188
+#: includes/class-mxchat-integrator.php:16231
 msgid "Invalid X.AI API key. Please check your API key configuration."
 msgstr ""
 
-#: includes/class-mxchat-integrator.php:16198
+#: includes/class-mxchat-integrator.php:16241
 msgid "Authentication failed with X.AI. Please check your API key."
 msgstr ""
 
-#: includes/class-mxchat-integrator.php:16209
+#: includes/class-mxchat-integrator.php:16252
 msgid "Invalid model specified for X.AI. Please check your model configuration."
 msgstr ""
 
-#: includes/class-mxchat-integrator.php:16220
+#: includes/class-mxchat-integrator.php:16263
 msgid "X.AI rate limit exceeded. Please try again later."
 msgstr ""
 
-#: includes/class-mxchat-integrator.php:16230
+#: includes/class-mxchat-integrator.php:16273
 msgid "X.AI API quota exceeded. Please check your billing details."
 msgstr ""
 
-#: includes/class-mxchat-integrator.php:16239
+#: includes/class-mxchat-integrator.php:16282
 msgid "X.AI service is currently unavailable. Please try again later."
 msgstr ""
 
-#: includes/class-mxchat-integrator.php:16276
+#: includes/class-mxchat-integrator.php:16319
 msgid "Unexpected response format from X.AI."
 msgstr ""
 
-#: includes/class-mxchat-integrator.php:16284
+#: includes/class-mxchat-integrator.php:16327
 msgid "System error when processing X.AI request: "
 msgstr ""
 
-#: includes/class-mxchat-integrator.php:16389
+#: includes/class-mxchat-integrator.php:16432
 msgid "Authentication failed with DeepSeek. Please check your API key."
 msgstr ""
 
-#: includes/class-mxchat-integrator.php:16397
+#: includes/class-mxchat-integrator.php:16440
 msgid "Invalid DeepSeek API key. Please check your API key configuration."
 msgstr ""
 
-#: includes/class-mxchat-integrator.php:16407
+#: includes/class-mxchat-integrator.php:16450
 msgid "DeepSeek API quota exceeded. Please check your billing details."
 msgstr ""
 
-#: includes/class-mxchat-integrator.php:16413
+#: includes/class-mxchat-integrator.php:16456
 msgid "DeepSeek rate limit exceeded. Please try again later."
 msgstr ""
 
-#: includes/class-mxchat-integrator.php:16424
+#: includes/class-mxchat-integrator.php:16467
 msgid "DeepSeek service is currently unavailable. Please try again later."
 msgstr ""
 
-#: includes/class-mxchat-integrator.php:16458
+#: includes/class-mxchat-integrator.php:16501
 msgid "Unexpected response format from DeepSeek."
 msgstr ""
 
-#: includes/class-mxchat-integrator.php:16466
+#: includes/class-mxchat-integrator.php:16509
 msgid "System error when processing DeepSeek request: "
 msgstr ""
 
-#: includes/class-mxchat-integrator.php:16780
+#: includes/class-mxchat-integrator.php:16823
 msgid "Gemini reached the output limit (maxOutputTokens) before it wrote any text. Visitors see only the note above."
 msgstr ""
 
 #. translators: %s: Gemini's finish reason, block reason and safety ratings, e.g. "finishReason SAFETY, HARASSMENT=MEDIUM"
-#: includes/class-mxchat-integrator.php:16805
+#: includes/class-mxchat-integrator.php:16848
 #, php-format
 msgid "Gemini withheld this reply: %s. Visitors see a generic message instead. Google's safety filter made this call; the mxchat_gemini_safety_settings filter adjusts its thresholds."
 msgstr ""
 
-#: includes/class-mxchat-integrator.php:16811
+#: includes/class-mxchat-integrator.php:16854
 msgid "Sorry, I can't answer that one. Could you try rephrasing your question?"
 msgstr ""
 
-#: includes/class-mxchat-integrator.php:17540
+#: includes/class-mxchat-integrator.php:17583
 msgid "This chatbot has reached its message limit. Please try again later."
 msgstr ""
 
-#: includes/class-mxchat-integrator.php:17661
+#: includes/class-mxchat-integrator.php:17704
 msgid "hour"
 msgstr ""
 
-#: includes/class-mxchat-integrator.php:17664
+#: includes/class-mxchat-integrator.php:17707
 msgid "day"
 msgstr ""
 
-#: includes/class-mxchat-integrator.php:17667
+#: includes/class-mxchat-integrator.php:17710
 msgid "week"
 msgstr ""
 
-#: includes/class-mxchat-integrator.php:17670
+#: includes/class-mxchat-integrator.php:17713
 msgid "month"
 msgstr ""
 
@@ -11963,465 +11998,465 @@ msgid "Access 100+ models from multiple providers (add API key to browse)"
 msgstr ""
 
 #: includes/class-mxchat-model-catalog.php:91
-#: includes/class-mxchat-model-catalog.php:454
+#: includes/class-mxchat-model-catalog.php:470
 msgid "Google Gemini"
 msgstr ""
 
-#: includes/class-mxchat-model-catalog.php:99
+#: includes/class-mxchat-model-catalog.php:102
 msgid "Recommended — newest stable Flash: fast and affordable, suited to customer chat"
 msgstr ""
 
-#: includes/class-mxchat-model-catalog.php:122
+#: includes/class-mxchat-model-catalog.php:138
 msgid "Newest Gemini for everyday work — fast, stronger and pricier than Flash"
 msgstr ""
 
-#: includes/class-mxchat-model-catalog.php:123
+#: includes/class-mxchat-model-catalog.php:139
 msgid "Newest Google frontier model — fast on hard questions, priced above Hydrogen (paid Google tier)"
 msgstr ""
 
-#: includes/class-mxchat-model-catalog.php:124
+#: includes/class-mxchat-model-catalog.php:140
 msgid "Strongest Google reasoning, for demanding work (paid Google tier)"
 msgstr ""
 
-#: includes/class-mxchat-model-catalog.php:125
-msgid "Efficient Gemini 4 reasoning, priced above Flash"
+#: includes/class-mxchat-model-catalog.php:141
+msgid "Retired by Google on December 15, 2026 — Google answers it with Gemini 4 Carbon from that day"
 msgstr ""
 
-#: includes/class-mxchat-model-catalog.php:126
+#: includes/class-mxchat-model-catalog.php:142
 msgid "Stable — efficiency-first Flash"
 msgstr ""
 
-#: includes/class-mxchat-model-catalog.php:127
+#: includes/class-mxchat-model-catalog.php:143
 msgid "Stable — previous Flash generation"
 msgstr ""
 
-#: includes/class-mxchat-model-catalog.php:128
+#: includes/class-mxchat-model-catalog.php:144
 msgid "Stable — older Flash, priced above 3.8 Flash on every token"
 msgstr ""
 
-#: includes/class-mxchat-model-catalog.php:129
+#: includes/class-mxchat-model-catalog.php:145
 msgid "Preview — previous Pro generation, multimodal & agentic"
 msgstr ""
 
-#: includes/class-mxchat-model-catalog.php:130
+#: includes/class-mxchat-model-catalog.php:146
 msgid "Preview — balanced speed and scale"
 msgstr ""
 
-#: includes/class-mxchat-model-catalog.php:131
+#: includes/class-mxchat-model-catalog.php:147
 msgid "Stable — cheapest Gemini, no thinking"
 msgstr ""
 
-#: includes/class-mxchat-model-catalog.php:153
+#: includes/class-mxchat-model-catalog.php:169
 msgid "Stable — cost-efficient, high throughput"
 msgstr ""
 
-#: includes/class-mxchat-model-catalog.php:154
+#: includes/class-mxchat-model-catalog.php:170
 msgid "No longer offered by Google to new API users — Google answers it with Gemini 3.8 Flash from December 1, 2026"
 msgstr ""
 
-#: includes/class-mxchat-model-catalog.php:155
+#: includes/class-mxchat-model-catalog.php:171
 msgid "No longer offered by Google to new API users — Google answers it with Gemini 3.5 Flash-Lite from December 1, 2026"
 msgstr ""
 
-#: includes/class-mxchat-model-catalog.php:156
+#: includes/class-mxchat-model-catalog.php:172
 msgid "No longer offered by Google to new API users — pick Gemini 3.5 Flash-Lite"
 msgstr ""
 
-#: includes/class-mxchat-model-catalog.php:207
+#: includes/class-mxchat-model-catalog.php:223
 msgid "Recommended — fast and affordable, close to GPT-6 Astra quality; suited to customer chat"
 msgstr ""
 
-#: includes/class-mxchat-model-catalog.php:239
+#: includes/class-mxchat-model-catalog.php:255
 msgid "Newest OpenAI flagship — strongest reasoning, coding and agentic work"
 msgstr ""
 
-#: includes/class-mxchat-model-catalog.php:240
+#: includes/class-mxchat-model-catalog.php:256
 msgid "Newest Sol — strong reasoning on demanding questions at mid-tier cost"
 msgstr ""
 
-#: includes/class-mxchat-model-catalog.php:241
+#: includes/class-mxchat-model-catalog.php:257
 msgid "Balanced GPT-6.1 — strong capability at lower cost"
 msgstr ""
 
-#: includes/class-mxchat-model-catalog.php:248
+#: includes/class-mxchat-model-catalog.php:264
 msgid "Previous OpenAI flagship — strong reasoning, coding and agentic work"
 msgstr ""
 
-#: includes/class-mxchat-model-catalog.php:249
+#: includes/class-mxchat-model-catalog.php:265
 msgid "Strong reasoning on demanding tasks at mid-tier cost"
 msgstr ""
 
-#: includes/class-mxchat-model-catalog.php:250
+#: includes/class-mxchat-model-catalog.php:266
 msgid "Fastest and cheapest GPT-6 for high-volume, repeatable work"
 msgstr ""
 
-#: includes/class-mxchat-model-catalog.php:251
+#: includes/class-mxchat-model-catalog.php:267
 msgid "Previous OpenAI flagship for reasoning, coding and chat"
 msgstr ""
 
-#: includes/class-mxchat-model-catalog.php:252
+#: includes/class-mxchat-model-catalog.php:268
 msgid "Balanced GPT-5.6 — strong capability at lower cost"
 msgstr ""
 
-#: includes/class-mxchat-model-catalog.php:253
+#: includes/class-mxchat-model-catalog.php:269
 msgid "Fastest and cheapest GPT-5.6 for lightweight tasks"
 msgstr ""
 
-#: includes/class-mxchat-model-catalog.php:254
+#: includes/class-mxchat-model-catalog.php:270
 msgid "Previous flagship — powerful reasoning and coding model"
 msgstr ""
 
-#: includes/class-mxchat-model-catalog.php:255
+#: includes/class-mxchat-model-catalog.php:271
 msgid "Flagship reasoning and coding model"
 msgstr ""
 
-#: includes/class-mxchat-model-catalog.php:256
+#: includes/class-mxchat-model-catalog.php:272
 msgid "Fast and affordable with 400K context"
 msgstr ""
 
-#: includes/class-mxchat-model-catalog.php:260
+#: includes/class-mxchat-model-catalog.php:276
 msgid "Fastest and cheapest for lightweight tasks"
 msgstr ""
 
-#: includes/class-mxchat-model-catalog.php:261
+#: includes/class-mxchat-model-catalog.php:277
 msgid "Best general-purpose & agentic model with fast responses"
 msgstr ""
 
-#: includes/class-mxchat-model-catalog.php:262
+#: includes/class-mxchat-model-catalog.php:278
 msgid "Flagship for coding & agentic tasks with low reasoning (400K context)"
 msgstr ""
 
-#: includes/class-mxchat-model-catalog.php:263
+#: includes/class-mxchat-model-catalog.php:279
 msgid "Flagship for coding, reasoning, and agentic tasks across domains"
 msgstr ""
 
-#: includes/class-mxchat-model-catalog.php:264
+#: includes/class-mxchat-model-catalog.php:280
 msgid "Fast and lightweight"
 msgstr ""
 
-#: includes/class-mxchat-model-catalog.php:265
+#: includes/class-mxchat-model-catalog.php:281
 msgid "Fastest and cheapest; ideal for summarization and classification"
 msgstr ""
 
-#: includes/class-mxchat-model-catalog.php:269
+#: includes/class-mxchat-model-catalog.php:285
 msgid "Anthropic Claude"
 msgstr ""
 
-#: includes/class-mxchat-model-catalog.php:291
+#: includes/class-mxchat-model-catalog.php:307
 msgid "Recommended — fastest and lowest-cost current Claude; answers customer questions well"
 msgstr ""
 
-#: includes/class-mxchat-model-catalog.php:292
+#: includes/class-mxchat-model-catalog.php:308
 msgid "Newest Sonnet — best balance of speed and intelligence"
 msgstr ""
 
-#: includes/class-mxchat-model-catalog.php:301
+#: includes/class-mxchat-model-catalog.php:317
 msgid "Newest flagship — most capable Anthropic model, slower and priced above Opus"
 msgstr ""
 
-#: includes/class-mxchat-model-catalog.php:302
+#: includes/class-mxchat-model-catalog.php:318
 msgid "Previous flagship"
 msgstr ""
 
-#: includes/class-mxchat-model-catalog.php:303
+#: includes/class-mxchat-model-catalog.php:319
 msgid "Newest Opus — long-running agentic and knowledge work"
 msgstr ""
 
-#: includes/class-mxchat-model-catalog.php:304
+#: includes/class-mxchat-model-catalog.php:320
 msgid "Previous Sonnet — fast, smart and affordable"
 msgstr ""
 
-#: includes/class-mxchat-model-catalog.php:305
+#: includes/class-mxchat-model-catalog.php:321
 msgid "Older flagship"
 msgstr ""
 
-#: includes/class-mxchat-model-catalog.php:306
+#: includes/class-mxchat-model-catalog.php:322
 msgid "Previous Opus — complex agentic and coding work"
 msgstr ""
 
-#: includes/class-mxchat-model-catalog.php:307
+#: includes/class-mxchat-model-catalog.php:323
 msgid "Older Opus generation"
 msgstr ""
 
-#: includes/class-mxchat-model-catalog.php:308
+#: includes/class-mxchat-model-catalog.php:324
 msgid "Previous Anthropic flagship model"
 msgstr ""
 
-#: includes/class-mxchat-model-catalog.php:309
+#: includes/class-mxchat-model-catalog.php:325
 msgid "Older Opus generation for complex tasks"
 msgstr ""
 
-#: includes/class-mxchat-model-catalog.php:310
+#: includes/class-mxchat-model-catalog.php:326
 msgid "Previous Sonnet - excellent balance of speed and capability"
 msgstr ""
 
-#: includes/class-mxchat-model-catalog.php:314
+#: includes/class-mxchat-model-catalog.php:330
 msgid "Highly capable for complex tasks"
 msgstr ""
 
-#: includes/class-mxchat-model-catalog.php:322
+#: includes/class-mxchat-model-catalog.php:338
 msgid "Best for complex agents and coding"
 msgstr ""
 
-#: includes/class-mxchat-model-catalog.php:323
+#: includes/class-mxchat-model-catalog.php:339
 msgid "Previous Haiku generation"
 msgstr ""
 
-#: includes/class-mxchat-model-catalog.php:327
+#: includes/class-mxchat-model-catalog.php:343
 msgid "xAI Grok"
 msgstr ""
 
-#: includes/class-mxchat-model-catalog.php:354
+#: includes/class-mxchat-model-catalog.php:370
 msgid "Recommended — fastest and cheapest current Grok, answers without a reasoning pause; suited to customer chat"
 msgstr ""
 
-#: includes/class-mxchat-model-catalog.php:355
+#: includes/class-mxchat-model-catalog.php:371
 msgid "Newest xAI flagship — reasons before answering, 500K context, accepts image input"
 msgstr ""
 
-#: includes/class-mxchat-model-catalog.php:356
+#: includes/class-mxchat-model-catalog.php:372
 msgid "Previous flagship — 500K context, accepts image input"
 msgstr ""
 
-#: includes/class-mxchat-model-catalog.php:357
+#: includes/class-mxchat-model-catalog.php:373
 msgid "Older flagship — 500K context, accepts image input"
 msgstr ""
 
-#: includes/class-mxchat-model-catalog.php:358
+#: includes/class-mxchat-model-catalog.php:374
 msgid "Largest context in the Grok lineup — 1M tokens, accepts image input"
 msgstr ""
 
-#: includes/class-mxchat-model-catalog.php:359
+#: includes/class-mxchat-model-catalog.php:375
 msgid "1M context with reasoning — dated release, pinned behaviour"
 msgstr ""
 
-#: includes/class-mxchat-model-catalog.php:363
-#: includes/class-mxchat-model-catalog.php:364
-#: includes/class-mxchat-model-catalog.php:365
+#: includes/class-mxchat-model-catalog.php:379
+#: includes/class-mxchat-model-catalog.php:380
+#: includes/class-mxchat-model-catalog.php:381
 msgid "Previous generation — no longer listed by xAI, still served"
 msgstr ""
 
-#: includes/class-mxchat-model-catalog.php:366
-#: includes/class-mxchat-model-catalog.php:367
-#: includes/class-mxchat-model-catalog.php:368
-#: includes/class-mxchat-model-catalog.php:369
+#: includes/class-mxchat-model-catalog.php:382
+#: includes/class-mxchat-model-catalog.php:383
+#: includes/class-mxchat-model-catalog.php:384
+#: includes/class-mxchat-model-catalog.php:385
 msgid "Older generation — no longer listed by xAI, still served"
 msgstr ""
 
-#: includes/class-mxchat-model-catalog.php:373
+#: includes/class-mxchat-model-catalog.php:389
 msgid "DeepSeek"
 msgstr ""
 
-#: includes/class-mxchat-model-catalog.php:387
+#: includes/class-mxchat-model-catalog.php:403
 msgid "Recommended — DeepSeek V4.1 Flash: fastest and cheapest DeepSeek, suited to customer chat"
 msgstr ""
 
-#: includes/class-mxchat-model-catalog.php:388
+#: includes/class-mxchat-model-catalog.php:404
 msgid "Most capable DeepSeek model"
 msgstr ""
 
-#: includes/class-mxchat-model-catalog.php:389
+#: includes/class-mxchat-model-catalog.php:405
 msgid "Older name — DeepSeek now answers it with DeepSeek Flash"
 msgstr ""
 
-#: includes/class-mxchat-model-catalog.php:393
+#: includes/class-mxchat-model-catalog.php:409
 msgid "Custom (OpenAI-compatible)"
 msgstr ""
 
-#: includes/class-mxchat-model-catalog.php:400
+#: includes/class-mxchat-model-catalog.php:416
 msgid "OpenAI-compatible local LLM (Ollama, LM Studio, vLLM, llama.cpp, Azure OpenAI) — configure Base URL, key, and model in API Keys tab"
 msgstr ""
 
-#: includes/class-mxchat-model-catalog.php:427
+#: includes/class-mxchat-model-catalog.php:443
 msgid "OpenAI Embeddings"
 msgstr ""
 
-#: includes/class-mxchat-model-catalog.php:430
+#: includes/class-mxchat-model-catalog.php:446
 msgid "1536 dim, recommended"
 msgstr ""
 
-#: includes/class-mxchat-model-catalog.php:430
+#: includes/class-mxchat-model-catalog.php:446
 msgid "TE3 Small (1536, Recommended)"
 msgstr ""
 
-#: includes/class-mxchat-model-catalog.php:430
+#: includes/class-mxchat-model-catalog.php:446
 msgid "Recommended: fast and cost-effective embeddings (1536 dimensions, 8K context)"
 msgstr ""
 
-#: includes/class-mxchat-model-catalog.php:431
+#: includes/class-mxchat-model-catalog.php:447
 msgid "1536 dim, older"
 msgstr ""
 
-#: includes/class-mxchat-model-catalog.php:431
+#: includes/class-mxchat-model-catalog.php:447
 msgid "Ada 2 (1536, Older)"
 msgstr ""
 
-#: includes/class-mxchat-model-catalog.php:431
+#: includes/class-mxchat-model-catalog.php:447
 msgid "Older OpenAI embeddings (1536 dimensions, 8K context)"
 msgstr ""
 
-#: includes/class-mxchat-model-catalog.php:432
+#: includes/class-mxchat-model-catalog.php:448
 msgid "3072 dim, powerful"
 msgstr ""
 
-#: includes/class-mxchat-model-catalog.php:432
+#: includes/class-mxchat-model-catalog.php:448
 msgid "TE3 Large (3072, Powerful)"
 msgstr ""
 
-#: includes/class-mxchat-model-catalog.php:432
+#: includes/class-mxchat-model-catalog.php:448
 msgid "High-performance embeddings (3072 dimensions, 8K context)"
 msgstr ""
 
-#: includes/class-mxchat-model-catalog.php:436
+#: includes/class-mxchat-model-catalog.php:452
 msgid "Voyage AI"
 msgstr ""
 
-#: includes/class-mxchat-model-catalog.php:437
+#: includes/class-mxchat-model-catalog.php:453
 msgid "Voyage AI Embeddings"
 msgstr ""
 
-#: includes/class-mxchat-model-catalog.php:447
+#: includes/class-mxchat-model-catalog.php:463
 msgid "1024 dim, most capable"
 msgstr ""
 
-#: includes/class-mxchat-model-catalog.php:447
+#: includes/class-mxchat-model-catalog.php:463
 msgid "Voyage-4 Large (1024, Most Capable)"
 msgstr ""
 
-#: includes/class-mxchat-model-catalog.php:447
+#: includes/class-mxchat-model-catalog.php:463
 msgid "Newest Voyage embeddings, best search quality (1024 dimensions, 32K context)"
 msgstr ""
 
-#: includes/class-mxchat-model-catalog.php:448
+#: includes/class-mxchat-model-catalog.php:464
 msgid "1024 dim, balanced"
 msgstr ""
 
-#: includes/class-mxchat-model-catalog.php:448
+#: includes/class-mxchat-model-catalog.php:464
 msgid "Voyage-4 (1024, Balanced)"
 msgstr ""
 
-#: includes/class-mxchat-model-catalog.php:448
+#: includes/class-mxchat-model-catalog.php:464
 msgid "Newest Voyage embeddings, balanced quality and cost (1024 dimensions, 32K context)"
 msgstr ""
 
-#: includes/class-mxchat-model-catalog.php:449
+#: includes/class-mxchat-model-catalog.php:465
 msgid "1024 dim, fastest"
 msgstr ""
 
-#: includes/class-mxchat-model-catalog.php:449
+#: includes/class-mxchat-model-catalog.php:465
 msgid "Voyage-4 Lite (1024, Fastest)"
 msgstr ""
 
-#: includes/class-mxchat-model-catalog.php:449
+#: includes/class-mxchat-model-catalog.php:465
 msgid "Newest Voyage embeddings, fastest and lowest cost (1024 dimensions, 32K context)"
 msgstr ""
 
-#: includes/class-mxchat-model-catalog.php:450
+#: includes/class-mxchat-model-catalog.php:466
 msgid "2048 dim, previous generation"
 msgstr ""
 
-#: includes/class-mxchat-model-catalog.php:450
+#: includes/class-mxchat-model-catalog.php:466
 msgid "Voyage-3 Large (2048, Previous Generation)"
 msgstr ""
 
-#: includes/class-mxchat-model-catalog.php:450
+#: includes/class-mxchat-model-catalog.php:466
 msgid "Previous Voyage generation (2048 dimensions, 32K context)"
 msgstr ""
 
-#: includes/class-mxchat-model-catalog.php:455
+#: includes/class-mxchat-model-catalog.php:471
 msgid "Google Gemini Embeddings"
 msgstr ""
 
-#: includes/class-mxchat-model-catalog.php:463
+#: includes/class-mxchat-model-catalog.php:479
 msgid "1536 dim"
 msgstr ""
 
-#: includes/class-mxchat-model-catalog.php:463
+#: includes/class-mxchat-model-catalog.php:479
 msgid "Gemini Embedding (1536, Stable)"
 msgstr ""
 
-#: includes/class-mxchat-model-catalog.php:463
+#: includes/class-mxchat-model-catalog.php:479
 msgid "Stable SOTA embeddings (1536 dimensions, 8K context)"
 msgstr ""
 
-#: includes/class-mxchat-model-catalog.php:469
+#: includes/class-mxchat-model-catalog.php:485
 msgid "1536 dim, newest"
 msgstr ""
 
-#: includes/class-mxchat-model-catalog.php:469
+#: includes/class-mxchat-model-catalog.php:485
 msgid "Gemini Embedding 2 (1536, Newest)"
 msgstr ""
 
-#: includes/class-mxchat-model-catalog.php:469
+#: includes/class-mxchat-model-catalog.php:485
 msgid "Newest Google embeddings (1536 dimensions, 8K context)"
 msgstr ""
 
-#: includes/class-mxchat-model-catalog.php:911
+#: includes/class-mxchat-model-catalog.php:927
 msgid "retired by provider, choose a replacement"
 msgstr ""
 
 #. translators: %s: retirement date
-#: includes/class-mxchat-model-catalog.php:914
+#: includes/class-mxchat-model-catalog.php:930
 #, php-format
 msgid "retires %s"
 msgstr ""
 
-#: includes/class-mxchat-model-catalog.php:932
+#: includes/class-mxchat-model-catalog.php:948
 msgid "GPT Image 2.5 Flare (fast everyday images)"
 msgstr ""
 
-#: includes/class-mxchat-model-catalog.php:933
+#: includes/class-mxchat-model-catalog.php:949
 msgid "GPT Image 2.5 Sunburst (highest quality)"
 msgstr ""
 
-#: includes/class-mxchat-model-catalog.php:938
+#: includes/class-mxchat-model-catalog.php:954
 msgid "GPT Image 2.6 Flare (newest, fast)"
 msgstr ""
 
-#: includes/class-mxchat-model-catalog.php:939
+#: includes/class-mxchat-model-catalog.php:955
 msgid "GPT Image 2.6 Sunburst (newest, highest quality)"
 msgstr ""
 
-#: includes/class-mxchat-model-catalog.php:946
+#: includes/class-mxchat-model-catalog.php:962
 msgid "Grok Imagine 2.0 (Latest)"
 msgstr ""
 
-#: includes/class-mxchat-model-catalog.php:947
+#: includes/class-mxchat-model-catalog.php:963
 msgid "Grok Imagine"
 msgstr ""
 
-#: includes/class-mxchat-model-catalog.php:954
+#: includes/class-mxchat-model-catalog.php:970
 msgid "Nano Banana 2.1 (Latest)"
 msgstr ""
 
-#: includes/class-mxchat-model-catalog.php:955
+#: includes/class-mxchat-model-catalog.php:971
 msgid "Nano Banana 2 (Gemini 3.1 Flash Image)"
 msgstr ""
 
-#: includes/class-mxchat-model-catalog.php:956
-#: includes/class-mxchat-model-catalog.php:1047
+#: includes/class-mxchat-model-catalog.php:972
+#: includes/class-mxchat-model-catalog.php:1063
 msgid "Nano Banana 2 Lite (fastest, lowest cost)"
 msgstr ""
 
-#: includes/class-mxchat-model-catalog.php:957
-#: includes/class-mxchat-model-catalog.php:1048
+#: includes/class-mxchat-model-catalog.php:973
+#: includes/class-mxchat-model-catalog.php:1064
 msgid "Nano Banana Pro (Gemini 3 Pro Image)"
 msgstr ""
 
 #. translators: %s: model label
-#: includes/class-mxchat-model-catalog.php:1301
+#: includes/class-mxchat-model-catalog.php:1317
 #, php-format
 msgid "%s — retired by provider, choose a replacement"
 msgstr ""
 
 #. translators: 1: model label, 2: retirement date
-#: includes/class-mxchat-model-catalog.php:1305
+#: includes/class-mxchat-model-catalog.php:1321
 #, php-format
 msgid "%1$s — retires %2$s"
 msgstr ""
 
 #. translators: %s: model label
-#: includes/class-mxchat-model-catalog.php:1312
+#: includes/class-mxchat-model-catalog.php:1328
 #, php-format
 msgid "%s — older model, no longer offered"
 msgstr ""

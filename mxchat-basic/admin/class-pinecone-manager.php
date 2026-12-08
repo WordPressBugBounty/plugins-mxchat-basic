@@ -1442,9 +1442,56 @@ public function mxchat_get_bot_pinecone_options($bot_id = 'default') {
         return $pinecone_options;
     }
     
-    // Fallback to default options if bot-specific config is invalid
+    // Multi-Bot (12-06): a bot the add-on knows that has no Pinecone index of
+    // its own reads and writes the WordPress database (the integrator and
+    // MxChat_Utils fall back to the site's Pinecone only when the add-on
+    // returns nothing). Say the same here, so the Knowledge screen lists, and
+    // deletes from, the store this bot really uses, never the Default bot's
+    // index. Before this, the Default bot's index was listed under the bot's
+    // name, and a delete there removed the Default bot's entries.
+    if (is_array($bot_config) && !empty($bot_config)) {
+        $site_options = get_option('mxchat_pinecone_addon_options', array());
+        $site_options = is_array($site_options) ? $site_options : array();
+        $site_options['mxchat_use_pinecone'] = '0';
+        return $site_options;
+    }
+
+    // The add-on returned nothing for this bot (an unknown bot id, or an
+    // add-on without the filter): the site's settings, as before.
     //error_log('DEBUG: Bot-specific config invalid, falling back to default');
     return get_option('mxchat_pinecone_addon_options', array());
+}
+
+/**
+ * Whether the Knowledge screen's list for this bot is the WordPress database
+ * every bot shares (Multi-Bot, 12-06): a bot other than the Default bot, on a
+ * site running Multi-Bot, without a Pinecone index of its own. That table has
+ * no bot column, so a delete made while such a bot is selected removes the
+ * entry for every bot. The delete handlers refuse it and point to the Default
+ * bot, whose view manages the shared entries.
+ *
+ * @param string $bot_id
+ * @return bool
+ */
+public function mxchat_bot_view_is_shared_table($bot_id) {
+    $bot_id = (string) $bot_id;
+    if ($bot_id === '' || $bot_id === 'default' || $bot_id === 'testing' || !class_exists('MxChat_Multi_Bot_Manager')) {
+        return false;
+    }
+    $options = $this->mxchat_get_bot_pinecone_options($bot_id);
+    $own_pinecone = is_array($options)
+        && ($options['mxchat_use_pinecone'] ?? '0') === '1'
+        && !empty($options['mxchat_pinecone_api_key']);
+    return !$own_pinecone;
+}
+
+/**
+ * The plain refusal the delete handlers return on a shared-database view.
+ *
+ * @return string
+ */
+public static function mxchat_shared_table_delete_message() {
+    return __('These entries are in the knowledge base that every bot shares, so deleting them here would remove them for all bots. Select the Default bot on the Knowledge screen to delete shared entries.', 'mxchat');
 }
 
 /**

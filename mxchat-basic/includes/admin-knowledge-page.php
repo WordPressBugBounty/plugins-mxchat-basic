@@ -303,6 +303,18 @@ function mxchat_knowledge_bot_uses_shared_database($bot_id) {
 }
 
 /**
+ * Whether the bot searches the shared WordPress knowledge database at all (Multi-Bot,
+ * 12-06): the integrator asks the same filter before its WordPress-database search. The
+ * Default bot always does; another bot answers through mxchat_bot_uses_shared_knowledge.
+ */
+function mxchat_knowledge_bot_reads_shared_knowledge($bot_id) {
+    if ($bot_id === 'default' || $bot_id === '' || $bot_id === null) {
+        return true;
+    }
+    return (bool) apply_filters('mxchat_bot_uses_shared_knowledge', true, $bot_id);
+}
+
+/**
  * Where the default bot's knowledge is searched, for the Knowledge screen's Vector Store
  * notices (plan 2d5e55).
  *
@@ -452,7 +464,9 @@ function mxchat_render_knowledge_bot_selector($multibot_active, $current_bot_id)
                 </select>
                 <span style="color: var(--mxch-text-secondary); font-size: 13px;">
                     <?php
-                    if (mxchat_knowledge_bot_uses_shared_database($current_bot_id)) {
+                    if (mxchat_knowledge_bot_uses_shared_database($current_bot_id) && !mxchat_knowledge_bot_reads_shared_knowledge($current_bot_id)) {
+                        esc_html_e('This bot is set not to use the shared knowledge base, so it does not search the WordPress database. Content added here goes to that database, which the other bots share.', 'mxchat');
+                    } elseif (mxchat_knowledge_bot_uses_shared_database($current_bot_id)) {
                         esc_html_e('This bot answers from the WordPress database, which is shared with all bots: content added here is available to every bot that uses it. A bot gets a knowledge base of its own on Pinecone (its own host or namespace) or an OpenAI Vector Store.', 'mxchat');
                     } else {
                         esc_html_e('Content will be added to the selected bot\'s knowledge base', 'mxchat');
@@ -1083,6 +1097,12 @@ function mxchat_render_processing_status($page_data, $knowledge_manager) {
 function mxchat_render_knowledge_base_section($admin_instance, $knowledge_manager, $page_data) {
     extract($page_data);
 
+    // Multi-Bot (12-06): another bot's view of the WordPress table every bot
+    // shares. Deletes are refused there (the handlers say why), so the delete
+    // controls are left out and a notice names the Default bot instead.
+    $shared_table_view = !empty($multibot_active)
+        && MxChat_Pinecone_Manager::get_instance()->mxchat_bot_view_is_shared_table(isset($current_bot_id) ? $current_bot_id : 'default');
+
     // Group prompts by source_url for chunked content display
     $grouped_prompts = array();
 
@@ -1153,6 +1173,13 @@ function mxchat_render_knowledge_base_section($admin_instance, $knowledge_manage
         </div>
         <?php endif; ?>
 
+        <?php if ($shared_table_view) : ?>
+        <div class="mxch-notice mxch-notice-info mxch-notice-block" data-kb-shared-view="1">
+            <svg class="mxch-notice-icon" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg>
+            <div class="mxch-notice-body"><?php esc_html_e('These entries are in the knowledge base that every bot shares, so they cannot be deleted while this bot is selected: a delete here would remove them for all bots. Select the Default bot at the top of this screen to delete shared entries.', 'mxchat'); ?></div>
+        </div>
+        <?php endif; ?>
+
         <div class="mxch-card">
             <div class="mxch-card-header">
                 <h3 class="mxch-card-title">
@@ -1197,6 +1224,7 @@ function mxchat_render_knowledge_base_section($admin_instance, $knowledge_manage
                         </select>
                     </form>
                     <!-- Delete Button Container - transforms between Delete All and Delete Selected -->
+                    <?php if (!$shared_table_view) : ?>
                     <div class="mxchat-delete-container" id="mxchat-delete-container">
                         <!-- Delete All Form (shown when nothing selected) -->
                         <?php
@@ -1245,6 +1273,7 @@ function mxchat_render_knowledge_base_section($admin_instance, $knowledge_manage
                             <span class="mxchat-selected-count" id="mxchat-selected-entry-count"></span>
                         </button>
                     </div>
+                    <?php endif; ?>
                 </div>
             </div>
             <div class="mxch-card-body" style="padding: 0;">

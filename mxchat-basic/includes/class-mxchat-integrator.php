@@ -8543,8 +8543,51 @@ private function mxchat_find_relevant_content($user_embedding, $bot_id = 'defaul
         }
         return $this->find_relevant_content_pinecone($user_embedding, $bot_id, $bot_pinecone_config);
     } else {
+        // Multi-Bot (12-06): a bot set not to use the shared knowledge base
+        // gets nothing from the WordPress database every bot shares, the
+        // same answer as an empty search there. The Default bot always reads it.
+        if (!$this->mxchat_bot_uses_shared_knowledge($bot_id)) {
+            return $this->mxchat_shared_knowledge_off_result($bot_id);
+        }
         return $this->find_relevant_content_wordpress($user_embedding, $bot_id, $user_query);
     }
+}
+
+/**
+ * Whether this bot searches the WordPress knowledge database that every bot
+ * shares (Multi-Bot, 12-06). Always true for the Default bot and the admin
+ * Testing bot; another bot answers through the mxchat_bot_uses_shared_knowledge
+ * filter, which the Multi-Bot add-on sets from the bot's "Use the shared
+ * knowledge base" switch. Without the add-on nothing hooks it: true.
+ *
+ * Only the WordPress database is gated. A bot's own Pinecone index or vector
+ * store is not shared knowledge, and an empty vector-store answer never falls
+ * back to the WordPress database (find_relevant_content_openai_vectorstore()
+ * returns its own empty result), so there is no fallback to stop.
+ */
+private function mxchat_bot_uses_shared_knowledge($bot_id) {
+    if ($bot_id === 'default' || $bot_id === 'testing' || $bot_id === '' || $bot_id === null) {
+        return true;
+    }
+    return (bool) apply_filters('mxchat_bot_uses_shared_knowledge', true, $bot_id);
+}
+
+/**
+ * What an empty WordPress database search leaves behind (find_relevant_content_wordpress()
+ * with no rows): no content, no approved URLs, an empty similarity analysis. The
+ * store is named so the Testing panel and the transcript say why nothing was found.
+ */
+private function mxchat_shared_knowledge_off_result($bot_id) {
+    $this->last_similarity_analysis = [
+        'knowledge_base_type' => __('None: this bot does not use the shared knowledge base', 'mxchat'),
+        'bot_id' => $bot_id,
+        'top_matches' => [],
+        'threshold_used' => 0,
+        'total_checked' => 0,
+        'shared_knowledge' => 'off'
+    ];
+    $this->current_valid_urls = [];
+    return '';
 }
 
 private function find_relevant_content_wordpress($user_embedding, $bot_id = 'default', $user_query = '') {

@@ -1105,7 +1105,6 @@ function setupMxChatModelSelector() {
                 { value: 'gemini-4-hydrogen', label: 'Gemini 4 Hydrogen', description: 'Newest Gemini for everyday work — fast, stronger and pricier than Flash' },
                 { value: 'gemini-4-neon', label: 'Gemini 4 Neon', description: 'Newest Google frontier model — fast on hard questions, priced above Hydrogen (paid Google tier)' },
                 { value: 'gemini-4-carbon', label: 'Gemini 4 Carbon', description: 'Strongest Google reasoning, for demanding work (paid Google tier)' },
-                { value: 'gemini-4-argon', label: 'Gemini 4 Argon', description: 'Efficient Gemini 4 reasoning, priced above Flash' },
             ],
             openai: [
                 { value: 'gpt-6.1-sol', label: 'GPT-6.1 Sol', description: 'Recommended — fast and affordable, close to GPT-6 Astra quality; suited to customer chat' },

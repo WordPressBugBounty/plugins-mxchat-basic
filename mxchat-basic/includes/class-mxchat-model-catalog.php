@@ -94,8 +94,11 @@ class MxChat_Model_Catalog {
                 'models' => array(
                     // Recommended (direct task M2, 2026-10-16, re-checked against
                     // Gemini 4 Argon): 3.8 Flash is $0.75 / $3.75 per million tokens
-                    // through 2026 against Argon's $2 / $10, and answers a support
-                    // turn faster.
+                    // through 2026 against Argon's and Carbon's $4 / $20 (their
+                    // introductory $2 / $10 ended 2026-11-30), and answers a support
+                    // turn faster. Google raises 3.8 Flash to $1.50 / $7.50 from
+                    // 2027-01-01 (pricing page, checked 2026-12-06); the recommended
+                    // pick is Maxwell's call before then, so it is unchanged here.
                     'gemini-3.8-flash'              => array('label' => 'Gemini 3.8 Flash',          'description' => __('Recommended — newest stable Flash: fast and affordable, suited to customer chat', 'mxchat')),
                     // Gemini 4 Argon (stable, listed 2026-10). Probed live 2026-10-16:
                     // thinkingLevel low|medium|high accepted, 'minimal' 400s (as on
@@ -118,11 +121,24 @@ class MxChat_Model_Catalog {
                     // 400 per the docs), hence 'omit_sampling'. A history must not end
                     // on a model turn (ours never does). Neon and Carbon are not on
                     // Google's free tier. Dollars per million in/out: Hydrogen
-                    // 1.50/7.50, Neon 3/15, Carbon 2/10 (4/20 from 2026-12-01).
+                    // 1.50/7.50, Neon 3/15, Carbon 4/20 (the introductory 2/10 ended
+                    // 2026-11-30).
+                    //
+                    // Gemini 4 Argon retires 2026-12-15: Google's deprecations page
+                    // (changelog 2026-12-01, checked 2026-12-06) says requests then
+                    // "automatically route to gemini-4-carbon at Gemini 4 Carbon
+                    // rates" (both $4 / $20 now). Dated like the 2.5 rows: hidden
+                    // from new picks now, a saved Argon keeps answering until the
+                    // date, then resolve_retired() sends Carbon and the migration
+                    // moves the setting with a notice. The request is then built
+                    // from Carbon's row: no temperature / topP / topK
+                    // ('omit_sampling'), thinking level 'low' on chat (Carbon takes
+                    // low and high only), none on the content surfaces (Carbon's
+                    // default, as for a site that picked Carbon).
                     'gemini-4-hydrogen'             => array('label' => 'Gemini 4 Hydrogen',         'description' => __('Newest Gemini for everyday work — fast, stronger and pricier than Flash', 'mxchat'), 'omit_sampling' => true, 'default_thinking' => 'high'),
                     'gemini-4-neon'                 => array('label' => 'Gemini 4 Neon',             'description' => __('Newest Google frontier model — fast on hard questions, priced above Hydrogen (paid Google tier)', 'mxchat'), 'omit_sampling' => true, 'default_thinking' => 'high'),
                     'gemini-4-carbon'               => array('label' => 'Gemini 4 Carbon',           'description' => __('Strongest Google reasoning, for demanding work (paid Google tier)', 'mxchat'), 'omit_sampling' => true),
-                    'gemini-4-argon'                => array('label' => 'Gemini 4 Argon',            'description' => __('Efficient Gemini 4 reasoning, priced above Flash', 'mxchat')),
+                    'gemini-4-argon'                => array('label' => 'Gemini 4 Argon',            'description' => __('Retired by Google on December 15, 2026 — Google answers it with Gemini 4 Carbon from that day', 'mxchat'), 'deprecated_on' => '2026-12-15', 'replacement' => 'gemini-4-carbon'),
                     'gemini-3.7-flash'              => array('label' => 'Gemini 3.7 Flash',          'description' => __('Stable — efficiency-first Flash', 'mxchat'), 'legacy' => true),
                     'gemini-3.6-flash'              => array('label' => 'Gemini 3.6 Flash',          'description' => __('Stable — previous Flash generation', 'mxchat'), 'legacy' => true),
                     'gemini-3.5-flash'              => array('label' => 'Gemini 3.5 Flash',          'description' => __('Stable — older Flash, priced above 3.8 Flash on every token', 'mxchat'), 'legacy' => true),
@@ -1566,6 +1582,13 @@ class MxChat_Model_Catalog {
      * 4.6's 4.6 s). openai stays on gpt-5.6-sol (not deprecated, answered in
      * 1.0 s against gpt-6.1-sol's 2.6 s) and gemini on 3.8 Flash.
      *
+     * Loop 2026-12-06 (lane MD): openai moves to gpt-6.1-sol, the recommended
+     * OpenAI chat model, at $2 / $10 per million against gpt-5.6-sol's $5 / $30.
+     * It takes image input (the M2 colour probe above answered correctly on it)
+     * and is the never-flagship pick Maxwell asks for; the cost is about 1.6 s
+     * more per analysis. A site that set mxchat_default_vision_model keeps its
+     * own choice.
+     *
      * NOT covered: image-GENERATION models (Gemini Imagen / Flash Image etc.).
      * Those are a different capability the catalog does not model; add-ons that
      * pin one (mxchat-vision's editing endpoints) are correctly pinned.
@@ -1576,7 +1599,7 @@ class MxChat_Model_Catalog {
      */
     public static function default_vision_model($provider) {
         $map = array(
-            'openai' => 'gpt-5.6-sol',
+            'openai' => 'gpt-6.1-sol',
             'claude' => 'claude-haiku-5-5',
             'xai'    => 'grok-4.7',
             'gemini' => 'gemini-3.8-flash',

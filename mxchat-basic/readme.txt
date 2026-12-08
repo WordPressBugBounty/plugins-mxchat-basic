@@ -3,9 +3,9 @@ Contributors: mxchat
 Author: [MxChat](https://mxchat.ai)
 Tags: ai chatbot, chatgpt, woocommerce, customer support, content generation
 Requires at least: 5.3
-Tested up to: 7.1
+Tested up to: 7.2
 Requires PHP: 7.4
-Stable tag: 3.2.30
+Stable tag: 3.2.31
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -302,6 +302,14 @@ Instant alerts for the MxChat mobile app use MxChat's notification service, host
 
 == Changelog ==
 
+= 3.2.31 - December 7, 2026 =
+* Fixed: Pages built with Bricks now import their full text into the knowledge base. MxChat reads the page straight from Bricks, so it no longer depends on the site being able to load its own pages.
+* Fixed: With the Multi-Bot add-on, deleting knowledge while another bot is selected no longer removes shared entries for every bot. Delete All on that view now explains why it is not available instead of doing nothing, and a bot without its own Pinecone index no longer shows or deletes the Default bot's Pinecone entries.
+* New: Support for the Multi-Bot setting that keeps a bot off the shared knowledge base.
+* Improved: Gemini 4 Argon is no longer offered for new picks because Google retires it on December 15, 2026. Sites using it move to Gemini 4 Carbon on that day.
+* Improved: Image analysis with OpenAI now uses GPT-6.1 Sol by default.
+* Improved: Tested with WordPress 7.2.
+
 = 3.2.30 - November 28, 2026 =
 * New: Unanswered questions in Transcripts lists what visitors asked that your chatbot found nothing for, and chats they rated down, grouped by question, so you can write the answer into your knowledge base right there.
 * New: A notice on the Dashboard and MxChat screens tells you when an AI provider rejects your API key or your account runs out of credit, with a link to the right key screen. Site Health shows the same.
@@ -431,6 +439,9 @@ Instant alerts for the MxChat mobile app use MxChat's notification service, host
 Older releases are archived in the plugin's full version history on WordPress.org.
 
 == Upgrade Notice ==
+
+= 3.2.31 =
+Bricks pages import their full text, Multi-Bot knowledge deletes can no longer remove other bots' entries, and sites on Gemini 4 Argon move to Gemini 4 Carbon when Google retires it on December 15. Tested with WordPress 7.2.
 
 = 3.2.30 =
 AI Tools work again on GPT-6.1 Sol, GPT-6 and GPT-5.6. Adds Unanswered questions, a notice when an AI key is rejected, and the newest OpenAI, Gemini and Claude models. Uploaded chat documents are answered first and removed after 24 hours, with security improvements.

@@ -135,6 +135,24 @@ class MxChat_App_Addons {
         return array_merge(array('id' => 'addon:' . $slug . ':' . $name, 'name' => $name, 'label' => $label, 'type' => $type), $extra);
     }
 
+    /**
+     * Perplexity "Search effort" choices for the app (3.2.31): the add-on's own list when it
+     * has one (1.0.14+, Agent API effort levels); an older add-on still stores Sonar model ids.
+     */
+    private static function perplexity_choices() {
+        if (class_exists('MxChat_Perplexity_Handler') && method_exists('MxChat_Perplexity_Handler', 'valid_models')) {
+            return MxChat_Perplexity_Handler::valid_models();
+        }
+        if (class_exists('MxChat_Perplexity_Handler')) {
+            return array('sonar' => 'Sonar', 'sonar-pro' => 'Sonar Pro', 'sonar-reasoning-pro' => 'Sonar Reasoning Pro', 'sonar-deep-research' => 'Sonar Deep Research');
+        }
+        return array('fast' => __('Fast (recommended)', 'mxchat'), 'low' => __('Low effort: multi-step research', 'mxchat'), 'medium' => __('Medium effort: wider research, slower', 'mxchat'), 'high' => __('High effort: deep research, can take minutes', 'mxchat'));
+    }
+
+    private static function perplexity_default() {
+        return (class_exists('MxChat_Perplexity_Handler') && !method_exists('MxChat_Perplexity_Handler', 'valid_models')) ? 'sonar' : 'fast';
+    }
+
     private static function choices(array $pairs) {
         $out = array();
         foreach ($pairs as $value => $label) {
@@ -199,7 +217,7 @@ class MxChat_App_Addons {
                 'id' => 'addon-perplexity', 'source' => 'mxchat-perplexity', 'title' => __('Perplexity web search', 'mxchat'), 'icon' => 'globe',
                 'summary' => __('Up-to-date answers from the web', 'mxchat'),
                 'groups' => array(array('fields' => array(
-                    self::f('mxchat-perplexity', 'mxchat_perplexity_model', __('Model', 'mxchat'), 'select', array('options' => self::choices(array('sonar' => 'Sonar', 'sonar-pro' => 'Sonar Pro', 'sonar-reasoning-pro' => 'Sonar Reasoning Pro', 'sonar-deep-research' => 'Sonar Deep Research')), 'default' => 'sonar', 'save' => self::store('mxchat_perplexity_model'))),
+                    self::f('mxchat-perplexity', 'mxchat_perplexity_model', __('Search effort', 'mxchat'), 'select', array('options' => self::choices(self::perplexity_choices()), 'default' => self::perplexity_default(), 'save' => self::store('mxchat_perplexity_model'))),
                     self::f('mxchat-perplexity', 'mxchat_perplexity_response_mode', __('Answer style', 'mxchat'), 'select', array('options' => self::choices(array('conversational' => __('Conversational', 'mxchat'), 'structured' => __('Structured', 'mxchat'))), 'default' => 'conversational', 'save' => self::store('mxchat_perplexity_response_mode'))),
                     self::f('mxchat-perplexity', 'mxchat_perplexity_show_logo', __('Show the Perplexity logo', 'mxchat'), 'toggle', array('default' => '1', 'save' => self::store('mxchat_perplexity_show_logo', null, $on1))),
                     self::f('mxchat-perplexity', 'mxchat_perplexity_api_key', __('Perplexity API key', 'mxchat'), 'secret', array('save' => self::store('mxchat_perplexity_api_key'))),
