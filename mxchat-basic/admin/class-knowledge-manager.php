@@ -4758,7 +4758,15 @@ public function ajax_mxchat_get_content_list() {
             $words_pending = false;
             if (get_post_status() === 'publish' && get_post_type() !== 'attachment') {
                 $row_post = get_post($id);
-                $parts    = $this->mxchat_post_body_text((string) $row_post->post_content);
+                $parts    = $this->mxchat_post_body_parts($id, (string) $row_post->post_content);
+                // A Bricks page (3.2.32): count the builder text the import reads. The
+                // post_content count above is 0 or the page's pre-Bricks text.
+                if ($parts['bricks']) {
+                    $word_count = str_word_count($parts['body']) + ($parts['acf_blocks']['text'] !== '' ? str_word_count($parts['acf_blocks']['text']) : 0);
+                    if (!has_excerpt($id)) {
+                        $excerpt = $this->mxchat_indexed_excerpt($parts['body'], $parts['acf_blocks']['text']);
+                    }
+                }
                 if ($this->mxchat_rendered_page_wanted($row_post, mb_strlen($this->mxchat_rendered_norm($parts['known']), 'UTF-8'))) {
                     // The excerpt comes from the same text as the count (plan 4e8976), unless the
                     // owner wrote one. Until the count arrives it is the saved body as the import
@@ -4946,7 +4954,7 @@ public function ajax_mxchat_count_indexed_words() {
  * @return int
  */
 private function mxchat_count_indexed_words($post, &$excerpt = null) {
-    $parts    = $this->mxchat_post_body_text((string) $post->post_content);
+    $parts    = $this->mxchat_post_body_parts((int) $post->ID, (string) $post->post_content);
     $rendered = $this->mxchat_rendered_page_body($post, $parts['known']);
     $body     = $rendered['used'] ? $rendered['text'] : $parts['body'];
     $words    = str_word_count($body) + ($parts['acf_blocks']['text'] !== '' ? str_word_count($parts['acf_blocks']['text']) : 0);
@@ -8173,17 +8181,9 @@ private function mxchat_prepare_post_content_for_indexing($post_id, $post, $args
     }
 
     // Main content and ACF Block lines (plans 735943, c26d40, d99057): see mxchat_post_body_text().
-    $parts      = $this->mxchat_post_body_text($raw_content);
-
-    // Bricks (3.2.31): a Bricks page keeps its text in _bricks_page_content_2, and
-    // post_content holds whatever the page had before Bricks. Read the builder's own
-    // data so the page imports fully even when the site cannot load its own pages
-    // (the rendered-page fallback below still runs and wins when clearly longer).
-    $bricks_text = $this->mxchat_bricks_page_text($post_id, $parts['body']);
-    if ($bricks_text !== '') {
-        $parts['body']  = $bricks_text;
-        $parts['known'] = $bricks_text . ($parts['acf_blocks']['text'] !== '' ? "\n\n" . $parts['acf_blocks']['text'] : '');
-    }
+    // Bricks pages (3.2.31) read from the builder's own data: see mxchat_post_body_parts().
+    // The rendered-page fallback below still runs and wins when clearly longer.
+    $parts      = $this->mxchat_post_body_parts($post_id, $raw_content);
     $body_text  = $parts['body'];
     $acf_blocks = $parts['acf_blocks'];
 
@@ -8357,11 +8357,29 @@ private function mxchat_indexed_excerpt($body, $blocks = '') {
  * attribute text read and WPBakery raw HTML dropped, shortcode tags removed with their
  * content kept, tags stripped (never the_content, which would run every shortcode),
  * entities decoded; plus the ACF Block field lines, which live in the block comments the
- * strip removes. Shared by the assembler and the import list's word count (M6).
+ * strip removes. A Bricks page's text comes from the builder's own data instead (3.2.31).
+ * Shared by the assembler, the import list's word count and the count request (M6, 3.2.32).
  *
+ * @param int    $post_id
  * @param string $raw_content post_content as the caller reads it.
- * @return array{body:string,acf_blocks:array,known:string} 'known' is the body plus the
- *         ACF Block lines, the text the rendered-page fallback measures.
+ * @return array{body:string,acf_blocks:array,known:string,bricks:bool} 'known' is the body
+ *         plus the ACF Block lines, the text the rendered-page fallback measures.
+ */
+private function mxchat_post_body_parts($post_id, $raw_content) {
+    $parts  = $this->mxchat_post_body_text($raw_content);
+    $bricks = $this->mxchat_bricks_page_text($post_id, $parts['body']);
+    $parts['bricks'] = ($bricks !== '');
+    if ($bricks !== '') {
+        $parts['body']  = $bricks;
+        $parts['known'] = $bricks . ($parts['acf_blocks']['text'] !== '' ? "\n\n" . $parts['acf_blocks']['text'] : '');
+    }
+    return $parts;
+}
+
+/**
+ * Body text as the import reads it from post_content: inlined synced patterns, builder
+ * shortcode text, then tags stripped and entities decoded, plus the ACF Block lines. The
+ * Bricks-aware wrapper above is what the import and its word counts use.
  */
 private function mxchat_post_body_text($raw_content) {
     $inlined_content = $this->mxchat_inline_referenced_content($raw_content);

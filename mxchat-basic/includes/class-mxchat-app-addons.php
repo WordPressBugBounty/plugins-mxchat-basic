@@ -278,7 +278,7 @@ class MxChat_App_Addons {
                 'id' => 'addon-veo', 'source' => 'mxchat-veo', 'title' => __('Video studio', 'mxchat'), 'icon' => 'image',
                 'summary' => __('Models for generated images and video', 'mxchat'),
                 'groups' => array(array('fields' => array(
-                    self::f('mxchat-veo', 'mxchat_veo_studio_settings[image_model]', __('Image model', 'mxchat'), 'select', array('options' => self::choices(array('gemini-nano-banana-2.1' => 'Nano Banana 2.1', 'gemini-2.5-flash-image' => 'Gemini 2.5 Flash Image', 'gemini-3.1-flash-image' => 'Gemini 3.1 Flash Image', 'gemini-3-pro-image' => 'Gemini 3 Pro Image')), 'default' => 'gemini-nano-banana-2.1', 'save' => self::store('mxchat_veo_studio_settings', 'image_model'))),
+                    self::f('mxchat-veo', 'mxchat_veo_studio_settings[image_model]', __('Image model', 'mxchat'), 'select', array('options' => self::choices(array('gemini-nano-banana-2.1' => 'Nano Banana 2.1', 'gemini-nano-banana-3' => 'Nano Banana 3', 'gemini-2.5-flash-image' => 'Gemini 2.5 Flash Image', 'gemini-3.1-flash-image' => 'Gemini 3.1 Flash Image', 'gemini-3-pro-image' => 'Gemini 3 Pro Image')), 'default' => 'gemini-nano-banana-2.1', 'save' => self::store('mxchat_veo_studio_settings', 'image_model'))),
                     self::f('mxchat-veo', 'mxchat_veo_studio_settings[video_model]', __('Video model', 'mxchat'), 'select', array('options' => self::choices(array('seedance-2.0' => 'Seedance 2.0', 'grok-imagine-video' => 'Grok Imagine Video')), 'default' => 'seedance-2.0', 'save' => self::store('mxchat_veo_studio_settings', 'video_model'))),
                 ))),
             ),

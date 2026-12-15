@@ -2,14 +2,14 @@
 # This file is distributed under the GPLv2 or later.
 msgid ""
 msgstr ""
-"Project-Id-Version: MxChat 3.2.31\n"
+"Project-Id-Version: MxChat 3.2.32\n"
 "Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/mxchat-basic/\n"
 "Last-Translator: MxChat <support@mxchat.ai>\n"
 "Language-Team: MxChat <support@mxchat.ai>\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2026-12-08T02:11:15+00:00\n"
+"POT-Creation-Date: 2026-12-14T21:02:38+00:00\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "X-Generator: WP-CLI 2.12.0\n"
 "X-Domain: mxchat\n"
@@ -17,9 +17,9 @@ msgstr ""
 #. Plugin Name of the plugin
 #. Author of the plugin
 #: mxchat-basic.php
-#: includes/class-mxchat-admin.php:501
-#: includes/class-mxchat-admin.php:610
+#: includes/class-mxchat-admin.php:502
 #: includes/class-mxchat-admin.php:611
+#: includes/class-mxchat-admin.php:612
 #: includes/class-mxchat-privacy.php:817
 msgid "MxChat"
 msgstr ""
@@ -51,19 +51,19 @@ msgstr ""
 #: admin/class-ajax-handler.php:2011
 #: admin/class-ajax-handler.php:2036
 #: admin/class-ajax-handler.php:2068
-#: includes/class-mxchat-admin.php:317
-#: includes/class-mxchat-admin.php:353
-#: includes/class-mxchat-admin.php:5890
-#: includes/class-mxchat-admin.php:6001
-#: includes/class-mxchat-admin.php:6036
-#: includes/class-mxchat-admin.php:6072
-#: includes/class-mxchat-admin.php:6213
-#: includes/class-mxchat-admin.php:6300
-#: includes/class-mxchat-admin.php:6334
-#: includes/class-mxchat-admin.php:6383
-#: includes/class-mxchat-admin.php:6409
-#: includes/class-mxchat-admin.php:6438
-#: includes/class-mxchat-admin.php:8695
+#: includes/class-mxchat-admin.php:318
+#: includes/class-mxchat-admin.php:354
+#: includes/class-mxchat-admin.php:5891
+#: includes/class-mxchat-admin.php:6002
+#: includes/class-mxchat-admin.php:6037
+#: includes/class-mxchat-admin.php:6073
+#: includes/class-mxchat-admin.php:6214
+#: includes/class-mxchat-admin.php:6301
+#: includes/class-mxchat-admin.php:6335
+#: includes/class-mxchat-admin.php:6384
+#: includes/class-mxchat-admin.php:6410
+#: includes/class-mxchat-admin.php:6439
+#: includes/class-mxchat-admin.php:8696
 #: includes/class-mxchat-app-auth.php:339
 #: includes/class-mxchat-app-auth.php:347
 #: includes/class-mxchat-app-auth.php:355
@@ -130,7 +130,7 @@ msgid "No API key entered or saved for this provider."
 msgstr ""
 
 #: admin/class-ajax-handler.php:320
-#: includes/class-mxchat-admin.php:8069
+#: includes/class-mxchat-admin.php:8070
 msgid "Key is valid."
 msgstr ""
 
@@ -294,7 +294,7 @@ msgstr ""
 #: admin/class-knowledge-manager.php:1862
 #: admin/class-knowledge-manager.php:4408
 #: admin/class-knowledge-manager.php:4511
-#: admin/class-knowledge-manager.php:4917
+#: admin/class-knowledge-manager.php:4925
 msgid "Unauthorized access"
 msgstr ""
 
@@ -319,9 +319,9 @@ msgid "Activation failed"
 msgstr ""
 
 #: admin/class-ajax-handler.php:1837
-#: includes/class-mxchat-admin.php:5608
-#: includes/class-mxchat-admin.php:5658
-#: includes/class-mxchat-admin.php:5758
+#: includes/class-mxchat-admin.php:5609
+#: includes/class-mxchat-admin.php:5659
+#: includes/class-mxchat-admin.php:5759
 msgid "Unauthorized user"
 msgstr ""
 
@@ -366,8 +366,8 @@ msgid "Usage counter reset."
 msgstr ""
 
 #: admin/class-knowledge-manager.php:213
-#: includes/class-mxchat-admin.php:11897
-#: includes/class-mxchat-admin.php:12000
+#: includes/class-mxchat-admin.php:11898
+#: includes/class-mxchat-admin.php:12001
 msgid "Nonce verification failed."
 msgstr ""
 
@@ -526,11 +526,11 @@ msgstr ""
 
 #: admin/class-knowledge-manager.php:1154
 #: admin/class-knowledge-manager.php:1460
-#: admin/class-knowledge-manager.php:11498
+#: admin/class-knowledge-manager.php:11516
 #: admin/class-pinecone-documents.php:2656
 #: admin/class-vectorstore-manager.php:645
-#: includes/class-mxchat-admin.php:864
-#: includes/class-mxchat-admin.php:935
+#: includes/class-mxchat-admin.php:865
+#: includes/class-mxchat-admin.php:936
 msgid "Permission denied."
 msgstr ""
 
@@ -583,8 +583,8 @@ msgstr ""
 #: admin/class-knowledge-manager.php:2065
 #: admin/class-knowledge-manager.php:2834
 #: admin/class-knowledge-manager.php:3001
-#: admin/class-knowledge-manager.php:6618
-#: admin/class-knowledge-manager.php:6673
+#: admin/class-knowledge-manager.php:6626
+#: admin/class-knowledge-manager.php:6681
 msgid "ago"
 msgstr ""
 
@@ -717,8 +717,8 @@ msgstr ""
 #: admin/class-knowledge-manager.php:3720
 #: admin/class-knowledge-manager.php:4151
 #: includes/admin-knowledge-page.php:1571
-#: includes/class-mxchat-admin.php:4536
-#: includes/class-mxchat-admin.php:5321
+#: includes/class-mxchat-admin.php:4537
+#: includes/class-mxchat-admin.php:5322
 msgid "&laquo; Previous"
 msgstr ""
 
@@ -726,8 +726,8 @@ msgstr ""
 #: admin/class-knowledge-manager.php:3724
 #: admin/class-knowledge-manager.php:4182
 #: includes/admin-knowledge-page.php:1602
-#: includes/class-mxchat-admin.php:4537
-#: includes/class-mxchat-admin.php:5322
+#: includes/class-mxchat-admin.php:4538
+#: includes/class-mxchat-admin.php:5323
 msgid "Next &raquo;"
 msgstr ""
 
@@ -772,505 +772,505 @@ msgid "Processing has been stopped successfully."
 msgstr ""
 
 #. translators: %s: what Pinecone answered, for example HTTP 401
-#: admin/class-knowledge-manager.php:4900
+#: admin/class-knowledge-manager.php:4908
 #, php-format
 msgid "Pinecone could not be read (%s), so this list cannot show what is already in the knowledge base. Nothing was changed. Check your Pinecone settings and try again."
 msgstr ""
 
-#: admin/class-knowledge-manager.php:5465
-#: admin/class-knowledge-manager.php:10709
-#: admin/class-knowledge-manager.php:10737
-#: admin/class-knowledge-manager.php:10765
+#: admin/class-knowledge-manager.php:5473
+#: admin/class-knowledge-manager.php:10727
+#: admin/class-knowledge-manager.php:10755
+#: admin/class-knowledge-manager.php:10783
 msgid "excluded by a filter"
 msgstr ""
 
 #. translators: 1: post title, 2: reason the post was skipped
 #. translators: 1: attachment title, 2: reason the file was skipped
-#: admin/class-knowledge-manager.php:5470
-#: admin/class-knowledge-manager.php:7572
-#: includes/class-mxchat-admin.php:10873
+#: admin/class-knowledge-manager.php:5478
+#: admin/class-knowledge-manager.php:7580
+#: includes/class-mxchat-admin.php:10874
 #, php-format
 msgid "Skipped \"%1$s\": %2$s"
 msgstr ""
 
-#: admin/class-knowledge-manager.php:6410
+#: admin/class-knowledge-manager.php:6418
 #: includes/admin-knowledge-page.php:531
 #: includes/admin-knowledge-page.php:1034
 msgid "PDF Processing Status"
 msgstr ""
 
-#: admin/class-knowledge-manager.php:6414
-#: admin/class-knowledge-manager.php:6500
+#: admin/class-knowledge-manager.php:6422
+#: admin/class-knowledge-manager.php:6508
 #: includes/class-mxchat-integrator.php:534
 #: includes/class-mxchat-provider-health.php:979
 #: includes/class-mxchat-unanswered.php:2013
-#: mxchat-basic.php:1580
-#: mxchat-basic.php:1609
-#: mxchat-basic.php:1742
+#: mxchat-basic.php:1584
+#: mxchat-basic.php:1613
+#: mxchat-basic.php:1746
 msgid "Dismiss"
 msgstr ""
 
-#: admin/class-knowledge-manager.php:6422
-#: admin/class-knowledge-manager.php:6508
+#: admin/class-knowledge-manager.php:6430
+#: admin/class-knowledge-manager.php:6516
 #: includes/admin-knowledge-page.php:1043
 #: includes/admin-knowledge-page.php:1073
 msgid "Process Batch"
 msgstr ""
 
-#: admin/class-knowledge-manager.php:6427
-#: admin/class-knowledge-manager.php:6513
-#: admin/class-knowledge-manager.php:6601
-#: admin/class-knowledge-manager.php:6652
+#: admin/class-knowledge-manager.php:6435
+#: admin/class-knowledge-manager.php:6521
+#: admin/class-knowledge-manager.php:6609
+#: admin/class-knowledge-manager.php:6660
 msgid "Error"
 msgstr ""
 
-#: admin/class-knowledge-manager.php:6431
-#: admin/class-knowledge-manager.php:6517
+#: admin/class-knowledge-manager.php:6439
+#: admin/class-knowledge-manager.php:6525
 #, php-format
 msgid "Completed with %d failures"
 msgstr ""
 
-#: admin/class-knowledge-manager.php:6433
-#: admin/class-knowledge-manager.php:6519
+#: admin/class-knowledge-manager.php:6441
+#: admin/class-knowledge-manager.php:6527
 msgid "Complete"
 msgstr ""
 
-#: admin/class-knowledge-manager.php:6447
+#: admin/class-knowledge-manager.php:6455
 #, php-format
 msgid "Progress: %d of %d pages (%d%%)"
 msgstr ""
 
-#: admin/class-knowledge-manager.php:6455
+#: admin/class-knowledge-manager.php:6463
 #: includes/admin-knowledge-page.php:549
 #: includes/admin-knowledge-page.php:1053
 msgid "Failed pages:"
 msgstr ""
 
-#: admin/class-knowledge-manager.php:6458
-#: admin/class-knowledge-manager.php:6544
+#: admin/class-knowledge-manager.php:6466
+#: admin/class-knowledge-manager.php:6552
 #: includes/admin-knowledge-page.php:551
 #: includes/admin-knowledge-page.php:583
 #: includes/admin-knowledge-page.php:618
 msgid "Status:"
 msgstr ""
 
-#: admin/class-knowledge-manager.php:6459
-#: admin/class-knowledge-manager.php:6545
+#: admin/class-knowledge-manager.php:6467
+#: admin/class-knowledge-manager.php:6553
 #: includes/admin-knowledge-page.php:1055
 #: includes/admin-knowledge-page.php:1085
 msgid "Last update:"
 msgstr ""
 
-#: admin/class-knowledge-manager.php:6465
-#: admin/class-knowledge-manager.php:6551
+#: admin/class-knowledge-manager.php:6473
+#: admin/class-knowledge-manager.php:6559
 msgid "Processing Summary"
 msgstr ""
 
-#: admin/class-knowledge-manager.php:6466
+#: admin/class-knowledge-manager.php:6474
 msgid "Total Pages:"
 msgstr ""
 
-#: admin/class-knowledge-manager.php:6467
-#: admin/class-knowledge-manager.php:6553
+#: admin/class-knowledge-manager.php:6475
+#: admin/class-knowledge-manager.php:6561
 msgid "Successful:"
 msgstr ""
 
-#: admin/class-knowledge-manager.php:6468
-#: admin/class-knowledge-manager.php:6554
+#: admin/class-knowledge-manager.php:6476
+#: admin/class-knowledge-manager.php:6562
 msgid "Failed:"
 msgstr ""
 
-#: admin/class-knowledge-manager.php:6469
-#: admin/class-knowledge-manager.php:6555
+#: admin/class-knowledge-manager.php:6477
+#: admin/class-knowledge-manager.php:6563
 msgid "Completed:"
 msgstr ""
 
-#: admin/class-knowledge-manager.php:6496
+#: admin/class-knowledge-manager.php:6504
 #: includes/admin-knowledge-page.php:563
 #: includes/admin-knowledge-page.php:1064
 msgid "Sitemap Processing Status"
 msgstr ""
 
-#: admin/class-knowledge-manager.php:6533
+#: admin/class-knowledge-manager.php:6541
 #, php-format
 msgid "Progress: %d of %d URLs (%d%%)"
 msgstr ""
 
-#: admin/class-knowledge-manager.php:6541
+#: admin/class-knowledge-manager.php:6549
 #: includes/admin-knowledge-page.php:581
 #: includes/admin-knowledge-page.php:1083
 msgid "Failed URLs:"
 msgstr ""
 
-#: admin/class-knowledge-manager.php:6552
+#: admin/class-knowledge-manager.php:6560
 msgid "Total URLs:"
 msgstr ""
 
-#: admin/class-knowledge-manager.php:6568
+#: admin/class-knowledge-manager.php:6576
 #: includes/admin-knowledge-page.php:2580
 msgid "Last error:"
 msgstr ""
 
-#: admin/class-knowledge-manager.php:6592
+#: admin/class-knowledge-manager.php:6600
 #, php-format
 msgid "Failed Pages (%d)"
 msgstr ""
 
-#: admin/class-knowledge-manager.php:6594
+#: admin/class-knowledge-manager.php:6602
 msgid "Show Failed Pages"
 msgstr ""
 
-#: admin/class-knowledge-manager.php:6600
-#: admin/class-knowledge-manager.php:6620
+#: admin/class-knowledge-manager.php:6608
+#: admin/class-knowledge-manager.php:6628
 #: includes/admin-transcripts-page.php:575
 msgid "Page"
 msgstr ""
 
-#: admin/class-knowledge-manager.php:6602
-#: admin/class-knowledge-manager.php:6653
+#: admin/class-knowledge-manager.php:6610
+#: admin/class-knowledge-manager.php:6661
 msgid "Retries"
 msgstr ""
 
-#: admin/class-knowledge-manager.php:6603
-#: admin/class-knowledge-manager.php:6654
+#: admin/class-knowledge-manager.php:6611
+#: admin/class-knowledge-manager.php:6662
 msgid "Time"
 msgstr ""
 
-#: admin/class-knowledge-manager.php:6643
+#: admin/class-knowledge-manager.php:6651
 #, php-format
 msgid "Failed URLs (%d)"
 msgstr ""
 
-#: admin/class-knowledge-manager.php:6645
+#: admin/class-knowledge-manager.php:6653
 msgid "Show Failed URLs"
 msgstr ""
 
-#: admin/class-knowledge-manager.php:6651
+#: admin/class-knowledge-manager.php:6659
 #: includes/admin-api-page.php:391
 msgid "URL"
 msgstr ""
 
-#: admin/class-knowledge-manager.php:6683
+#: admin/class-knowledge-manager.php:6691
 msgid "Unknown URL"
 msgstr ""
 
-#: admin/class-knowledge-manager.php:6697
+#: admin/class-knowledge-manager.php:6705
 msgid "more failed URLs not shown"
 msgstr ""
 
-#: admin/class-knowledge-manager.php:7403
+#: admin/class-knowledge-manager.php:7411
 msgid "PDF"
 msgstr ""
 
-#: admin/class-knowledge-manager.php:7404
+#: admin/class-knowledge-manager.php:7412
 msgid "Word"
 msgstr ""
 
-#: admin/class-knowledge-manager.php:7405
+#: admin/class-knowledge-manager.php:7413
 msgid "Text"
 msgstr ""
 
-#: admin/class-knowledge-manager.php:7406
+#: admin/class-knowledge-manager.php:7414
 msgid "Markdown"
 msgstr ""
 
-#: admin/class-knowledge-manager.php:7409
+#: admin/class-knowledge-manager.php:7417
 msgid "Document"
 msgstr ""
 
-#: admin/class-knowledge-manager.php:7435
+#: admin/class-knowledge-manager.php:7443
 msgid "Unsupported file type — only PDF, Word, text and Markdown files can be imported."
 msgstr ""
 
-#: admin/class-knowledge-manager.php:7449
+#: admin/class-knowledge-manager.php:7457
 msgid "No extractable text — the PDF is empty, scanned images only, or larger than the size limit."
 msgstr ""
 
-#: admin/class-knowledge-manager.php:7460
+#: admin/class-knowledge-manager.php:7468
 msgid "The file could not be read from disk."
 msgstr ""
 
-#: admin/class-knowledge-manager.php:7469
+#: admin/class-knowledge-manager.php:7477
 msgid "The Word file could not be read. It may be corrupt, empty, or not a real Word document."
 msgstr ""
 
-#: admin/class-knowledge-manager.php:7485
+#: admin/class-knowledge-manager.php:7493
 msgid "The file contains no readable text."
 msgstr ""
 
 #. translators: 1: estimated page count, 2: the document import limit in pages
-#: admin/class-knowledge-manager.php:7503
+#: admin/class-knowledge-manager.php:7511
 #, php-format
 msgid "Too large (about %1$d pages; the import limit is %2$d pages). Split the file."
 msgstr ""
 
 #. translators: 1: estimated page count, 2: pages a Media Library file can have, 3: the document import limit in pages
-#: admin/class-knowledge-manager.php:7514
+#: admin/class-knowledge-manager.php:7522
 #, php-format
 msgid "Too long to import from the Media Library (about %1$d pages; the limit there is %2$d pages). Import it with Document Upload, which takes documents of up to %3$d pages."
 msgstr ""
 
-#: admin/class-knowledge-manager.php:7591
+#: admin/class-knowledge-manager.php:7599
 msgid "The file has no URL — it may be missing from the uploads folder."
 msgstr ""
 
-#: admin/class-knowledge-manager.php:8637
+#: admin/class-knowledge-manager.php:8655
 msgid "text read from the published page"
 msgstr ""
 
-#: admin/class-knowledge-manager.php:8639
+#: admin/class-knowledge-manager.php:8657
 msgid "the published page has no more text than the saved content"
 msgstr ""
 
-#: admin/class-knowledge-manager.php:8718
+#: admin/class-knowledge-manager.php:8736
 msgid "the page has no address to read"
 msgstr ""
 
 #. translators: %s: the error the request returned
-#: admin/class-knowledge-manager.php:8744
+#: admin/class-knowledge-manager.php:8762
 #, php-format
 msgid "the published page could not be read (%s), so the saved content was used"
 msgstr ""
 
 #. translators: %d: HTTP status code
-#: admin/class-knowledge-manager.php:8749
+#: admin/class-knowledge-manager.php:8767
 #, php-format
 msgid "the published page answered HTTP %d, so the saved content was used"
 msgstr ""
 
-#: admin/class-knowledge-manager.php:8761
+#: admin/class-knowledge-manager.php:8779
 msgid "the published page sends visitors to another address, so the saved content was used"
 msgstr ""
 
-#: admin/class-knowledge-manager.php:8765
+#: admin/class-knowledge-manager.php:8783
 msgid "the published page is not an HTML page, so the saved content was used"
 msgstr ""
 
-#: admin/class-knowledge-manager.php:8775
+#: admin/class-knowledge-manager.php:8793
 msgid "the published page has no readable text, so the saved content was used"
 msgstr ""
 
-#: admin/class-knowledge-manager.php:10436
+#: admin/class-knowledge-manager.php:10454
 msgid "Pinecone is switched on but has no API key or host."
 msgstr ""
 
-#: admin/class-knowledge-manager.php:10666
+#: admin/class-knowledge-manager.php:10684
 msgid "a video entry, not an imported page"
 msgstr ""
 
-#: admin/class-knowledge-manager.php:10686
+#: admin/class-knowledge-manager.php:10704
 #, php-format
 msgid "the page could not be fetched (%s)"
 msgstr ""
 
-#: admin/class-knowledge-manager.php:10692
+#: admin/class-knowledge-manager.php:10710
 #, php-format
 msgid "the page is gone (HTTP %d)"
 msgstr ""
 
-#: admin/class-knowledge-manager.php:10719
+#: admin/class-knowledge-manager.php:10737
 msgid "the page has no readable text now"
 msgstr ""
 
-#: admin/class-knowledge-manager.php:10732
+#: admin/class-knowledge-manager.php:10750
 msgid "its source is gone (no post or file on this site has this address)"
 msgstr ""
 
-#: admin/class-knowledge-manager.php:10742
+#: admin/class-knowledge-manager.php:10760
 #, php-format
 msgid "the file could not be read (%s)"
 msgstr ""
 
-#: admin/class-knowledge-manager.php:10752
+#: admin/class-knowledge-manager.php:10770
 msgid "its source is no longer published"
 msgstr ""
 
-#: admin/class-knowledge-manager.php:10785
+#: admin/class-knowledge-manager.php:10803
 msgid "its source has no text now"
 msgstr ""
 
-#: admin/class-knowledge-manager.php:10956
+#: admin/class-knowledge-manager.php:10974
 msgid "its source reads differently now, and not because of these fixes"
 msgstr ""
 
-#: admin/class-knowledge-manager.php:10961
+#: admin/class-knowledge-manager.php:10979
 msgid "(imported by address: no edit date to compare)"
 msgstr ""
 
-#: admin/class-knowledge-manager.php:10978
+#: admin/class-knowledge-manager.php:10996
 msgid "edited since import"
 msgstr ""
 
-#: admin/class-knowledge-manager.php:11163
+#: admin/class-knowledge-manager.php:11181
 msgid "the embedding request failed"
 msgstr ""
 
-#: admin/class-knowledge-manager.php:11177
+#: admin/class-knowledge-manager.php:11195
 msgid "a manual Pinecone entry: open it on the Knowledge screen and save it to repair it"
 msgstr ""
 
-#: admin/class-knowledge-manager.php:11190
+#: admin/class-knowledge-manager.php:11208
 msgid "the entry could not be stored"
 msgstr ""
 
-#: admin/class-knowledge-manager.php:11218
+#: admin/class-knowledge-manager.php:11236
 #, php-format
 msgid "Manual entry %s"
 msgstr ""
 
-#: admin/class-knowledge-manager.php:11532
+#: admin/class-knowledge-manager.php:11550
 msgid "Check the knowledge base first."
 msgstr ""
 
-#: admin/class-knowledge-manager.php:11544
+#: admin/class-knowledge-manager.php:11562
 msgid "Unknown request."
 msgstr ""
 
-#: admin/class-knowledge-manager.php:11748
-#: admin/class-knowledge-manager.php:13248
-#: includes/class-mxchat-admin.php:4636
-#: includes/class-mxchat-admin.php:4880
+#: admin/class-knowledge-manager.php:11766
+#: admin/class-knowledge-manager.php:13266
+#: includes/class-mxchat-admin.php:4637
+#: includes/class-mxchat-admin.php:4881
 #: includes/class-mxchat-unanswered.php:1530
 #: includes/class-mxchat-unanswered.php:1539
 msgid "You do not have sufficient permissions."
 msgstr ""
 
-#: admin/class-knowledge-manager.php:11753
-#: admin/class-knowledge-manager.php:13257
+#: admin/class-knowledge-manager.php:11771
+#: admin/class-knowledge-manager.php:13275
 msgid "Security check failed."
 msgstr ""
 
-#: admin/class-knowledge-manager.php:11760
+#: admin/class-knowledge-manager.php:11778
 msgid "Invalid vector ID."
 msgstr ""
 
-#: admin/class-knowledge-manager.php:11773
+#: admin/class-knowledge-manager.php:11791
 msgid "Pinecone is not properly configured."
 msgstr ""
 
-#: admin/class-knowledge-manager.php:11798
+#: admin/class-knowledge-manager.php:11816
 msgid "Entry deleted successfully from Pinecone."
 msgstr ""
 
-#: admin/class-knowledge-manager.php:11803
+#: admin/class-knowledge-manager.php:11821
 msgid "Failed to delete entry: "
 msgstr ""
 
-#: admin/class-knowledge-manager.php:12474
+#: admin/class-knowledge-manager.php:12492
 msgid "Subscribers & Above"
 msgstr ""
 
-#: admin/class-knowledge-manager.php:12475
+#: admin/class-knowledge-manager.php:12493
 msgid "Contributors & Above"
 msgstr ""
 
-#: admin/class-knowledge-manager.php:12476
+#: admin/class-knowledge-manager.php:12494
 msgid "Authors & Above"
 msgstr ""
 
-#: admin/class-knowledge-manager.php:12477
+#: admin/class-knowledge-manager.php:12495
 msgid "Editors & Above"
 msgstr ""
 
-#: admin/class-knowledge-manager.php:12478
+#: admin/class-knowledge-manager.php:12496
 msgid "Administrators Only"
 msgstr ""
 
-#: admin/class-knowledge-manager.php:12482
+#: admin/class-knowledge-manager.php:12500
 #: includes/admin-knowledge-page.php:1934
 msgid "Public (Everyone)"
 msgstr ""
 
-#: admin/class-knowledge-manager.php:12483
+#: admin/class-knowledge-manager.php:12501
 #: includes/admin-knowledge-page.php:1935
 msgid "Logged In Users"
 msgstr ""
 
-#: admin/class-knowledge-manager.php:14164
-#: admin/class-knowledge-manager.php:14277
+#: admin/class-knowledge-manager.php:14182
+#: admin/class-knowledge-manager.php:14295
 msgid "The PDF file is no longer on the server. Upload it again."
 msgstr ""
 
 #. translators: %s: PHP memory limit, such as 128M
-#: admin/class-knowledge-manager.php:14991
+#: admin/class-knowledge-manager.php:15009
 #, php-format
 msgid "the server ran out of memory (limit %s)"
 msgstr ""
 
 #. translators: %s: PHP memory limit, such as 128M
-#: admin/class-knowledge-manager.php:14991
+#: admin/class-knowledge-manager.php:15009
 msgid "the server ran out of memory"
 msgstr ""
 
 #. translators: %s: PHP time limit in seconds
-#: admin/class-knowledge-manager.php:14994
+#: admin/class-knowledge-manager.php:15012
 #, php-format
 msgid "the server stopped the request at its time limit (%s s)"
 msgstr ""
 
 #. translators: %s: error message
-#: admin/class-knowledge-manager.php:14997
+#: admin/class-knowledge-manager.php:15015
 #, php-format
 msgid "the server stopped with an error: %s"
 msgstr ""
 
 #. translators: %s: error message
-#: admin/class-knowledge-manager.php:14997
-msgid "the server stopped with an error"
-msgstr ""
-
-#. translators: %s: number of seconds
-#: admin/class-knowledge-manager.php:15000
-#, php-format
-msgid "the server cut the request off after %s s"
-msgstr ""
-
-#. translators: 1: number of seconds, 2: HTTP status code
-#: admin/class-knowledge-manager.php:15003
-#, php-format
-msgid "the server dropped the request after %1$s s (HTTP %2$s)"
-msgstr ""
-
-#. translators: %s: HTTP status code
-#: admin/class-knowledge-manager.php:15006
-#, php-format
-msgid "the server was too busy to take the request (HTTP %s)"
-msgstr ""
-
-#. translators: %s: HTTP status code
-#: admin/class-knowledge-manager.php:15009
-#, php-format
-msgid "the server refused the request (HTTP %s)"
-msgstr ""
-
-#. translators: %s: HTTP status code
-#: admin/class-knowledge-manager.php:15012
-#, php-format
-msgid "the server stopped with an error (HTTP %s)"
-msgstr ""
-
-#. translators: %s: number of seconds
 #: admin/class-knowledge-manager.php:15015
-#, php-format
-msgid "the connection was lost after %s s"
+msgid "the server stopped with an error"
 msgstr ""
 
 #. translators: %s: number of seconds
 #: admin/class-knowledge-manager.php:15018
 #, php-format
+msgid "the server cut the request off after %s s"
+msgstr ""
+
+#. translators: 1: number of seconds, 2: HTTP status code
+#: admin/class-knowledge-manager.php:15021
+#, php-format
+msgid "the server dropped the request after %1$s s (HTTP %2$s)"
+msgstr ""
+
+#. translators: %s: HTTP status code
+#: admin/class-knowledge-manager.php:15024
+#, php-format
+msgid "the server was too busy to take the request (HTTP %s)"
+msgstr ""
+
+#. translators: %s: HTTP status code
+#: admin/class-knowledge-manager.php:15027
+#, php-format
+msgid "the server refused the request (HTTP %s)"
+msgstr ""
+
+#. translators: %s: HTTP status code
+#: admin/class-knowledge-manager.php:15030
+#, php-format
+msgid "the server stopped with an error (HTTP %s)"
+msgstr ""
+
+#. translators: %s: number of seconds
+#: admin/class-knowledge-manager.php:15033
+#, php-format
+msgid "the connection was lost after %s s"
+msgstr ""
+
+#. translators: %s: number of seconds
+#: admin/class-knowledge-manager.php:15036
+#, php-format
 msgid "no answer from the server for %s s"
 msgstr ""
 
-#: admin/class-knowledge-manager.php:15020
+#: admin/class-knowledge-manager.php:15038
 msgid "the answer from the server could not be read"
 msgstr ""
 
-#: admin/class-knowledge-manager.php:15022
+#: admin/class-knowledge-manager.php:15040
 msgid "the request ended before it was finished"
 msgstr ""
 
 #. translators: 1: page or pages, 2: why the request did not finish, 3: how many requests
-#: admin/class-knowledge-manager.php:15166
+#: admin/class-knowledge-manager.php:15184
 #, php-format
 msgid "%1$s: %2$s, %3$d request"
 msgid_plural "%1$s: %2$s, %3$d requests"
@@ -1278,13 +1278,13 @@ msgstr[0] ""
 msgstr[1] ""
 
 #. translators: 1: page, pages or URLs, 2: why the request did not finish
-#: admin/class-knowledge-manager.php:15168
+#: admin/class-knowledge-manager.php:15186
 #, php-format
 msgid "%1$s: %2$s"
 msgstr ""
 
 #. translators: %d: number of requests
-#: admin/class-knowledge-manager.php:15173
+#: admin/class-knowledge-manager.php:15191
 #, php-format
 msgid "%d request did not finish"
 msgid_plural "%d requests did not finish"
@@ -1292,7 +1292,7 @@ msgstr[0] ""
 msgstr[1] ""
 
 #. translators: %d: number of URLs
-#: admin/class-knowledge-manager.php:15183
+#: admin/class-knowledge-manager.php:15201
 #, php-format
 msgid "%d URL"
 msgid_plural "%d URLs"
@@ -1300,88 +1300,88 @@ msgstr[0] ""
 msgstr[1] ""
 
 #. translators: %s: page number
-#: admin/class-knowledge-manager.php:15191
+#: admin/class-knowledge-manager.php:15209
 #, php-format
 msgid "Page %s"
 msgstr ""
 
 #. translators: %s: chunk number
-#: admin/class-knowledge-manager.php:15191
+#: admin/class-knowledge-manager.php:15209
 #, php-format
 msgid "Chunk %s"
 msgstr ""
 
 #. translators: 1: list of page numbers, 2: how many more
-#: admin/class-knowledge-manager.php:15195
+#: admin/class-knowledge-manager.php:15213
 #, php-format
 msgid "Pages %1$s and %2$d more"
 msgstr ""
 
 #. translators: 1: list of chunk numbers, 2: how many more
-#: admin/class-knowledge-manager.php:15195
+#: admin/class-knowledge-manager.php:15213
 #, php-format
 msgid "Chunks %1$s and %2$d more"
 msgstr ""
 
 #. translators: %s: list of page numbers
-#: admin/class-knowledge-manager.php:15198
+#: admin/class-knowledge-manager.php:15216
 #, php-format
 msgid "Pages %s"
 msgstr ""
 
 #. translators: %s: list of chunk numbers
-#: admin/class-knowledge-manager.php:15198
+#: admin/class-knowledge-manager.php:15216
 #, php-format
 msgid "Chunks %s"
 msgstr ""
 
 #. translators: 1: current memory_limit, 2: current max_execution_time in seconds
-#: admin/class-knowledge-manager.php:15208
+#: admin/class-knowledge-manager.php:15226
 #, php-format
 msgid "If this keeps happening, ask your host to raise two PHP settings: memory_limit (now %1$s) and max_execution_time (now %2$d)."
 msgstr ""
 
 #. translators: %s: current memory_limit
-#: admin/class-knowledge-manager.php:15212
+#: admin/class-knowledge-manager.php:15230
 #, php-format
 msgid "If this keeps happening, ask your host to raise the PHP setting memory_limit (now %s)."
 msgstr ""
 
 #. translators: %d: current max_execution_time in seconds
-#: admin/class-knowledge-manager.php:15216
+#: admin/class-knowledge-manager.php:15234
 #, php-format
 msgid "If this keeps happening, ask your host to raise the PHP setting max_execution_time (now %d)."
 msgstr ""
 
 #. translators: %s: HTTP status, such as "HTTP 503"
-#: admin/class-knowledge-manager.php:15228
+#: admin/class-knowledge-manager.php:15246
 #, php-format
 msgid "The server is not answering (%s). Trying again shortly."
 msgstr ""
 
 #. translators: %s: HTTP status, such as "HTTP 503"
-#: admin/class-knowledge-manager.php:15230
+#: admin/class-knowledge-manager.php:15248
 #, php-format
 msgid "The server is not answering (%s). The import is paused: reload this page to go on with it."
 msgstr ""
 
-#: admin/class-knowledge-manager.php:15231
+#: admin/class-knowledge-manager.php:15249
 msgid "The answer from the server could not be read. Trying again shortly."
 msgstr ""
 
-#: admin/class-knowledge-manager.php:15232
+#: admin/class-knowledge-manager.php:15250
 msgid "The answers from the server could not be read. The import is paused: reload this page to go on with it."
 msgstr ""
 
-#: admin/class-knowledge-manager.php:15233
+#: admin/class-knowledge-manager.php:15251
 msgid "no connection"
 msgstr ""
 
-#: admin/class-knowledge-manager.php:15274
+#: admin/class-knowledge-manager.php:15292
 msgid "The document could not be split into chunks."
 msgstr ""
 
-#: admin/class-knowledge-manager.php:15291
+#: admin/class-knowledge-manager.php:15309
 msgid "Failed to add the document to the processing queue."
 msgstr ""
 
@@ -1608,7 +1608,7 @@ msgstr ""
 #: includes/admin-onboarding-page.php:458
 #: includes/admin-onboarding-page.php:486
 #: includes/admin-transcripts-page.php:1131
-#: includes/class-mxchat-admin.php:678
+#: includes/class-mxchat-admin.php:679
 #: includes/class-mxchat-app-settings.php:302
 msgid "Actions"
 msgstr ""
@@ -1711,7 +1711,7 @@ msgstr ""
 #: includes/admin-content-page.php:864
 #: includes/admin-transcripts-page.php:487
 #: includes/admin-transcripts-page.php:781
-#: includes/class-mxchat-admin.php:5364
+#: includes/class-mxchat-admin.php:5365
 msgid "All"
 msgstr ""
 
@@ -1782,7 +1782,7 @@ msgid "Pro"
 msgstr ""
 
 #: includes/admin-actions-page.php:316
-#: includes/class-mxchat-admin.php:5435
+#: includes/class-mxchat-admin.php:5436
 #, php-format
 msgid "Requires %s"
 msgstr ""
@@ -1824,8 +1824,8 @@ msgstr ""
 #: includes/admin-actions-page.php:460
 #: includes/admin-settings-page.php:314
 #: includes/admin-settings-page.php:1401
-#: includes/class-mxchat-admin.php:5498
-#: includes/class-mxchat-admin.php:6984
+#: includes/class-mxchat-admin.php:5499
+#: includes/class-mxchat-admin.php:6985
 msgid "Similarity Threshold"
 msgstr ""
 
@@ -1838,8 +1838,8 @@ msgid "Enabled Bots"
 msgstr ""
 
 #: includes/admin-actions-page.php:388
-#: includes/class-mxchat-admin.php:5230
-#: includes/class-mxchat-admin.php:5530
+#: includes/class-mxchat-admin.php:5231
+#: includes/class-mxchat-admin.php:5531
 #: includes/class-mxchat-elementor-widget.php:128
 #: includes/class-mxchat-meta-box.php:90
 #: includes/class-mxchat-public.php:1173
@@ -1857,9 +1857,9 @@ msgstr ""
 #: includes/admin-settings-page.php:945
 #: includes/admin-transcripts-page.php:683
 #: includes/admin-transcripts-page.php:873
-#: includes/class-mxchat-admin.php:5450
-#: includes/class-mxchat-admin.php:5559
-#: includes/class-mxchat-admin.php:10867
+#: includes/class-mxchat-admin.php:5451
+#: includes/class-mxchat-admin.php:5560
+#: includes/class-mxchat-admin.php:10868
 #: includes/class-mxchat-integrator.php:7710
 #: includes/class-mxchat-unanswered.php:2030
 msgid "Cancel"
@@ -1878,7 +1878,7 @@ msgid "Toggle Enabled"
 msgstr ""
 
 #: includes/admin-actions-page.php:429
-#: includes/class-mxchat-admin.php:5281
+#: includes/class-mxchat-admin.php:5282
 msgid "Edit"
 msgstr ""
 
@@ -1886,7 +1886,7 @@ msgstr ""
 #: includes/admin-actions-page.php:704
 #: includes/admin-transcripts-page.php:684
 #: includes/admin-transcripts-page.php:787
-#: includes/class-mxchat-admin.php:5292
+#: includes/class-mxchat-admin.php:5293
 msgid "Delete"
 msgstr ""
 
@@ -1905,7 +1905,7 @@ msgstr ""
 #: includes/admin-settings-page.php:41
 #: includes/admin-transcripts-page.php:88
 #: includes/admin-transcripts-page.php:178
-#: includes/class-mxchat-admin.php:647
+#: includes/class-mxchat-admin.php:648
 msgid "Settings"
 msgstr ""
 
@@ -2468,8 +2468,8 @@ msgstr ""
 #: includes/admin-content-page.php:506
 #: includes/admin-knowledge-page.php:1301
 #: includes/admin-onboarding-page.php:459
-#: includes/class-mxchat-admin.php:687
 #: includes/class-mxchat-admin.php:688
+#: includes/class-mxchat-admin.php:689
 msgid "Content"
 msgstr ""
 
@@ -2591,21 +2591,21 @@ msgid "Post Title"
 msgstr ""
 
 #: includes/admin-content-page.php:272
-#: includes/class-mxchat-admin.php:7968
-#: includes/class-mxchat-admin.php:7981
-#: includes/class-mxchat-admin.php:7993
-#: includes/class-mxchat-admin.php:8006
-#: includes/class-mxchat-admin.php:8019
-#: includes/class-mxchat-admin.php:8033
-#: includes/class-mxchat-admin.php:8237
-#: includes/class-mxchat-admin.php:8252
-#: includes/class-mxchat-admin.php:9604
-#: includes/class-mxchat-admin.php:9978
-#: includes/class-mxchat-admin.php:9987
-#: includes/class-mxchat-admin.php:9996
-#: includes/class-mxchat-admin.php:10135
-#: includes/class-mxchat-admin.php:10205
-#: includes/class-mxchat-admin.php:10282
+#: includes/class-mxchat-admin.php:7969
+#: includes/class-mxchat-admin.php:7982
+#: includes/class-mxchat-admin.php:7994
+#: includes/class-mxchat-admin.php:8007
+#: includes/class-mxchat-admin.php:8020
+#: includes/class-mxchat-admin.php:8034
+#: includes/class-mxchat-admin.php:8238
+#: includes/class-mxchat-admin.php:8253
+#: includes/class-mxchat-admin.php:9605
+#: includes/class-mxchat-admin.php:9979
+#: includes/class-mxchat-admin.php:9988
+#: includes/class-mxchat-admin.php:9997
+#: includes/class-mxchat-admin.php:10136
+#: includes/class-mxchat-admin.php:10206
+#: includes/class-mxchat-admin.php:10283
 #: includes/class-mxchat-unanswered.php:2137
 msgid "Show"
 msgstr ""
@@ -2619,7 +2619,7 @@ msgid "Template Mode"
 msgstr ""
 
 #: includes/admin-content-page.php:279
-#: includes/class-mxchat-admin.php:9642
+#: includes/class-mxchat-admin.php:9643
 msgid "Off"
 msgstr ""
 
@@ -2748,7 +2748,7 @@ msgstr ""
 
 #: includes/admin-content-page.php:447
 #: includes/admin-knowledge-page.php:2786
-#: includes/class-mxchat-admin.php:8496
+#: includes/class-mxchat-admin.php:8497
 #: includes/class-mxchat-public.php:415
 #: includes/class-mxchat-public.php:420
 #: includes/class-mxchat-public.php:669
@@ -2802,20 +2802,20 @@ msgid "Image Model"
 msgstr ""
 
 #: includes/admin-content-page.php:591
-#: includes/class-mxchat-model-catalog.php:959
+#: includes/class-mxchat-model-catalog.php:966
 msgid "xAI"
 msgstr ""
 
 #: includes/admin-content-page.php:591
-#: includes/class-mxchat-model-catalog.php:967
+#: includes/class-mxchat-model-catalog.php:974
 msgid "Google"
 msgstr ""
 
 #: includes/admin-content-page.php:591
 #: includes/class-mxchat-editor-assistant-stream.php:123
 #: includes/class-mxchat-model-catalog.php:176
-#: includes/class-mxchat-model-catalog.php:442
-#: includes/class-mxchat-model-catalog.php:945
+#: includes/class-mxchat-model-catalog.php:449
+#: includes/class-mxchat-model-catalog.php:952
 msgid "OpenAI"
 msgstr ""
 
@@ -3483,7 +3483,7 @@ msgid "Refresh Entries"
 msgstr ""
 
 #: includes/admin-knowledge-page.php:1298
-#: includes/class-mxchat-admin.php:10865
+#: includes/class-mxchat-admin.php:10866
 msgid "Select All"
 msgstr ""
 
@@ -4182,7 +4182,7 @@ msgid "Save & Re-embed"
 msgstr ""
 
 #: includes/admin-knowledge-page.php:2751
-#: includes/class-mxchat-admin.php:10635
+#: includes/class-mxchat-admin.php:10636
 #: includes/class-mxchat-unanswered.php:2029
 msgid "Saving..."
 msgstr ""
@@ -4286,28 +4286,28 @@ msgstr ""
 
 #: includes/admin-onboarding-page.php:454
 #: includes/admin-onboarding-page.php:541
-#: includes/class-mxchat-admin.php:626
-#: includes/class-mxchat-admin.php:637
+#: includes/class-mxchat-admin.php:627
+#: includes/class-mxchat-admin.php:638
 msgid "Onboarding"
 msgstr ""
 
 #: includes/admin-onboarding-page.php:456
 #: includes/admin-onboarding-page.php:485
-#: includes/class-mxchat-admin.php:657
+#: includes/class-mxchat-admin.php:658
 msgid "Knowledge"
 msgstr ""
 
 #: includes/admin-onboarding-page.php:457
 #: includes/admin-transcripts-page.php:53
-#: includes/class-mxchat-admin.php:669
+#: includes/class-mxchat-admin.php:670
 msgid "Transcripts"
 msgstr ""
 
 #: includes/admin-onboarding-page.php:461
 #: includes/admin-pro-page.php:73
 #: includes/admin-pro-page.php:185
-#: includes/class-mxchat-admin.php:704
 #: includes/class-mxchat-admin.php:705
+#: includes/class-mxchat-admin.php:706
 msgid "Pro & Extensions"
 msgstr ""
 
@@ -4506,7 +4506,7 @@ msgid "Optional — leave blank to use sensible defaults. You can refine this la
 msgstr ""
 
 #: includes/admin-onboarding-page.php:676
-#: includes/class-mxchat-admin.php:8434
+#: includes/class-mxchat-admin.php:8435
 msgid "View Sample Instructions"
 msgstr ""
 
@@ -4687,7 +4687,7 @@ msgid "Hide the setup guide from the menu — reopen it any time under Settings 
 msgstr ""
 
 #: includes/admin-onboarding-page.php:970
-#: includes/class-mxchat-admin.php:8456
+#: includes/class-mxchat-admin.php:8457
 msgid "Sample AI Instructions"
 msgstr ""
 
@@ -4917,8 +4917,8 @@ msgstr ""
 #: includes/admin-settings-page.php:65
 #: includes/admin-settings-page.php:152
 #: includes/admin-settings-page.php:633
-#: includes/class-mxchat-admin.php:6886
-#: includes/class-mxchat-admin.php:8344
+#: includes/class-mxchat-admin.php:6887
+#: includes/class-mxchat-admin.php:8345
 msgid "API Keys"
 msgstr ""
 
@@ -4953,7 +4953,7 @@ msgstr ""
 #: includes/admin-settings-page.php:88
 #: includes/admin-settings-page.php:191
 #: includes/admin-settings-page.php:1011
-#: includes/class-mxchat-admin.php:9883
+#: includes/class-mxchat-admin.php:9884
 #: includes/class-mxchat-app-settings.php:250
 msgid "Slack"
 msgstr ""
@@ -4961,7 +4961,7 @@ msgstr ""
 #: includes/admin-settings-page.php:89
 #: includes/admin-settings-page.php:192
 #: includes/admin-settings-page.php:1083
-#: includes/class-mxchat-admin.php:9884
+#: includes/class-mxchat-admin.php:9885
 #: includes/class-mxchat-app-settings.php:251
 msgid "Telegram"
 msgstr ""
@@ -4969,7 +4969,7 @@ msgstr ""
 #: includes/admin-settings-page.php:90
 #: includes/admin-settings-page.php:193
 #: includes/admin-settings-page.php:1163
-#: includes/class-mxchat-admin.php:9885
+#: includes/class-mxchat-admin.php:9886
 #: includes/class-mxchat-app-settings.php:252
 msgid "Webhook"
 msgstr ""
@@ -4989,7 +4989,7 @@ msgid "Configure the AI models your chatbot will use for conversations and embed
 msgstr ""
 
 #: includes/admin-settings-page.php:273
-#: includes/class-mxchat-admin.php:7070
+#: includes/class-mxchat-admin.php:7071
 msgid "Chat Model"
 msgstr ""
 
@@ -4998,7 +4998,7 @@ msgid "Select the AI model your chatbot will use for conversations."
 msgstr ""
 
 #: includes/admin-settings-page.php:278
-#: includes/class-mxchat-admin.php:7078
+#: includes/class-mxchat-admin.php:7079
 msgid "Embedding Model"
 msgstr ""
 
@@ -5007,7 +5007,7 @@ msgid "Vector embedding model for knowledge base matching. Changing models requi
 msgstr ""
 
 #: includes/admin-settings-page.php:283
-#: includes/class-mxchat-admin.php:7057
+#: includes/class-mxchat-admin.php:7058
 msgid "Enable Streaming"
 msgstr ""
 
@@ -5028,7 +5028,7 @@ msgid "Control how your AI chatbot responds and processes queries."
 msgstr ""
 
 #: includes/admin-settings-page.php:309
-#: includes/class-mxchat-admin.php:7086
+#: includes/class-mxchat-admin.php:7087
 msgid "AI Instructions (Behavior)"
 msgstr ""
 
@@ -5041,7 +5041,7 @@ msgid "Adjust threshold for content matching. Lower values = more matches, highe
 msgstr ""
 
 #: includes/admin-settings-page.php:319
-#: includes/class-mxchat-admin.php:6993
+#: includes/class-mxchat-admin.php:6994
 msgid "RAG Sources Limit"
 msgstr ""
 
@@ -5050,7 +5050,7 @@ msgid "Number of knowledge base sources (pages/documents) to include in AI conte
 msgstr ""
 
 #: includes/admin-settings-page.php:324
-#: includes/class-mxchat-admin.php:7002
+#: includes/class-mxchat-admin.php:7003
 msgid "RAG Chunks Limit"
 msgstr ""
 
@@ -5069,7 +5069,7 @@ msgid "Knowledge, Chunking & Retrieval"
 msgstr ""
 
 #: includes/admin-settings-page.php:342
-#: includes/class-mxchat-admin.php:7018
+#: includes/class-mxchat-admin.php:7019
 msgid "Contextual Awareness"
 msgstr ""
 
@@ -5078,7 +5078,7 @@ msgid "Allow the chatbot to understand and reference the current page content fo
 msgstr ""
 
 #: includes/admin-settings-page.php:347
-#: includes/class-mxchat-admin.php:7026
+#: includes/class-mxchat-admin.php:7027
 msgid "Citation Links"
 msgstr ""
 
@@ -5087,7 +5087,7 @@ msgid "Allow the AI to include citation links from your knowledge database in re
 msgstr ""
 
 #: includes/admin-settings-page.php:353
-#: includes/class-mxchat-admin.php:7036
+#: includes/class-mxchat-admin.php:7037
 msgid "Strip Unapproved Links"
 msgstr ""
 
@@ -5096,7 +5096,7 @@ msgid "Remove links the AI invents from its answers, even when Citation Links is
 msgstr ""
 
 #: includes/admin-settings-page.php:362
-#: includes/class-mxchat-admin.php:7045
+#: includes/class-mxchat-admin.php:7046
 msgid "Satisfaction Rating Prompt"
 msgstr ""
 
@@ -5117,7 +5117,7 @@ msgid "Visibility"
 msgstr ""
 
 #: includes/admin-settings-page.php:393
-#: includes/class-mxchat-admin.php:7010
+#: includes/class-mxchat-admin.php:7011
 msgid "Auto-Display Chatbot"
 msgstr ""
 
@@ -5142,7 +5142,7 @@ msgid "Keep chat history when users navigate or return within 24 hours."
 msgstr ""
 
 #: includes/admin-settings-page.php:408
-#: includes/class-mxchat-admin.php:7207
+#: includes/class-mxchat-admin.php:7208
 msgid "Show Download Transcript Button"
 msgstr ""
 
@@ -5151,7 +5151,7 @@ msgid "Show the \"Download Transcript\" item in the chat window menu."
 msgstr ""
 
 #: includes/admin-settings-page.php:414
-#: includes/class-mxchat-admin.php:7215
+#: includes/class-mxchat-admin.php:7216
 msgid "Show Start-New-Chat Button"
 msgstr ""
 
@@ -5160,7 +5160,7 @@ msgid "Show a \"Start new chat\" item in the chat window menu that clears the cu
 msgstr ""
 
 #: includes/admin-settings-page.php:418
-#: includes/class-mxchat-admin.php:7223
+#: includes/class-mxchat-admin.php:7224
 msgid "Start-New-Chat Button Label"
 msgstr ""
 
@@ -5173,7 +5173,7 @@ msgid "Text & Labels"
 msgstr ""
 
 #: includes/admin-settings-page.php:435
-#: includes/class-mxchat-admin.php:7095
+#: includes/class-mxchat-admin.php:7096
 msgid "Top Bar Title"
 msgstr ""
 
@@ -5182,7 +5182,7 @@ msgid "Title text shown in the chatbot header."
 msgstr ""
 
 #: includes/admin-settings-page.php:440
-#: includes/class-mxchat-admin.php:7103
+#: includes/class-mxchat-admin.php:7104
 msgid "AI Agent Text"
 msgstr ""
 
@@ -5191,7 +5191,7 @@ msgid "Text shown for AI agents in the status indicator."
 msgstr ""
 
 #: includes/admin-settings-page.php:445
-#: includes/class-mxchat-admin.php:7151
+#: includes/class-mxchat-admin.php:7152
 msgid "Introductory Message"
 msgstr ""
 
@@ -5216,7 +5216,7 @@ msgid "Cap how many characters a visitor can type or paste into a single message
 msgstr ""
 
 #: includes/admin-settings-page.php:460
-#: includes/class-mxchat-admin.php:7167
+#: includes/class-mxchat-admin.php:7168
 msgid "Chat Teaser Pop-up"
 msgstr ""
 
@@ -5265,7 +5265,7 @@ msgid "Also require users to enter their name with email."
 msgstr ""
 
 #: includes/admin-settings-page.php:507
-#: includes/class-mxchat-admin.php:7143
+#: includes/class-mxchat-admin.php:7144
 msgid "Name Field Placeholder"
 msgstr ""
 
@@ -5338,17 +5338,17 @@ msgid "Pre-defined questions displayed above the chat input to help users get st
 msgstr ""
 
 #: includes/admin-settings-page.php:575
-#: includes/class-mxchat-admin.php:7231
+#: includes/class-mxchat-admin.php:7232
 msgid "Quick Question 1"
 msgstr ""
 
 #: includes/admin-settings-page.php:580
-#: includes/class-mxchat-admin.php:7239
+#: includes/class-mxchat-admin.php:7240
 msgid "Quick Question 2"
 msgstr ""
 
 #: includes/admin-settings-page.php:585
-#: includes/class-mxchat-admin.php:7247
+#: includes/class-mxchat-admin.php:7248
 msgid "Quick Question 3"
 msgstr ""
 
@@ -5615,7 +5615,7 @@ msgid "documentation page"
 msgstr ""
 
 #: includes/admin-settings-page.php:1037
-#: includes/class-mxchat-admin.php:8195
+#: includes/class-mxchat-admin.php:8196
 msgid "Test Connection"
 msgstr ""
 
@@ -5834,7 +5834,7 @@ msgid "Leverage Brave Search for improved query understanding."
 msgstr ""
 
 #: includes/admin-settings-page.php:1340
-#: includes/class-mxchat-admin.php:6557
+#: includes/class-mxchat-admin.php:6558
 msgid "Loops Email Capture"
 msgstr ""
 
@@ -5929,27 +5929,27 @@ msgid "Debug panel ready - send a message to begin..."
 msgstr ""
 
 #: includes/admin-settings-page.php:1547
-#: includes/class-mxchat-admin.php:7832
+#: includes/class-mxchat-admin.php:7833
 msgid "Per Hour"
 msgstr ""
 
 #: includes/admin-settings-page.php:1548
-#: includes/class-mxchat-admin.php:7833
+#: includes/class-mxchat-admin.php:7834
 msgid "Per Day"
 msgstr ""
 
 #: includes/admin-settings-page.php:1549
-#: includes/class-mxchat-admin.php:7834
+#: includes/class-mxchat-admin.php:7835
 msgid "Per Week"
 msgstr ""
 
 #: includes/admin-settings-page.php:1550
-#: includes/class-mxchat-admin.php:7835
+#: includes/class-mxchat-admin.php:7836
 msgid "Per Month"
 msgstr ""
 
 #: includes/admin-settings-page.php:1554
-#: includes/class-mxchat-admin.php:7840
+#: includes/class-mxchat-admin.php:7841
 msgid "Logged Out Users"
 msgstr ""
 
@@ -6000,8 +6000,8 @@ msgid "Unlimited — no cap. Usage tracking applies only when a numeric limit is
 msgstr ""
 
 #: includes/admin-settings-page.php:1697
-#: includes/class-mxchat-admin.php:488
-#: includes/class-mxchat-admin.php:7866
+#: includes/class-mxchat-admin.php:489
+#: includes/class-mxchat-admin.php:7867
 #: includes/class-mxchat-integrator.php:17698
 #: includes/class-mxchat-public.php:308
 msgid "Rate limit exceeded. Please try again later."
@@ -6358,7 +6358,7 @@ msgid "With conversation"
 msgstr ""
 
 #: includes/admin-transcripts-page.php:823
-#: includes/class-mxchat-admin.php:2754
+#: includes/class-mxchat-admin.php:2755
 msgid "Chat deleted"
 msgstr ""
 
@@ -6408,7 +6408,7 @@ msgid "Email Notifications"
 msgstr ""
 
 #: includes/admin-transcripts-page.php:919
-#: includes/class-mxchat-admin.php:7701
+#: includes/class-mxchat-admin.php:7702
 msgid "Enable Chat Notifications"
 msgstr ""
 
@@ -6430,7 +6430,7 @@ msgid "Auto-Email Transcript"
 msgstr ""
 
 #: includes/admin-transcripts-page.php:962
-#: includes/class-mxchat-admin.php:7733
+#: includes/class-mxchat-admin.php:7734
 msgid "Auto-Email Full Transcript"
 msgstr ""
 
@@ -6443,19 +6443,19 @@ msgid "Send Transcript After"
 msgstr ""
 
 #: includes/admin-transcripts-page.php:972
-#: includes/class-mxchat-admin.php:1627
+#: includes/class-mxchat-admin.php:1628
 #: includes/class-mxchat-app-settings.php:282
 msgid "15 minutes"
 msgstr ""
 
 #: includes/admin-transcripts-page.php:973
-#: includes/class-mxchat-admin.php:1630
+#: includes/class-mxchat-admin.php:1631
 #: includes/class-mxchat-app-settings.php:283
 msgid "30 minutes"
 msgstr ""
 
 #: includes/admin-transcripts-page.php:974
-#: includes/class-mxchat-admin.php:1633
+#: includes/class-mxchat-admin.php:1634
 #: includes/class-mxchat-app-settings.php:284
 msgid "1 hour"
 msgstr ""
@@ -6469,7 +6469,7 @@ msgid "Transcript Management"
 msgstr ""
 
 #: includes/admin-transcripts-page.php:1009
-#: includes/class-mxchat-admin.php:7717
+#: includes/class-mxchat-admin.php:7718
 msgid "Auto-Delete Old Transcripts"
 msgstr ""
 
@@ -6479,17 +6479,17 @@ msgid "Never (Keep All)"
 msgstr ""
 
 #: includes/admin-transcripts-page.php:1014
-#: includes/class-mxchat-admin.php:1560
+#: includes/class-mxchat-admin.php:1561
 msgid "After 1 Week"
 msgstr ""
 
 #: includes/admin-transcripts-page.php:1015
-#: includes/class-mxchat-admin.php:1563
+#: includes/class-mxchat-admin.php:1564
 msgid "After 2 Weeks"
 msgstr ""
 
 #: includes/admin-transcripts-page.php:1016
-#: includes/class-mxchat-admin.php:1566
+#: includes/class-mxchat-admin.php:1567
 msgid "After 1 Month"
 msgstr ""
 
@@ -6514,7 +6514,7 @@ msgid "Next cleanup: not currently scheduled."
 msgstr ""
 
 #: includes/admin-transcripts-page.php:1055
-#: includes/class-mxchat-admin.php:7725
+#: includes/class-mxchat-admin.php:7726
 msgid "Custom Retention (Days)"
 msgstr ""
 
@@ -6572,7 +6572,7 @@ msgstr ""
 
 #: includes/class-mxchat-addons.php:24
 #: includes/class-mxchat-app-addons.php:206
-#: mxchat-basic.php:1502
+#: mxchat-basic.php:1506
 msgid "AI Search"
 msgstr ""
 
@@ -7177,7 +7177,7 @@ msgid "Guide customers to purchase"
 msgstr ""
 
 #: includes/class-mxchat-addons.php:464
-#: includes/class-mxchat-admin.php:6671
+#: includes/class-mxchat-admin.php:6672
 msgid "Order History"
 msgstr ""
 
@@ -7366,394 +7366,394 @@ msgstr ""
 msgid "Go to Knowledge Tab"
 msgstr ""
 
-#: includes/class-mxchat-admin.php:222
+#: includes/class-mxchat-admin.php:223
 msgid "MxChat: Telegram is sending replies your site is rejecting"
 msgstr ""
 
 #. translators: 1: number of rejected webhook requests, 2: local date and time of the most recent one
-#: includes/class-mxchat-admin.php:227
+#: includes/class-mxchat-admin.php:228
 #, php-format
 msgid "%1$s incoming webhook request has been rejected (most recently %2$s), so agent replies from Telegram are not reaching your visitors."
 msgid_plural "%1$s incoming webhook requests have been rejected (most recently %2$s), so agent replies from Telegram are not reaching your visitors."
 msgstr[0] ""
 msgstr[1] ""
 
-#: includes/class-mxchat-admin.php:236
-#: includes/class-mxchat-admin.php:10007
-#: includes/class-mxchat-admin.php:10159
-#: includes/class-mxchat-admin.php:10182
+#: includes/class-mxchat-admin.php:237
+#: includes/class-mxchat-admin.php:10008
+#: includes/class-mxchat-admin.php:10160
+#: includes/class-mxchat-admin.php:10183
 msgid "unknown time"
 msgstr ""
 
-#: includes/class-mxchat-admin.php:242
-#: includes/class-mxchat-admin.php:252
+#: includes/class-mxchat-admin.php:243
+#: includes/class-mxchat-admin.php:253
 msgid "Open Telegram settings"
 msgstr ""
 
-#: includes/class-mxchat-admin.php:247
+#: includes/class-mxchat-admin.php:248
 msgid "MxChat: Telegram webhook is running without a secret token"
 msgstr ""
 
-#: includes/class-mxchat-admin.php:249
+#: includes/class-mxchat-admin.php:250
 msgid "Your Telegram integration is active but no webhook secret is configured. Requests are currently verified only by origin IP. For full protection, set a webhook secret token in the Telegram settings and re-register your webhook."
 msgstr ""
 
-#: includes/class-mxchat-admin.php:286
+#: includes/class-mxchat-admin.php:287
 msgid "Requests are arriving from an address outside Telegram's published ranges, which is normal behind Cloudflare or a reverse proxy. Set a webhook secret in the Telegram settings and re-register your webhook."
 msgstr ""
 
-#: includes/class-mxchat-admin.php:288
+#: includes/class-mxchat-admin.php:289
 msgid "Your webhook was registered without the secret. Open the Register Webhook URL link on the Telegram settings tab again — it now includes the secret token."
 msgstr ""
 
-#: includes/class-mxchat-admin.php:290
+#: includes/class-mxchat-admin.php:291
 msgid "The secret Telegram is sending does not match the one saved here. Save your settings, then re-register the webhook using the link on the Telegram settings tab."
 msgstr ""
 
-#: includes/class-mxchat-admin.php:292
+#: includes/class-mxchat-admin.php:293
 msgid "Re-register your webhook from the Telegram settings tab."
 msgstr ""
 
-#: includes/class-mxchat-admin.php:401
+#: includes/class-mxchat-admin.php:402
 msgid "MxChat: Embedding model mismatch detected"
 msgstr ""
 
 #. translators: 1: previously-used model name, 2: currently-selected model name
-#: includes/class-mxchat-admin.php:406
+#: includes/class-mxchat-admin.php:407
 #, php-format
 msgid "Your knowledge base and actions were embedded with %1$s, but %2$s is now selected. Similarity matching will return inaccurate or empty results until you delete all existing embeddings and re-embed your content with the new model."
 msgstr ""
 
-#: includes/class-mxchat-admin.php:414
+#: includes/class-mxchat-admin.php:415
 msgid "Dimension mismatch:"
 msgstr ""
 
 #. translators: 1: old dim count, 2: new dim count
-#: includes/class-mxchat-admin.php:418
+#: includes/class-mxchat-admin.php:419
 #, php-format
 msgid "Existing vectors are %1$d-dimensional but the new model produces %2$d-dimensional vectors. If you use Pinecone, your index will reject queries entirely until re-embedded."
 msgstr ""
 
-#: includes/class-mxchat-admin.php:426
+#: includes/class-mxchat-admin.php:427
 msgid "To fix this:"
 msgstr ""
 
-#: includes/class-mxchat-admin.php:427
+#: includes/class-mxchat-admin.php:428
 msgid "Delete all knowledge base entries"
 msgstr ""
 
-#: includes/class-mxchat-admin.php:428
+#: includes/class-mxchat-admin.php:429
 msgid "Delete all actions"
 msgstr ""
 
-#: includes/class-mxchat-admin.php:429
+#: includes/class-mxchat-admin.php:430
 msgid "then re-import / re-add them with the new model selected."
 msgstr ""
 
-#: includes/class-mxchat-admin.php:490
+#: includes/class-mxchat-admin.php:491
 msgid ""
 "<h2>Welcome to Our Chat!</h2>\n"
 "<p>Let's get started. Enter your email to begin chatting with us.</p>"
 msgstr ""
 
-#: includes/class-mxchat-admin.php:491
+#: includes/class-mxchat-admin.php:492
 #: includes/class-mxchat-public.php:466
 msgid "Start Chat"
 msgstr ""
 
-#: includes/class-mxchat-admin.php:493
-#: includes/class-mxchat-admin.php:8900
+#: includes/class-mxchat-admin.php:494
+#: includes/class-mxchat-admin.php:8901
 #: includes/class-mxchat-public.php:335
 msgid "Enter your name"
 msgstr ""
 
-#: includes/class-mxchat-admin.php:495
-#: includes/class-mxchat-admin.php:8925
+#: includes/class-mxchat-admin.php:496
+#: includes/class-mxchat-admin.php:8926
 #: includes/class-mxchat-integrator.php:2047
 #: includes/class-mxchat-public.php:369
 msgid "I agree to the Privacy Policy."
 msgstr ""
 
-#: includes/class-mxchat-admin.php:502
-#: includes/class-mxchat-admin.php:8989
+#: includes/class-mxchat-admin.php:503
+#: includes/class-mxchat-admin.php:8990
 #: includes/class-mxchat-public.php:293
 msgid "Hello! How can I assist you today?"
 msgstr ""
 
-#: includes/class-mxchat-admin.php:503
+#: includes/class-mxchat-admin.php:504
 #: includes/class-mxchat-public.php:323
 msgid "AI Agent"
 msgstr ""
 
-#: includes/class-mxchat-admin.php:504
-#: includes/class-mxchat-admin.php:9007
-#: includes/class-mxchat-admin.php:9014
+#: includes/class-mxchat-admin.php:505
+#: includes/class-mxchat-admin.php:9008
+#: includes/class-mxchat-admin.php:9015
 #: includes/class-mxchat-public.php:307
 msgid "How can I assist?"
 msgstr ""
 
-#: includes/class-mxchat-admin.php:529
-#: includes/class-mxchat-admin.php:8397
+#: includes/class-mxchat-admin.php:530
+#: includes/class-mxchat-admin.php:8398
 msgid "Hey there! Ask me anything!"
 msgstr ""
 
-#: includes/class-mxchat-admin.php:534
-#: includes/class-mxchat-admin.php:8360
+#: includes/class-mxchat-admin.php:535
+#: includes/class-mxchat-admin.php:8361
 msgid "Would you like to join our mailing list? Please provide your email below."
 msgstr ""
 
-#: includes/class-mxchat-admin.php:535
-#: includes/class-mxchat-admin.php:8377
+#: includes/class-mxchat-admin.php:536
+#: includes/class-mxchat-admin.php:8378
 #: includes/class-mxchat-integrator.php:2766
 #: includes/class-mxchat-integrator.php:2787
 msgid "Thank you for providing your email! You've been added to our list."
 msgstr ""
 
-#: includes/class-mxchat-admin.php:539
-#: includes/class-mxchat-admin.php:9769
+#: includes/class-mxchat-admin.php:540
+#: includes/class-mxchat-admin.php:9770
 #: includes/class-mxchat-integrator.php:5334
 msgid "Please provide the URL to the PDF you'd like to discuss."
 msgstr ""
 
-#: includes/class-mxchat-admin.php:540
-#: includes/class-mxchat-admin.php:9786
+#: includes/class-mxchat-admin.php:541
+#: includes/class-mxchat-admin.php:9787
 #: includes/class-mxchat-integrator.php:5335
 #: includes/class-mxchat-integrator.php:6002
 msgid "I've processed the PDF. What questions do you have about it?"
 msgstr ""
 
-#: includes/class-mxchat-admin.php:541
-#: includes/class-mxchat-admin.php:9803
+#: includes/class-mxchat-admin.php:542
+#: includes/class-mxchat-admin.php:9804
 #: includes/class-mxchat-integrator.php:2990
 #: includes/class-mxchat-integrator.php:5336
 #: includes/class-mxchat-integrator.php:6014
 msgid "Sorry, I couldn't process the PDF. Please ensure it's a valid file."
 msgstr ""
 
-#: includes/class-mxchat-admin.php:558
+#: includes/class-mxchat-admin.php:559
 msgid "I've notified a support agent. Please allow a moment for them to respond. If you'd like to continue with AI, just type \"Switch to AI\" at any time."
 msgstr ""
 
-#: includes/class-mxchat-admin.php:559
+#: includes/class-mxchat-admin.php:560
 msgid "I just checked, and it looks like our support team isn't personally available at the moment. If you'd like, you can leave your email address, and they'll get back to you as soon as possible. In the meantime, you can keep chatting with me — just let me know how I can help!"
 msgstr ""
 
-#: includes/class-mxchat-admin.php:565
-#: includes/class-mxchat-admin.php:10235
+#: includes/class-mxchat-admin.php:566
+#: includes/class-mxchat-admin.php:10236
 #: includes/class-mxchat-integrator.php:6708
 msgid "I've notified our support team — they'll follow up with you soon. Meanwhile, I'm happy to keep helping."
 msgstr ""
 
-#: includes/class-mxchat-admin.php:566
-#: includes/class-mxchat-admin.php:9948
-#: includes/class-mxchat-admin.php:10121
-#: includes/class-mxchat-admin.php:10247
+#: includes/class-mxchat-admin.php:567
+#: includes/class-mxchat-admin.php:9949
+#: includes/class-mxchat-admin.php:10122
+#: includes/class-mxchat-admin.php:10248
 #: includes/class-mxchat-integrator.php:6639
 msgid "Sorry, live agents are currently unavailable. I can continue helping you as an AI assistant."
 msgstr ""
 
-#: includes/class-mxchat-admin.php:625
-#: includes/class-mxchat-admin.php:636
+#: includes/class-mxchat-admin.php:626
+#: includes/class-mxchat-admin.php:637
 msgid "MxChat Onboarding"
 msgstr ""
 
-#: includes/class-mxchat-admin.php:646
+#: includes/class-mxchat-admin.php:647
 #: includes/class-mxchat-meta-box.php:27
 #: includes/class-mxchat-meta-box.php:339
 msgid "MxChat Settings"
 msgstr ""
 
-#: includes/class-mxchat-admin.php:656
+#: includes/class-mxchat-admin.php:657
 msgid "Prompts"
 msgstr ""
 
-#: includes/class-mxchat-admin.php:668
+#: includes/class-mxchat-admin.php:669
 msgid "Chat Transcripts"
 msgstr ""
 
-#: includes/class-mxchat-admin.php:677
+#: includes/class-mxchat-admin.php:678
 msgid "MxChat Actions"
 msgstr ""
 
-#: includes/class-mxchat-admin.php:781
+#: includes/class-mxchat-admin.php:782
 msgid "The document index host has not been checked, so the index type stayed on Vector index. Click Check index (or Create index for me) and save again."
 msgstr ""
 
-#: includes/class-mxchat-admin.php:874
+#: includes/class-mxchat-admin.php:875
 msgid "OpenAI API key is not configured."
 msgstr ""
 
-#: includes/class-mxchat-admin.php:879
+#: includes/class-mxchat-admin.php:880
 msgid "No Vector Store ID configured."
 msgstr ""
 
-#: includes/class-mxchat-admin.php:901
-#: includes/class-mxchat-admin.php:956
+#: includes/class-mxchat-admin.php:902
+#: includes/class-mxchat-admin.php:957
 msgid "Connection failed: "
 msgstr ""
 
-#: includes/class-mxchat-admin.php:913
+#: includes/class-mxchat-admin.php:914
 #, php-format
 msgid "Connected successfully! Vector Store: %s (%d files)"
 msgstr ""
 
-#: includes/class-mxchat-admin.php:919
+#: includes/class-mxchat-admin.php:920
 msgid "Vector Store not found. Please check the ID."
 msgstr ""
 
-#: includes/class-mxchat-admin.php:921
+#: includes/class-mxchat-admin.php:922
 msgid "Invalid API key."
 msgstr ""
 
-#: includes/class-mxchat-admin.php:923
+#: includes/class-mxchat-admin.php:924
 msgid "Unknown error occurred."
 msgstr ""
 
-#: includes/class-mxchat-admin.php:942
+#: includes/class-mxchat-admin.php:943
 msgid "Slack Bot Token is not configured. Please enter your token and save settings first."
 msgstr ""
 
-#: includes/class-mxchat-admin.php:965
+#: includes/class-mxchat-admin.php:966
 msgid "Invalid bot token. Please check your token starts with xoxb-"
 msgstr ""
 
-#: includes/class-mxchat-admin.php:966
+#: includes/class-mxchat-admin.php:967
 msgid "No authentication token provided."
 msgstr ""
 
-#: includes/class-mxchat-admin.php:967
+#: includes/class-mxchat-admin.php:968
 msgid "The Slack workspace has been deactivated."
 msgstr ""
 
-#: includes/class-mxchat-admin.php:968
+#: includes/class-mxchat-admin.php:969
 msgid "The bot token has been revoked. Please generate a new one."
 msgstr ""
 
-#: includes/class-mxchat-admin.php:970
+#: includes/class-mxchat-admin.php:971
 #, php-format
 msgid "Authentication failed: %s"
 msgstr ""
 
-#: includes/class-mxchat-admin.php:1028
+#: includes/class-mxchat-admin.php:1029
 #, php-format
 msgid "Workspace: %s"
 msgstr ""
 
-#: includes/class-mxchat-admin.php:1029
+#: includes/class-mxchat-admin.php:1030
 #, php-format
 msgid "Bot: %s"
 msgstr ""
 
-#: includes/class-mxchat-admin.php:1031
+#: includes/class-mxchat-admin.php:1032
 msgid "channels:read - List channels"
 msgstr ""
 
-#: includes/class-mxchat-admin.php:1032
+#: includes/class-mxchat-admin.php:1033
 msgid "channels:manage - Create channels"
 msgstr ""
 
-#: includes/class-mxchat-admin.php:1057
-#: includes/class-mxchat-admin.php:1068
-#: includes/class-mxchat-admin.php:4270
-#: includes/class-mxchat-admin.php:4925
-#: includes/class-mxchat-admin.php:7813
+#: includes/class-mxchat-admin.php:1058
+#: includes/class-mxchat-admin.php:1069
+#: includes/class-mxchat-admin.php:4271
+#: includes/class-mxchat-admin.php:4926
+#: includes/class-mxchat-admin.php:7814
 msgid "Dismiss this notice."
 msgstr ""
 
-#: includes/class-mxchat-admin.php:1241
+#: includes/class-mxchat-admin.php:1242
 msgid "Sorry, you are not allowed to access this page."
 msgstr ""
 
-#: includes/class-mxchat-admin.php:1518
+#: includes/class-mxchat-admin.php:1519
 msgid "Configure email notifications for new chat transcripts. You will receive an email notification when a new chat session begins."
 msgstr ""
 
-#: includes/class-mxchat-admin.php:1528
+#: includes/class-mxchat-admin.php:1529
 msgid "Send email notification when a new chat session starts"
 msgstr ""
 
-#: includes/class-mxchat-admin.php:1531
+#: includes/class-mxchat-admin.php:1532
 msgid "Enable this option to receive email notifications for new chat sessions."
 msgstr ""
 
-#: includes/class-mxchat-admin.php:1545
+#: includes/class-mxchat-admin.php:1546
 #, php-format
 msgid "Enter the email address where notifications should be sent. Separate up to %d addresses with commas. Defaults to the admin email address."
 msgstr ""
 
-#: includes/class-mxchat-admin.php:1557
+#: includes/class-mxchat-admin.php:1558
 msgid "Never (Keep All Transcripts)"
 msgstr ""
 
-#: includes/class-mxchat-admin.php:1570
+#: includes/class-mxchat-admin.php:1571
 msgid "Automatically delete old chat transcripts after the selected time period. This helps manage database size and privacy."
 msgstr ""
 
-#: includes/class-mxchat-admin.php:1598
+#: includes/class-mxchat-admin.php:1599
 msgid "Number of days to retain transcripts. When set to a value greater than 0, this overrides the dropdown above. Set to 0 to use the dropdown. Maximum 3650 (10 years). A daily wp-cron task removes anything older, cascading to translations and click-tracking rows."
 msgstr ""
 
-#: includes/class-mxchat-admin.php:1601
+#: includes/class-mxchat-admin.php:1602
 msgid "lets developers override the final day count programmatically."
 msgstr ""
 
-#: includes/class-mxchat-admin.php:1618
+#: includes/class-mxchat-admin.php:1619
 msgid "Enable Auto-Email of Full Transcript"
 msgstr ""
 
-#: includes/class-mxchat-admin.php:1622
+#: includes/class-mxchat-admin.php:1623
 msgid "Send transcript after:"
 msgstr ""
 
-#: includes/class-mxchat-admin.php:1643
+#: includes/class-mxchat-admin.php:1644
 msgid "Only send if visitor provided contact info"
 msgstr ""
 
-#: includes/class-mxchat-admin.php:1646
+#: includes/class-mxchat-admin.php:1647
 msgid "Automatically email the full transcript as a .txt file after the specified time has passed since the last user message. The scheduled email will be cancelled if a new message is received."
 msgstr ""
 
-#: includes/class-mxchat-admin.php:1648
+#: includes/class-mxchat-admin.php:1649
 msgid "When \"Only send if visitor provided contact info\" is enabled, transcripts will only be emailed if the visitor shared an email address or phone number (including WhatsApp) in the chat."
 msgstr ""
 
-#: includes/class-mxchat-admin.php:1894
-#: includes/class-mxchat-admin.php:2471
+#: includes/class-mxchat-admin.php:1895
+#: includes/class-mxchat-admin.php:2472
 msgid "You do not have sufficient permissions to access this page."
 msgstr ""
 
-#: includes/class-mxchat-admin.php:2924
+#: includes/class-mxchat-admin.php:2925
 msgid "No conversation yet"
 msgstr ""
 
-#: includes/class-mxchat-admin.php:3043
+#: includes/class-mxchat-admin.php:3044
 msgid "just now"
 msgstr ""
 
-#: includes/class-mxchat-admin.php:3044
+#: includes/class-mxchat-admin.php:3045
 msgid "m ago"
 msgstr ""
 
-#: includes/class-mxchat-admin.php:3045
+#: includes/class-mxchat-admin.php:3046
 msgid "h ago"
 msgstr ""
 
-#: includes/class-mxchat-admin.php:3046
+#: includes/class-mxchat-admin.php:3047
 msgid "d ago"
 msgstr ""
 
 #. translators: %s: token counts such as "2,134 in, 85 out"
-#: includes/class-mxchat-admin.php:3955
+#: includes/class-mxchat-admin.php:3956
 #, php-format
 msgid "plus retrieval/search %s"
 msgstr ""
 
-#: includes/class-mxchat-admin.php:3956
+#: includes/class-mxchat-admin.php:3957
 msgid "Tokens the AI provider reported for finding the answer before this reply: turning the visitor's question into an embedding for the knowledge base search, the OpenAI Vector Store search, rewriting the visitor's words into a search query, and the product searches an add-on such as WooCommerce ran for this turn. Not included in the reply's own numbers."
 msgstr ""
 
 #. translators: %s: number of AI replies that recorded token usage
-#: includes/class-mxchat-admin.php:3993
+#: includes/class-mxchat-admin.php:3994
 #, php-format
 msgid "Tokens the AI provider reported for %s reply in this chat"
 msgid_plural "Tokens the AI provider reported for %s replies in this chat"
@@ -7761,1840 +7761,1840 @@ msgstr[0] ""
 msgstr[1] ""
 
 #. translators: token counts of an AI reply. 1: input tokens, 2: of those, read from the prompt cache, 3: output tokens
-#: includes/class-mxchat-admin.php:4161
+#: includes/class-mxchat-admin.php:4162
 #, php-format
 msgid "%1$s in (%2$s cached), %3$s out"
 msgstr ""
 
 #. translators: token counts of an AI reply. 1: input tokens, 2: output tokens
-#: includes/class-mxchat-admin.php:4163
+#: includes/class-mxchat-admin.php:4164
 #, php-format
 msgid "%1$s in, %2$s out"
 msgstr ""
 
 #. translators: token counts of an AI reply. 1: input tokens, 2: of those, read from the prompt cache
-#: includes/class-mxchat-admin.php:4168
+#: includes/class-mxchat-admin.php:4169
 #, php-format
 msgid "%1$s in (%2$s cached)"
 msgstr ""
 
 #. translators: %s: input tokens of an AI reply
-#: includes/class-mxchat-admin.php:4170
+#: includes/class-mxchat-admin.php:4171
 #, php-format
 msgid "%s in"
 msgstr ""
 
 #. translators: %s: output tokens of an AI reply
-#: includes/class-mxchat-admin.php:4173
+#: includes/class-mxchat-admin.php:4174
 #, php-format
 msgid "%s out"
 msgstr ""
 
-#: includes/class-mxchat-admin.php:4270
+#: includes/class-mxchat-admin.php:4271
 msgid "All knowledge has been deleted successfully."
 msgstr ""
 
-#: includes/class-mxchat-admin.php:4641
+#: includes/class-mxchat-admin.php:4642
 msgid "No chat sessions selected for deletion."
 msgstr ""
 
-#: includes/class-mxchat-admin.php:4760
+#: includes/class-mxchat-admin.php:4761
 #, php-format
 msgid "%d chat session(s) have been deleted."
 msgstr ""
 
-#: includes/class-mxchat-admin.php:4886
+#: includes/class-mxchat-admin.php:4887
 msgid "Message ID is required."
 msgstr ""
 
-#: includes/class-mxchat-admin.php:4902
+#: includes/class-mxchat-admin.php:4903
 msgid "No RAG context found for this message."
 msgstr ""
 
-#: includes/class-mxchat-admin.php:4910
+#: includes/class-mxchat-admin.php:4911
 msgid "Invalid RAG context data."
 msgstr ""
 
-#: includes/class-mxchat-admin.php:5113
+#: includes/class-mxchat-admin.php:5114
 msgid "Create and manage custom actions to enhance your chatbot's capabilities."
 msgstr ""
 
-#: includes/class-mxchat-admin.php:5125
+#: includes/class-mxchat-admin.php:5126
 msgid "Search Actions"
 msgstr ""
 
-#: includes/class-mxchat-admin.php:5129
+#: includes/class-mxchat-admin.php:5130
 msgid "All Action Types"
 msgstr ""
 
-#: includes/class-mxchat-admin.php:5139
+#: includes/class-mxchat-admin.php:5140
 msgid "Filter"
 msgstr ""
 
-#: includes/class-mxchat-admin.php:5146
+#: includes/class-mxchat-admin.php:5147
 msgid "Add New Action"
 msgstr ""
 
-#: includes/class-mxchat-admin.php:5196
+#: includes/class-mxchat-admin.php:5197
 msgid "Type:"
 msgstr ""
 
-#: includes/class-mxchat-admin.php:5201
+#: includes/class-mxchat-admin.php:5202
 msgid "Trigger phrases:"
 msgstr ""
 
-#: includes/class-mxchat-admin.php:5218
+#: includes/class-mxchat-admin.php:5219
 msgid "Similarity Threshold:"
 msgstr ""
 
-#: includes/class-mxchat-admin.php:5225
+#: includes/class-mxchat-admin.php:5226
 msgid "Assigned bots:"
 msgstr ""
 
-#: includes/class-mxchat-admin.php:5262
+#: includes/class-mxchat-admin.php:5263
 msgid "Edit Form"
 msgstr ""
 
-#: includes/class-mxchat-admin.php:5269
+#: includes/class-mxchat-admin.php:5270
 msgid "Manage Flows"
 msgstr ""
 
-#: includes/class-mxchat-admin.php:5286
+#: includes/class-mxchat-admin.php:5287
 msgid "Are you sure you want to delete this action?"
 msgstr ""
 
-#: includes/class-mxchat-admin.php:5304
+#: includes/class-mxchat-admin.php:5305
 msgid "No actions found"
 msgstr ""
 
-#: includes/class-mxchat-admin.php:5305
+#: includes/class-mxchat-admin.php:5306
 msgid "Get started by creating your first action to enhance your chatbot."
 msgstr ""
 
-#: includes/class-mxchat-admin.php:5307
+#: includes/class-mxchat-admin.php:5308
 msgid "Create Your First Action"
 msgstr ""
 
-#: includes/class-mxchat-admin.php:5349
+#: includes/class-mxchat-admin.php:5350
 msgid "Select Action Type"
 msgstr ""
 
-#: includes/class-mxchat-admin.php:5355
+#: includes/class-mxchat-admin.php:5356
 msgid "Search action types..."
 msgstr ""
 
-#: includes/class-mxchat-admin.php:5397
-#: includes/class-mxchat-admin.php:5401
+#: includes/class-mxchat-admin.php:5398
+#: includes/class-mxchat-admin.php:5402
 msgid "Add-on Required"
 msgstr ""
 
-#: includes/class-mxchat-admin.php:5407
+#: includes/class-mxchat-admin.php:5408
 #, php-format
 msgid "Use the %s action in your chatbot"
 msgstr ""
 
-#: includes/class-mxchat-admin.php:5438
+#: includes/class-mxchat-admin.php:5439
 msgid "Get Add-on"
 msgstr ""
 
-#: includes/class-mxchat-admin.php:5459
+#: includes/class-mxchat-admin.php:5460
 msgid "Configure Action"
 msgstr ""
 
-#: includes/class-mxchat-admin.php:5465
+#: includes/class-mxchat-admin.php:5466
 msgid "Back to Action Types"
 msgstr ""
 
-#: includes/class-mxchat-admin.php:5472
+#: includes/class-mxchat-admin.php:5473
 msgid "Selected Action"
 msgstr ""
 
-#: includes/class-mxchat-admin.php:5473
+#: includes/class-mxchat-admin.php:5474
 msgid "Configure this action for your chatbot"
 msgstr ""
 
-#: includes/class-mxchat-admin.php:5480
+#: includes/class-mxchat-admin.php:5481
 msgid "Action Label (For your reference only)"
 msgstr ""
 
-#: includes/class-mxchat-admin.php:5484
+#: includes/class-mxchat-admin.php:5485
 msgid "Example: Newsletter Signup"
 msgstr ""
 
-#: includes/class-mxchat-admin.php:5489
+#: includes/class-mxchat-admin.php:5490
 msgid "Trigger Phrases (comma-separated)"
 msgstr ""
 
-#: includes/class-mxchat-admin.php:5493
+#: includes/class-mxchat-admin.php:5494
 msgid "Example: sign me up, subscribe me, I want to join, add me to the newsletter"
 msgstr ""
 
-#: includes/class-mxchat-admin.php:5512
+#: includes/class-mxchat-admin.php:5513
 msgid "Lower values (10-30) make the action trigger more easily. Higher values (70-95) require more exact matches."
 msgstr ""
 
-#: includes/class-mxchat-admin.php:5519
+#: includes/class-mxchat-admin.php:5520
 msgid "Which bots should we enable this action for?"
 msgstr ""
 
-#: includes/class-mxchat-admin.php:5562
+#: includes/class-mxchat-admin.php:5563
 msgid "Save Action"
 msgstr ""
 
-#: includes/class-mxchat-admin.php:5573
+#: includes/class-mxchat-admin.php:5574
 msgid "Saving action, please wait..."
 msgstr ""
 
-#: includes/class-mxchat-admin.php:5680
-#: includes/class-mxchat-admin.php:5783
+#: includes/class-mxchat-admin.php:5681
+#: includes/class-mxchat-admin.php:5784
 msgid "Invalid input. Please ensure all fields are filled out."
 msgstr ""
 
-#: includes/class-mxchat-admin.php:5686
-#: includes/class-mxchat-admin.php:5807
+#: includes/class-mxchat-admin.php:5687
+#: includes/class-mxchat-admin.php:5808
 msgid "Please enter at least one valid phrase."
 msgstr ""
 
-#: includes/class-mxchat-admin.php:5706
-#: includes/class-mxchat-admin.php:5827
-#: includes/class-mxchat-admin.php:6158
-#: includes/class-mxchat-admin.php:6178
+#: includes/class-mxchat-admin.php:5707
+#: includes/class-mxchat-admin.php:5828
+#: includes/class-mxchat-admin.php:6159
+#: includes/class-mxchat-admin.php:6179
 #, php-format
 msgid "Error generating embeddings for phrases: %s. Check your embedding API."
 msgstr ""
 
-#: includes/class-mxchat-admin.php:5714
-#: includes/class-mxchat-admin.php:5835
+#: includes/class-mxchat-admin.php:5715
+#: includes/class-mxchat-admin.php:5836
 msgid "No valid embeddings generated. Please check your phrases."
 msgstr ""
 
-#: includes/class-mxchat-admin.php:5740
+#: includes/class-mxchat-admin.php:5741
 msgid "Failed to update action in database."
 msgstr ""
 
-#: includes/class-mxchat-admin.php:5745
+#: includes/class-mxchat-admin.php:5746
 msgid "Intent updated successfully!"
 msgstr ""
 
-#: includes/class-mxchat-admin.php:5790
+#: includes/class-mxchat-admin.php:5791
 msgid "Invalid callback function selected."
 msgstr ""
 
-#: includes/class-mxchat-admin.php:5796
+#: includes/class-mxchat-admin.php:5797
 msgid "an add-on"
 msgstr ""
 
-#: includes/class-mxchat-admin.php:5798
+#: includes/class-mxchat-admin.php:5799
 #, php-format
 msgid "This action requires the %s to be installed and activated."
 msgstr ""
 
-#: includes/class-mxchat-admin.php:5853
+#: includes/class-mxchat-admin.php:5854
 msgid "Database error: "
 msgstr ""
 
-#: includes/class-mxchat-admin.php:5858
+#: includes/class-mxchat-admin.php:5859
 msgid "New intent added successfully!"
 msgstr ""
 
-#: includes/class-mxchat-admin.php:6008
-#: includes/class-mxchat-admin.php:6306
+#: includes/class-mxchat-admin.php:6009
+#: includes/class-mxchat-admin.php:6307
 msgid "Invalid action ID"
 msgstr ""
 
-#: includes/class-mxchat-admin.php:6023
+#: includes/class-mxchat-admin.php:6024
 msgid "Failed to update action status"
 msgstr ""
 
-#: includes/class-mxchat-admin.php:6042
+#: includes/class-mxchat-admin.php:6043
 msgid "No actions selected"
 msgstr ""
 
-#: includes/class-mxchat-admin.php:6053
+#: includes/class-mxchat-admin.php:6054
 msgid "Failed to delete actions"
 msgstr ""
 
-#: includes/class-mxchat-admin.php:6092
-#: includes/class-mxchat-admin.php:6095
-#: includes/class-mxchat-admin.php:6229
+#: includes/class-mxchat-admin.php:6093
+#: includes/class-mxchat-admin.php:6096
+#: includes/class-mxchat-admin.php:6230
 msgid "Please fill in all required fields."
 msgstr ""
 
-#: includes/class-mxchat-admin.php:6119
-#: includes/class-mxchat-admin.php:6199
+#: includes/class-mxchat-admin.php:6120
+#: includes/class-mxchat-admin.php:6200
 msgid "Failed to add action to database."
 msgstr ""
 
-#: includes/class-mxchat-admin.php:6169
-#: includes/class-mxchat-admin.php:6247
+#: includes/class-mxchat-admin.php:6170
+#: includes/class-mxchat-admin.php:6248
 msgid "Please provide at least one trigger phrase."
 msgstr ""
 
-#: includes/class-mxchat-admin.php:6287
+#: includes/class-mxchat-admin.php:6288
 msgid "Failed to update action."
 msgstr ""
 
-#: includes/class-mxchat-admin.php:6315
+#: includes/class-mxchat-admin.php:6316
 msgid "Failed to delete action"
 msgstr ""
 
-#: includes/class-mxchat-admin.php:6341
+#: includes/class-mxchat-admin.php:6342
 msgid "Please provide an intent ID and phrase."
 msgstr ""
 
-#: includes/class-mxchat-admin.php:6349
+#: includes/class-mxchat-admin.php:6350
 msgid "Action not found."
 msgstr ""
 
-#: includes/class-mxchat-admin.php:6356
+#: includes/class-mxchat-admin.php:6357
 msgid "Failed to generate embedding: "
 msgstr ""
 
-#: includes/class-mxchat-admin.php:6370
+#: includes/class-mxchat-admin.php:6371
 msgid "Failed to add phrase."
 msgstr ""
 
-#: includes/class-mxchat-admin.php:6388
+#: includes/class-mxchat-admin.php:6389
 msgid "Invalid phrase ID."
 msgstr ""
 
-#: includes/class-mxchat-admin.php:6396
+#: includes/class-mxchat-admin.php:6397
 msgid "Failed to delete phrase."
 msgstr ""
 
-#: includes/class-mxchat-admin.php:6414
-#: includes/class-mxchat-admin.php:6443
+#: includes/class-mxchat-admin.php:6415
+#: includes/class-mxchat-admin.php:6444
 msgid "Invalid intent ID."
 msgstr ""
 
-#: includes/class-mxchat-admin.php:6458
+#: includes/class-mxchat-admin.php:6459
 msgid "Failed to clear legacy phrases."
 msgstr ""
 
-#: includes/class-mxchat-admin.php:6507
+#: includes/class-mxchat-admin.php:6508
 msgid "WooCommerce Add-on"
 msgstr ""
 
-#: includes/class-mxchat-admin.php:6512
+#: includes/class-mxchat-admin.php:6513
 msgid "Perplexity Add-on"
 msgstr ""
 
-#: includes/class-mxchat-admin.php:6517
+#: includes/class-mxchat-admin.php:6518
 msgid "Forms Add-on"
 msgstr ""
 
-#: includes/class-mxchat-admin.php:6559
-#: includes/class-mxchat-admin.php:6623
-#: includes/class-mxchat-admin.php:6632
-#: includes/class-mxchat-admin.php:6641
-#: includes/class-mxchat-admin.php:6650
+#: includes/class-mxchat-admin.php:6560
+#: includes/class-mxchat-admin.php:6624
+#: includes/class-mxchat-admin.php:6633
+#: includes/class-mxchat-admin.php:6642
+#: includes/class-mxchat-admin.php:6651
 msgid "Customer Engagement"
 msgstr ""
 
-#: includes/class-mxchat-admin.php:6561
+#: includes/class-mxchat-admin.php:6562
 msgid "Collect visitor emails for your mailing list in Loops"
 msgstr ""
 
-#: includes/class-mxchat-admin.php:6566
+#: includes/class-mxchat-admin.php:6567
 msgid "Brave Web Search"
 msgstr ""
 
-#: includes/class-mxchat-admin.php:6568
-#: includes/class-mxchat-admin.php:6577
-#: includes/class-mxchat-admin.php:6716
+#: includes/class-mxchat-admin.php:6569
+#: includes/class-mxchat-admin.php:6578
+#: includes/class-mxchat-admin.php:6717
 msgid "Search Features"
 msgstr ""
 
-#: includes/class-mxchat-admin.php:6570
+#: includes/class-mxchat-admin.php:6571
 msgid "Let users search the web directly from the chat (requires a Brave Search API key)"
 msgstr ""
 
-#: includes/class-mxchat-admin.php:6575
+#: includes/class-mxchat-admin.php:6576
 msgid "Brave Image Search"
 msgstr ""
 
-#: includes/class-mxchat-admin.php:6579
+#: includes/class-mxchat-admin.php:6580
 msgid "Search and display images in the chat conversation (requires a Brave Search API key)"
 msgstr ""
 
-#: includes/class-mxchat-admin.php:6585
+#: includes/class-mxchat-admin.php:6586
 #: includes/class-mxchat-tool-registry.php:223
 msgid "Generate Image (OpenAI)"
 msgstr ""
 
-#: includes/class-mxchat-admin.php:6587
-#: includes/class-mxchat-admin.php:6596
-#: includes/class-mxchat-admin.php:6605
-#: includes/class-mxchat-admin.php:6614
-#: includes/class-mxchat-admin.php:6817
+#: includes/class-mxchat-admin.php:6588
+#: includes/class-mxchat-admin.php:6597
+#: includes/class-mxchat-admin.php:6606
+#: includes/class-mxchat-admin.php:6615
+#: includes/class-mxchat-admin.php:6818
 msgid "Other Features"
 msgstr ""
 
-#: includes/class-mxchat-admin.php:6589
+#: includes/class-mxchat-admin.php:6590
 msgid "Create images with GPT Image from OpenAI (requires OpenAI API key)"
 msgstr ""
 
-#: includes/class-mxchat-admin.php:6594
+#: includes/class-mxchat-admin.php:6595
 #: includes/class-mxchat-tool-registry.php:231
 msgid "Generate Image (Gemini)"
 msgstr ""
 
-#: includes/class-mxchat-admin.php:6598
+#: includes/class-mxchat-admin.php:6599
 msgid "Create images with Imagen from Google (requires Gemini API key)"
 msgstr ""
 
-#: includes/class-mxchat-admin.php:6603
+#: includes/class-mxchat-admin.php:6604
 #: includes/class-mxchat-tool-registry.php:241
 msgid "Generate Image (xAI)"
 msgstr ""
 
-#: includes/class-mxchat-admin.php:6607
+#: includes/class-mxchat-admin.php:6608
 msgid "Create images with Grok Imagine from xAI (requires xAI API key)"
 msgstr ""
 
-#: includes/class-mxchat-admin.php:6612
+#: includes/class-mxchat-admin.php:6613
 msgid "Chat with PDF"
 msgstr ""
 
-#: includes/class-mxchat-admin.php:6616
+#: includes/class-mxchat-admin.php:6617
 msgid "Answer questions about uploaded PDF documents"
 msgstr ""
 
-#: includes/class-mxchat-admin.php:6621
+#: includes/class-mxchat-admin.php:6622
 msgid "Slack Live Agent"
 msgstr ""
 
-#: includes/class-mxchat-admin.php:6625
+#: includes/class-mxchat-admin.php:6626
 msgid "Transfer conversation to a human support agent on Slack"
 msgstr ""
 
-#: includes/class-mxchat-admin.php:6630
+#: includes/class-mxchat-admin.php:6631
 msgid "Telegram Live Agent"
 msgstr ""
 
-#: includes/class-mxchat-admin.php:6634
+#: includes/class-mxchat-admin.php:6635
 msgid "Transfer conversation to a human support agent on Telegram"
 msgstr ""
 
-#: includes/class-mxchat-admin.php:6639
+#: includes/class-mxchat-admin.php:6640
 msgid "Webhook Live Agent"
 msgstr ""
 
-#: includes/class-mxchat-admin.php:6643
+#: includes/class-mxchat-admin.php:6644
 msgid "Send the conversation to your own webhook URL so your team can follow up"
 msgstr ""
 
-#: includes/class-mxchat-admin.php:6648
+#: includes/class-mxchat-admin.php:6649
 msgid "Back to Chatbot"
 msgstr ""
 
-#: includes/class-mxchat-admin.php:6652
+#: includes/class-mxchat-admin.php:6653
 msgid "Return from live agent mode to AI chatbot"
 msgstr ""
 
-#: includes/class-mxchat-admin.php:6663
+#: includes/class-mxchat-admin.php:6664
 msgid "Product Recommendations"
 msgstr ""
 
-#: includes/class-mxchat-admin.php:6666
-#: includes/class-mxchat-admin.php:6674
-#: includes/class-mxchat-admin.php:6682
-#: includes/class-mxchat-admin.php:6690
-#: includes/class-mxchat-admin.php:6698
-#: includes/class-mxchat-admin.php:6706
+#: includes/class-mxchat-admin.php:6667
+#: includes/class-mxchat-admin.php:6675
+#: includes/class-mxchat-admin.php:6683
+#: includes/class-mxchat-admin.php:6691
+#: includes/class-mxchat-admin.php:6699
+#: includes/class-mxchat-admin.php:6707
 msgid "WooCommerce Features"
 msgstr ""
 
-#: includes/class-mxchat-admin.php:6668
+#: includes/class-mxchat-admin.php:6669
 msgid "Suggest products based on customer preferences"
 msgstr ""
 
-#: includes/class-mxchat-admin.php:6676
+#: includes/class-mxchat-admin.php:6677
 msgid "Allow customers to check their order status"
 msgstr ""
 
-#: includes/class-mxchat-admin.php:6679
+#: includes/class-mxchat-admin.php:6680
 msgid "Show Product Card"
 msgstr ""
 
-#: includes/class-mxchat-admin.php:6684
+#: includes/class-mxchat-admin.php:6685
 msgid "Display product information in the chat"
 msgstr ""
 
-#: includes/class-mxchat-admin.php:6687
+#: includes/class-mxchat-admin.php:6688
 #: includes/class-mxchat-app-addons.php:197
 msgid "Add to Cart"
 msgstr ""
 
-#: includes/class-mxchat-admin.php:6692
+#: includes/class-mxchat-admin.php:6693
 msgid "Add products to cart directly from chat"
 msgstr ""
 
-#: includes/class-mxchat-admin.php:6695
+#: includes/class-mxchat-admin.php:6696
 msgid "Proceed to Checkout"
 msgstr ""
 
-#: includes/class-mxchat-admin.php:6700
+#: includes/class-mxchat-admin.php:6701
 msgid "Redirect customer to checkout page"
 msgstr ""
 
-#: includes/class-mxchat-admin.php:6703
+#: includes/class-mxchat-admin.php:6704
 msgid "Featured Products Showcase"
 msgstr ""
 
-#: includes/class-mxchat-admin.php:6708
+#: includes/class-mxchat-admin.php:6709
 msgid "Display a curated selection of products with an AI-generated message"
 msgstr ""
 
-#: includes/class-mxchat-admin.php:6713
+#: includes/class-mxchat-admin.php:6714
 msgid "Perplexity Research"
 msgstr ""
 
-#: includes/class-mxchat-admin.php:6718
+#: includes/class-mxchat-admin.php:6719
 msgid "Allows the chatbot to search the web for accurate, up-to-date answers"
 msgstr ""
 
-#: includes/class-mxchat-admin.php:6723
+#: includes/class-mxchat-admin.php:6724
 msgid "Form Collection"
 msgstr ""
 
-#: includes/class-mxchat-admin.php:6726
+#: includes/class-mxchat-admin.php:6727
 msgid "Form Features"
 msgstr ""
 
-#: includes/class-mxchat-admin.php:6728
+#: includes/class-mxchat-admin.php:6729
 msgid "Collect user information through custom forms in chat"
 msgstr ""
 
-#: includes/class-mxchat-admin.php:6745
+#: includes/class-mxchat-admin.php:6746
 msgid "Unknown Add-on"
 msgstr ""
 
-#: includes/class-mxchat-admin.php:6824
+#: includes/class-mxchat-admin.php:6825
 msgid "Custom action for your chatbot"
 msgstr ""
 
-#: includes/class-mxchat-admin.php:6878
+#: includes/class-mxchat-admin.php:6879
 msgid "Chatbot Settings"
 msgstr ""
 
-#: includes/class-mxchat-admin.php:6894
+#: includes/class-mxchat-admin.php:6895
 msgid "OpenAI API Key"
 msgstr ""
 
-#: includes/class-mxchat-admin.php:6903
+#: includes/class-mxchat-admin.php:6904
 msgid "X.AI API Key"
 msgstr ""
 
-#: includes/class-mxchat-admin.php:6912
+#: includes/class-mxchat-admin.php:6913
 msgid "Claude API Key"
 msgstr ""
 
-#: includes/class-mxchat-admin.php:6921
+#: includes/class-mxchat-admin.php:6922
 msgid "DeepSeek API Key"
 msgstr ""
 
-#: includes/class-mxchat-admin.php:6930
+#: includes/class-mxchat-admin.php:6931
 msgid "Google Gemini API Key"
 msgstr ""
 
-#: includes/class-mxchat-admin.php:6939
+#: includes/class-mxchat-admin.php:6940
 msgid "Voyage AI API Key"
 msgstr ""
 
-#: includes/class-mxchat-admin.php:6948
+#: includes/class-mxchat-admin.php:6949
 msgid "OpenRouter API Key"
 msgstr ""
 
-#: includes/class-mxchat-admin.php:6957
+#: includes/class-mxchat-admin.php:6958
 msgid "Custom Provider (OpenAI-compatible)"
 msgstr ""
 
-#: includes/class-mxchat-admin.php:6966
+#: includes/class-mxchat-admin.php:6967
 msgid "Loops API Key"
 msgstr ""
 
-#: includes/class-mxchat-admin.php:6975
+#: includes/class-mxchat-admin.php:6976
 msgid "Brave API Key"
 msgstr ""
 
-#: includes/class-mxchat-admin.php:7111
+#: includes/class-mxchat-admin.php:7112
 msgid "Require Email To Chat"
 msgstr ""
 
-#: includes/class-mxchat-admin.php:7119
+#: includes/class-mxchat-admin.php:7120
 msgid "Require Email Chat Content"
 msgstr ""
 
-#: includes/class-mxchat-admin.php:7127
+#: includes/class-mxchat-admin.php:7128
 msgid "Require Email Chat Button Text"
 msgstr ""
 
-#: includes/class-mxchat-admin.php:7135
+#: includes/class-mxchat-admin.php:7136
 msgid "Require Name Field"
 msgstr ""
 
-#: includes/class-mxchat-admin.php:7159
+#: includes/class-mxchat-admin.php:7160
 msgid "Input Copy"
 msgstr ""
 
-#: includes/class-mxchat-admin.php:7175
+#: includes/class-mxchat-admin.php:7176
 msgid "Toggle Privacy Notice"
 msgstr ""
 
-#: includes/class-mxchat-admin.php:7183
+#: includes/class-mxchat-admin.php:7184
 msgid "Enable Complianz"
 msgstr ""
 
-#: includes/class-mxchat-admin.php:7191
+#: includes/class-mxchat-admin.php:7192
 msgid "Open Links in a New Tab"
 msgstr ""
 
-#: includes/class-mxchat-admin.php:7199
+#: includes/class-mxchat-admin.php:7200
 msgid "Enable Chat Persistence"
 msgstr ""
 
-#: includes/class-mxchat-admin.php:7255
+#: includes/class-mxchat-admin.php:7256
 msgid "Additional Quick Questions"
 msgstr ""
 
-#: includes/class-mxchat-admin.php:7264
+#: includes/class-mxchat-admin.php:7265
 msgid "Rate Limits Settings"
 msgstr ""
 
-#: includes/class-mxchat-admin.php:7273
+#: includes/class-mxchat-admin.php:7274
 msgid "Loops Settings"
 msgstr ""
 
-#: includes/class-mxchat-admin.php:7281
+#: includes/class-mxchat-admin.php:7282
 msgid "Loops Mailing List"
 msgstr ""
 
-#: includes/class-mxchat-admin.php:7289
+#: includes/class-mxchat-admin.php:7290
 msgid "Triggered Phrase Response"
 msgstr ""
 
-#: includes/class-mxchat-admin.php:7297
+#: includes/class-mxchat-admin.php:7298
 msgid "Email Capture Response"
 msgstr ""
 
-#: includes/class-mxchat-admin.php:7306
+#: includes/class-mxchat-admin.php:7307
 msgid "Brave Search Settings"
 msgstr ""
 
-#: includes/class-mxchat-admin.php:7314
+#: includes/class-mxchat-admin.php:7315
 msgid "Number of Images to Return"
 msgstr ""
 
-#: includes/class-mxchat-admin.php:7322
+#: includes/class-mxchat-admin.php:7323
 msgid "Safe Search"
 msgstr ""
 
-#: includes/class-mxchat-admin.php:7330
+#: includes/class-mxchat-admin.php:7331
 msgid "Number of News Articles"
 msgstr ""
 
-#: includes/class-mxchat-admin.php:7338
+#: includes/class-mxchat-admin.php:7339
 msgid "Country"
 msgstr ""
 
-#: includes/class-mxchat-admin.php:7346
+#: includes/class-mxchat-admin.php:7347
 msgid "Language"
 msgstr ""
 
-#: includes/class-mxchat-admin.php:7355
+#: includes/class-mxchat-admin.php:7356
 msgid "Toolbar Settings & Intents"
 msgstr ""
 
-#: includes/class-mxchat-admin.php:7362
+#: includes/class-mxchat-admin.php:7363
 msgid "Show Chat Toolbar"
 msgstr ""
 
-#: includes/class-mxchat-admin.php:7371
+#: includes/class-mxchat-admin.php:7372
 msgid "Show PDF Upload Button"
 msgstr ""
 
-#: includes/class-mxchat-admin.php:7380
+#: includes/class-mxchat-admin.php:7381
 msgid "Show Word Upload Button"
 msgstr ""
 
-#: includes/class-mxchat-admin.php:7388
+#: includes/class-mxchat-admin.php:7389
 msgid "Intent Trigger Text"
 msgstr ""
 
-#: includes/class-mxchat-admin.php:7396
+#: includes/class-mxchat-admin.php:7397
 msgid "Success Text"
 msgstr ""
 
-#: includes/class-mxchat-admin.php:7404
+#: includes/class-mxchat-admin.php:7405
 msgid "Error Text"
 msgstr ""
 
-#: includes/class-mxchat-admin.php:7413
+#: includes/class-mxchat-admin.php:7414
 msgid "Maximum Document Pages"
 msgstr ""
 
-#: includes/class-mxchat-admin.php:7422
+#: includes/class-mxchat-admin.php:7423
 msgid "Live Agent Settings"
 msgstr ""
 
-#: includes/class-mxchat-admin.php:7430
-#: includes/class-mxchat-admin.php:7527
-#: includes/class-mxchat-admin.php:7595
+#: includes/class-mxchat-admin.php:7431
+#: includes/class-mxchat-admin.php:7528
+#: includes/class-mxchat-admin.php:7596
 msgid "Live Agent Status"
 msgstr ""
 
-#: includes/class-mxchat-admin.php:7441
-#: includes/class-mxchat-admin.php:7537
-#: includes/class-mxchat-admin.php:7605
+#: includes/class-mxchat-admin.php:7442
+#: includes/class-mxchat-admin.php:7538
+#: includes/class-mxchat-admin.php:7606
 msgid "Availability Schedule"
 msgstr ""
 
-#: includes/class-mxchat-admin.php:7450
-#: includes/class-mxchat-admin.php:7546
-#: includes/class-mxchat-admin.php:7614
+#: includes/class-mxchat-admin.php:7451
+#: includes/class-mxchat-admin.php:7547
+#: includes/class-mxchat-admin.php:7615
 msgid "Notification Message"
 msgstr ""
 
-#: includes/class-mxchat-admin.php:7458
-#: includes/class-mxchat-admin.php:7554
-#: includes/class-mxchat-admin.php:7622
+#: includes/class-mxchat-admin.php:7459
+#: includes/class-mxchat-admin.php:7555
+#: includes/class-mxchat-admin.php:7623
 msgid "Away Message"
 msgstr ""
 
-#: includes/class-mxchat-admin.php:7466
+#: includes/class-mxchat-admin.php:7467
 msgid "Slack Agent User IDs"
 msgstr ""
 
-#: includes/class-mxchat-admin.php:7476
+#: includes/class-mxchat-admin.php:7477
 msgid "Shared Handoff Channel"
 msgstr ""
 
-#: includes/class-mxchat-admin.php:7486
+#: includes/class-mxchat-admin.php:7487
 msgid "Archive Channel When Chat Ends"
 msgstr ""
 
-#: includes/class-mxchat-admin.php:7494
+#: includes/class-mxchat-admin.php:7495
 msgid "Slack Webhook URL"
 msgstr ""
 
-#: includes/class-mxchat-admin.php:7502
+#: includes/class-mxchat-admin.php:7503
 msgid "Slack Secret Key"
 msgstr ""
 
-#: includes/class-mxchat-admin.php:7511
+#: includes/class-mxchat-admin.php:7512
 msgid "Slack Bot OAuth Token"
 msgstr ""
 
-#: includes/class-mxchat-admin.php:7520
+#: includes/class-mxchat-admin.php:7521
 msgid "Telegram Settings"
 msgstr ""
 
-#: includes/class-mxchat-admin.php:7562
+#: includes/class-mxchat-admin.php:7563
 msgid "Telegram Bot Token"
 msgstr ""
 
-#: includes/class-mxchat-admin.php:7570
+#: includes/class-mxchat-admin.php:7571
 msgid "Telegram Group ID"
 msgstr ""
 
-#: includes/class-mxchat-admin.php:7578
+#: includes/class-mxchat-admin.php:7579
 msgid "Webhook Secret Token"
 msgstr ""
 
-#: includes/class-mxchat-admin.php:7588
+#: includes/class-mxchat-admin.php:7589
 msgid "Webhook Handoff Settings"
 msgstr ""
 
-#: includes/class-mxchat-admin.php:7630
+#: includes/class-mxchat-admin.php:7631
 msgid "Webhook URL"
 msgstr ""
 
-#: includes/class-mxchat-admin.php:7638
+#: includes/class-mxchat-admin.php:7639
 msgid "Signing Secret"
 msgstr ""
 
-#: includes/class-mxchat-admin.php:7647
+#: includes/class-mxchat-admin.php:7648
 msgid "YouTube Tutorials"
 msgstr ""
 
-#: includes/class-mxchat-admin.php:7659
+#: includes/class-mxchat-admin.php:7660
 msgid "MXChat Knowledge Base Settings"
 msgstr ""
 
-#: includes/class-mxchat-admin.php:7682
+#: includes/class-mxchat-admin.php:7683
 msgid "MXChat Transcripts Notification Settings"
 msgstr ""
 
-#: includes/class-mxchat-admin.php:7694
+#: includes/class-mxchat-admin.php:7695
 msgid "Chat Notification Settings"
 msgstr ""
 
-#: includes/class-mxchat-admin.php:7709
+#: includes/class-mxchat-admin.php:7710
 msgid "Notification Email Address"
 msgstr ""
 
-#: includes/class-mxchat-admin.php:7764
+#: includes/class-mxchat-admin.php:7765
 msgid "The Pinecone API key appears to be invalid. Please check your API key."
 msgstr ""
 
-#: includes/class-mxchat-admin.php:7785
+#: includes/class-mxchat-admin.php:7786
 msgid "The Pinecone host appears to be invalid. It should look like \"mxchat-vectors-zrmsquq.svc.aped-4627-b74a.pinecone.io\""
 msgstr ""
 
-#: includes/class-mxchat-admin.php:7812
+#: includes/class-mxchat-admin.php:7813
 msgid "Sync settings updated successfully."
 msgstr ""
 
-#: includes/class-mxchat-admin.php:7821
+#: includes/class-mxchat-admin.php:7822
 msgid "1"
 msgstr ""
 
-#: includes/class-mxchat-admin.php:7847
+#: includes/class-mxchat-admin.php:7848
 msgid "Set message limits for each user role and customize the experience when users reach those limits. You can use {limit}, {timeframe}, {count}, and {remaining} as placeholders."
 msgstr ""
 
-#: includes/class-mxchat-admin.php:7852
+#: includes/class-mxchat-admin.php:7853
 msgid "Markdown Links Supported:"
 msgstr ""
 
-#: includes/class-mxchat-admin.php:7853
+#: includes/class-mxchat-admin.php:7854
 msgid "You can include clickable links in your custom messages using markdown syntax:"
 msgstr ""
 
-#: includes/class-mxchat-admin.php:7894
+#: includes/class-mxchat-admin.php:7895
 msgid "Limit:"
 msgstr ""
 
-#: includes/class-mxchat-admin.php:7907
+#: includes/class-mxchat-admin.php:7908
 msgid "Timeframe:"
 msgstr ""
 
-#: includes/class-mxchat-admin.php:7922
+#: includes/class-mxchat-admin.php:7923
 msgid "Custom Message:"
 msgstr ""
 
-#: includes/class-mxchat-admin.php:7927
+#: includes/class-mxchat-admin.php:7928
 msgid "Enter custom message when rate limit is exceeded"
 msgstr ""
 
-#: includes/class-mxchat-admin.php:7931
+#: includes/class-mxchat-admin.php:7932
 msgid "Example: Rate limit reached! [Visit our pricing page](https://example.com/pricing) to upgrade."
 msgstr ""
 
-#: includes/class-mxchat-admin.php:7958
+#: includes/class-mxchat-admin.php:7959
 msgid "Manage all your API keys in one place. Add the API keys for the services you want to use with your chatbot."
 msgstr ""
 
-#: includes/class-mxchat-admin.php:7969
+#: includes/class-mxchat-admin.php:7970
 msgid "Required for OpenAI GPT models and OpenAI embeddings. Get your API key from OpenAI Platform."
 msgstr ""
 
-#: includes/class-mxchat-admin.php:7982
+#: includes/class-mxchat-admin.php:7983
 msgid "Required for X.AI Grok models. Get your API key from X.AI Console."
 msgstr ""
 
-#: includes/class-mxchat-admin.php:7994
+#: includes/class-mxchat-admin.php:7995
 msgid "Required for Anthropic Claude models. Get your API key from Anthropic Console."
 msgstr ""
 
-#: includes/class-mxchat-admin.php:8007
+#: includes/class-mxchat-admin.php:8008
 msgid "Required for DeepSeek models. Get your API key from DeepSeek Platform."
 msgstr ""
 
-#: includes/class-mxchat-admin.php:8020
+#: includes/class-mxchat-admin.php:8021
 msgid "Required for Google Gemini models and embeddings. Get your API key from Google AI Studio."
 msgstr ""
 
-#: includes/class-mxchat-admin.php:8034
+#: includes/class-mxchat-admin.php:8035
 msgid "Required for OpenRouter models. Get your API key from OpenRouter.ai"
 msgstr ""
 
-#: includes/class-mxchat-admin.php:8052
+#: includes/class-mxchat-admin.php:8053
 msgid "Test key"
 msgstr ""
 
-#: includes/class-mxchat-admin.php:8068
-#: includes/class-mxchat-admin.php:8204
+#: includes/class-mxchat-admin.php:8069
+#: includes/class-mxchat-admin.php:8205
 msgid "Testing..."
 msgstr ""
 
-#: includes/class-mxchat-admin.php:8070
-#: includes/class-mxchat-admin.php:8216
+#: includes/class-mxchat-admin.php:8071
+#: includes/class-mxchat-admin.php:8217
 #: includes/class-mxchat-editor-assistant.php:126
 msgid "Failed"
 msgstr ""
 
-#: includes/class-mxchat-admin.php:8071
-#: includes/class-mxchat-admin.php:8221
+#: includes/class-mxchat-admin.php:8072
+#: includes/class-mxchat-admin.php:8222
 msgid "Request failed"
 msgstr ""
 
-#: includes/class-mxchat-admin.php:8133
+#: includes/class-mxchat-admin.php:8134
 msgid "Point MxChat at any OpenAI-compatible /v1/chat/completions endpoint: Ollama, LM Studio, vLLM, llama.cpp, LocalAI, Azure OpenAI, etc. Then select \"Custom (OpenAI-compatible)\" in the model picker."
 msgstr ""
 
-#: includes/class-mxchat-admin.php:8138
+#: includes/class-mxchat-admin.php:8139
 msgid "Azure OpenAI quick start"
 msgstr ""
 
-#: includes/class-mxchat-admin.php:8140
+#: includes/class-mxchat-admin.php:8141
 msgid "<strong>Base URL</strong> → <code>https://&lt;resource&gt;.openai.azure.com/openai/deployments/&lt;deployment&gt;</code>"
 msgstr ""
 
-#: includes/class-mxchat-admin.php:8141
+#: includes/class-mxchat-admin.php:8142
 msgid "<strong>API Key</strong> → your Azure OpenAI key (required)"
 msgstr ""
 
-#: includes/class-mxchat-admin.php:8142
+#: includes/class-mxchat-admin.php:8143
 msgid "<strong>Auth Scheme</strong> → <code>api-key header (Azure OpenAI)</code>"
 msgstr ""
 
-#: includes/class-mxchat-admin.php:8143
+#: includes/class-mxchat-admin.php:8144
 msgid "<strong>API Version</strong> → required for Azure, e.g. <code>2024-08-01-preview</code>"
 msgstr ""
 
-#: includes/class-mxchat-admin.php:8148
+#: includes/class-mxchat-admin.php:8149
 msgid "Base URL"
 msgstr ""
 
-#: includes/class-mxchat-admin.php:8150
+#: includes/class-mxchat-admin.php:8151
 msgid "Examples: Ollama http://localhost:11434/v1  ·  LM Studio http://localhost:1234/v1  ·  vLLM http://gpu:8000/v1  ·  Azure https://<resource>.openai.azure.com/openai/deployments/<deployment>"
 msgstr ""
 
-#: includes/class-mxchat-admin.php:8154
+#: includes/class-mxchat-admin.php:8155
 msgid "API Key (optional)"
 msgstr ""
 
-#: includes/class-mxchat-admin.php:8156
+#: includes/class-mxchat-admin.php:8157
 msgid "Leave empty for unauthenticated local servers. Required for Azure / vLLM / hosted endpoints."
 msgstr ""
 
-#: includes/class-mxchat-admin.php:8160
+#: includes/class-mxchat-admin.php:8161
 msgid "Model Name"
 msgstr ""
 
-#: includes/class-mxchat-admin.php:8162
+#: includes/class-mxchat-admin.php:8163
 msgid "The model identifier the upstream server expects (e.g. llama3.2, mistral, gpt-oss). For Azure this is the deployment ID — leave empty if the Base URL already includes /deployments/<deployment>."
 msgstr ""
 
-#: includes/class-mxchat-admin.php:8166
+#: includes/class-mxchat-admin.php:8167
 msgid "Auth Scheme"
 msgstr ""
 
-#: includes/class-mxchat-admin.php:8168
+#: includes/class-mxchat-admin.php:8169
 msgid "Authorization: Bearer (OpenAI / Ollama / vLLM / LM Studio)"
 msgstr ""
 
-#: includes/class-mxchat-admin.php:8169
+#: includes/class-mxchat-admin.php:8170
 msgid "api-key header (Azure OpenAI)"
 msgstr ""
 
-#: includes/class-mxchat-admin.php:8171
+#: includes/class-mxchat-admin.php:8172
 msgid "Most OpenAI-compatible servers use Bearer. Azure OpenAI uses the api-key header."
 msgstr ""
 
-#: includes/class-mxchat-admin.php:8175
+#: includes/class-mxchat-admin.php:8176
 msgid "API Version (Azure only)"
 msgstr ""
 
-#: includes/class-mxchat-admin.php:8177
+#: includes/class-mxchat-admin.php:8178
 msgid "Appended as ?api-version=... on the request URL. Required for Azure OpenAI; leave empty for non-Azure providers."
 msgstr ""
 
-#: includes/class-mxchat-admin.php:8182
+#: includes/class-mxchat-admin.php:8183
 msgid "Extended routing (opt-in)"
 msgstr ""
 
-#: includes/class-mxchat-admin.php:8183
+#: includes/class-mxchat-admin.php:8184
 msgid "Use custom provider for embeddings"
 msgstr ""
 
-#: includes/class-mxchat-admin.php:8184
+#: includes/class-mxchat-admin.php:8185
 msgid "Use custom provider for image generation"
 msgstr ""
 
-#: includes/class-mxchat-admin.php:8185
+#: includes/class-mxchat-admin.php:8186
 msgid "When off, embeddings and image generation continue to use OpenAI (current behavior). Turn on only if your endpoint exposes OpenAI-compatible /embeddings or /images/generations routes (e.g. Ollama, vLLM, LocalAI)."
 msgstr ""
 
-#: includes/class-mxchat-admin.php:8189
+#: includes/class-mxchat-admin.php:8190
 msgid "Custom Embedding Model"
 msgstr ""
 
-#: includes/class-mxchat-admin.php:8191
+#: includes/class-mxchat-admin.php:8192
 msgid "Only used when \"Use custom provider for embeddings\" is on. The embedding model name is separate from the chat model name above (e.g. Ollama embedding models: nomic-embed-text, mxbai-embed-large). Leave blank to fall back to the chat model name."
 msgstr ""
 
-#: includes/class-mxchat-admin.php:8213
+#: includes/class-mxchat-admin.php:8214
 msgid "OK"
 msgstr ""
 
-#: includes/class-mxchat-admin.php:8238
+#: includes/class-mxchat-admin.php:8239
 msgid "Required for Voyage AI embedding models. Get your API key from Voyage AI."
 msgstr ""
 
 #. translators: %s: link to the Loops integration tab.
-#: includes/class-mxchat-admin.php:8259
+#: includes/class-mxchat-admin.php:8260
 #, php-format
 msgid "Required for Loops email integration. Get your API key from Loops.so, then choose your mailing list under %s."
 msgstr ""
 
-#: includes/class-mxchat-admin.php:8260
+#: includes/class-mxchat-admin.php:8261
 msgid "Integrations, Loops"
 msgstr ""
 
-#: includes/class-mxchat-admin.php:8288
+#: includes/class-mxchat-admin.php:8289
 msgid "Select a list"
 msgstr ""
 
-#: includes/class-mxchat-admin.php:8302
+#: includes/class-mxchat-admin.php:8303
 msgid "Please select a mailing list to use with Loops."
 msgstr ""
 
 #. translators: %s: link to the API Keys tab.
-#: includes/class-mxchat-admin.php:8307
+#: includes/class-mxchat-admin.php:8308
 #, php-format
 msgid "No lists found. Please check your Loops API key under %s."
 msgstr ""
 
 #. translators: %s: link to the API Keys tab.
-#: includes/class-mxchat-admin.php:8316
+#: includes/class-mxchat-admin.php:8317
 #, php-format
 msgid "Enter your Loops API key under %s to load mailing lists."
 msgstr ""
 
-#: includes/class-mxchat-admin.php:8373
+#: includes/class-mxchat-admin.php:8374
 msgid "Enter the instruction for the AI when a trigger keyword is detected. The AI will use this as guidance to naturally ask for the user's email in a conversational way."
 msgstr ""
 
-#: includes/class-mxchat-admin.php:8390
+#: includes/class-mxchat-admin.php:8391
 msgid "Enter the instruction for the AI when a user provides their email. The AI will use this as guidance to naturally confirm the email capture in a conversational way."
 msgstr ""
 
-#: includes/class-mxchat-admin.php:8418
+#: includes/class-mxchat-admin.php:8419
 msgid "Use {visitor_name} to personalize AI responses when lead capture is enabled."
 msgstr ""
 
-#: includes/class-mxchat-admin.php:8419
+#: includes/class-mxchat-admin.php:8420
 msgid "Example: The visitor's name is {visitor_name}. Address them by name."
 msgstr ""
 
-#: includes/class-mxchat-admin.php:8425
+#: includes/class-mxchat-admin.php:8426
 msgid "The chatbot is told the current date and time in your site's timezone with every message, so it can tell past events from upcoming ones. You can also place {current_date} or {current_datetime} in the instructions above. Note: a placeholder changes the prompt once a day (date) or every minute (date and time), which reduces how much of it your AI provider can cache; the automatic line has no such cost, so most sites do not need one."
 msgstr ""
 
-#: includes/class-mxchat-admin.php:8492
+#: includes/class-mxchat-admin.php:8493
 msgid "Copy Instructions"
 msgstr ""
 
-#: includes/class-mxchat-admin.php:8536
+#: includes/class-mxchat-admin.php:8537
 msgid "After entering your OpenRouter API key above, click the button below to load available models."
 msgstr ""
 
-#: includes/class-mxchat-admin.php:8550
-#: includes/class-mxchat-admin.php:8786
+#: includes/class-mxchat-admin.php:8551
+#: includes/class-mxchat-admin.php:8787
 msgid "API key for OpenAI detected"
 msgstr ""
 
-#: includes/class-mxchat-admin.php:8552
-#: includes/class-mxchat-admin.php:8788
+#: includes/class-mxchat-admin.php:8553
+#: includes/class-mxchat-admin.php:8789
 msgid "No API key for OpenAI detected. Please enter API key in API Keys tab."
 msgstr ""
 
-#: includes/class-mxchat-admin.php:8559
+#: includes/class-mxchat-admin.php:8560
 msgid "API key for Anthropic (Claude) detected"
 msgstr ""
 
-#: includes/class-mxchat-admin.php:8561
+#: includes/class-mxchat-admin.php:8562
 msgid "No API key for Anthropic (Claude) detected. Please enter API key in API Keys tab."
 msgstr ""
 
-#: includes/class-mxchat-admin.php:8568
+#: includes/class-mxchat-admin.php:8569
 msgid "API key for X.AI (Grok) detected"
 msgstr ""
 
-#: includes/class-mxchat-admin.php:8570
+#: includes/class-mxchat-admin.php:8571
 msgid "No API key for X.AI (Grok) detected. Please enter API key in API Keys tab."
 msgstr ""
 
-#: includes/class-mxchat-admin.php:8577
+#: includes/class-mxchat-admin.php:8578
 msgid "API key for DeepSeek detected"
 msgstr ""
 
-#: includes/class-mxchat-admin.php:8579
+#: includes/class-mxchat-admin.php:8580
 msgid "No API key for DeepSeek detected. Please enter API key in API Keys tab."
 msgstr ""
 
-#: includes/class-mxchat-admin.php:8586
-#: includes/class-mxchat-admin.php:8804
+#: includes/class-mxchat-admin.php:8587
+#: includes/class-mxchat-admin.php:8805
 msgid "API key for Google Gemini detected"
 msgstr ""
 
-#: includes/class-mxchat-admin.php:8588
-#: includes/class-mxchat-admin.php:8806
+#: includes/class-mxchat-admin.php:8589
+#: includes/class-mxchat-admin.php:8807
 msgid "No API key for Google Gemini detected. Please enter API key in API Keys tab."
 msgstr ""
 
-#: includes/class-mxchat-admin.php:8595
+#: includes/class-mxchat-admin.php:8596
 msgid "API key for OpenRouter detected"
 msgstr ""
 
-#: includes/class-mxchat-admin.php:8597
+#: includes/class-mxchat-admin.php:8598
 msgid "No API key for OpenRouter detected. Please enter API key in API Keys tab."
 msgstr ""
 
-#: includes/class-mxchat-admin.php:8627
+#: includes/class-mxchat-admin.php:8628
 msgid "Test Streaming Compatibility"
 msgstr ""
 
-#: includes/class-mxchat-admin.php:8685
+#: includes/class-mxchat-admin.php:8686
 msgid "Web search is only available for OpenAI and Gemini models."
 msgstr ""
 
-#: includes/class-mxchat-admin.php:8761
+#: includes/class-mxchat-admin.php:8762
 msgid "Saved model"
 msgstr ""
 
 #. translators: 1: the saved embedding model id, 2: its vector size
-#: includes/class-mxchat-admin.php:8763
+#: includes/class-mxchat-admin.php:8764
 #, php-format
 msgid "%1$s (%2$d, legacy)"
 msgstr ""
 
-#: includes/class-mxchat-admin.php:8775
+#: includes/class-mxchat-admin.php:8776
 msgid "Custom provider embeddings are in use — the model is set in the Custom Embedding Model field under Custom Provider."
 msgstr ""
 
-#: includes/class-mxchat-admin.php:8795
+#: includes/class-mxchat-admin.php:8796
 msgid "API key for Voyage AI detected"
 msgstr ""
 
-#: includes/class-mxchat-admin.php:8797
+#: includes/class-mxchat-admin.php:8798
 msgid "No API key for Voyage AI detected. Please enter API key in API Keys tab."
 msgstr ""
 
-#: includes/class-mxchat-admin.php:8996
+#: includes/class-mxchat-admin.php:8997
 msgid "Use {visitor_name} to personalize greetings when lead capture is enabled."
 msgstr ""
 
-#: includes/class-mxchat-admin.php:8997
+#: includes/class-mxchat-admin.php:8998
 msgid "Example: Hello {visitor_name}! How can I help you today?"
 msgstr ""
 
-#: includes/class-mxchat-admin.php:9050
+#: includes/class-mxchat-admin.php:9051
 msgid "Post Type Visibility"
 msgstr ""
 
-#: includes/class-mxchat-admin.php:9058
+#: includes/class-mxchat-admin.php:9059
 msgid "Show on all post types"
 msgstr ""
 
-#: includes/class-mxchat-admin.php:9063
+#: includes/class-mxchat-admin.php:9064
 msgid "Only show on selected post types"
 msgstr ""
 
-#: includes/class-mxchat-admin.php:9068
+#: includes/class-mxchat-admin.php:9069
 msgid "Hide on selected post types"
 msgstr ""
 
-#: includes/class-mxchat-admin.php:9196
+#: includes/class-mxchat-admin.php:9197
 msgid "Customize the prompt (optional)"
 msgstr ""
 
-#: includes/class-mxchat-admin.php:9199
+#: includes/class-mxchat-admin.php:9200
 msgid "Idle Timeout"
 msgstr ""
 
-#: includes/class-mxchat-admin.php:9203
+#: includes/class-mxchat-admin.php:9204
 msgid "seconds of user inactivity before the prompt appears (5-600)"
 msgstr ""
 
-#: includes/class-mxchat-admin.php:9208
+#: includes/class-mxchat-admin.php:9209
 msgid "Prompt Question"
 msgstr ""
 
-#: includes/class-mxchat-admin.php:9212
+#: includes/class-mxchat-admin.php:9213
 #: includes/class-mxchat-integrator.php:531
 msgid "Was this helpful?"
 msgstr ""
 
-#: includes/class-mxchat-admin.php:9214
+#: includes/class-mxchat-admin.php:9215
 msgid "Leave blank for the default. Shown above the thumbs up/down."
 msgstr ""
 
-#: includes/class-mxchat-admin.php:9218
+#: includes/class-mxchat-admin.php:9219
 msgid "Thank-You Message"
 msgstr ""
 
-#: includes/class-mxchat-admin.php:9222
+#: includes/class-mxchat-admin.php:9223
 #: includes/class-mxchat-integrator.php:535
 msgid "Thanks! Anything we should improve? (optional)"
 msgstr ""
 
-#: includes/class-mxchat-admin.php:9224
+#: includes/class-mxchat-admin.php:9225
 msgid "Leave blank for the default. Shown after the user clicks a thumb."
 msgstr ""
 
-#: includes/class-mxchat-admin.php:9228
+#: includes/class-mxchat-admin.php:9229
 msgid "Feedback Placeholder"
 msgstr ""
 
-#: includes/class-mxchat-admin.php:9232
+#: includes/class-mxchat-admin.php:9233
 #: includes/class-mxchat-integrator.php:536
 msgid "Tell us what could be better…"
 msgstr ""
 
-#: includes/class-mxchat-admin.php:9234
+#: includes/class-mxchat-admin.php:9235
 msgid "Leave blank for the default. Placeholder text inside the feedback textarea."
 msgstr ""
 
-#: includes/class-mxchat-admin.php:9238
+#: includes/class-mxchat-admin.php:9239
 msgid "Saved Confirmation"
 msgstr ""
 
-#: includes/class-mxchat-admin.php:9242
+#: includes/class-mxchat-admin.php:9243
 #: includes/class-mxchat-integrator.php:539
 msgid "Thanks for the feedback."
 msgstr ""
 
-#: includes/class-mxchat-admin.php:9244
+#: includes/class-mxchat-admin.php:9245
 msgid "Leave blank for the default. Shown after the feedback is sent."
 msgstr ""
 
-#: includes/class-mxchat-admin.php:9277
+#: includes/class-mxchat-admin.php:9278
 #: includes/class-mxchat-public.php:314
 msgid "By chatting, you agree to our <a href=\"https://example.com/privacy-policy\" target=\"_blank\">privacy policy</a>."
 msgstr ""
 
-#: includes/class-mxchat-admin.php:9493
+#: includes/class-mxchat-admin.php:9494
 #: includes/class-mxchat-integrator.php:502
 msgid "Start new chat"
 msgstr ""
 
-#: includes/class-mxchat-admin.php:9508
+#: includes/class-mxchat-admin.php:9509
 msgid "Enter Quick Question 1"
 msgstr ""
 
-#: includes/class-mxchat-admin.php:9524
+#: includes/class-mxchat-admin.php:9525
 msgid "Enter Quick Question 2"
 msgstr ""
 
-#: includes/class-mxchat-admin.php:9540
+#: includes/class-mxchat-admin.php:9541
 msgid "Enter Quick Question 3"
 msgstr ""
 
-#: includes/class-mxchat-admin.php:9564
+#: includes/class-mxchat-admin.php:9565
 #, php-format
 msgid "Enter Additional Quick Question %d"
 msgstr ""
 
-#: includes/class-mxchat-admin.php:9566
-#: includes/class-mxchat-admin.php:9582
+#: includes/class-mxchat-admin.php:9567
+#: includes/class-mxchat-admin.php:9583
 msgid "Remove question"
 msgstr ""
 
-#: includes/class-mxchat-admin.php:9567
-#: includes/class-mxchat-admin.php:9583
+#: includes/class-mxchat-admin.php:9568
+#: includes/class-mxchat-admin.php:9584
 msgid "Remove"
 msgstr ""
 
-#: includes/class-mxchat-admin.php:9581
+#: includes/class-mxchat-admin.php:9582
 msgid "Enter Additional Quick Question 4"
 msgstr ""
 
-#: includes/class-mxchat-admin.php:9589
+#: includes/class-mxchat-admin.php:9590
 msgid "Add question"
 msgstr ""
 
-#: includes/class-mxchat-admin.php:9590
+#: includes/class-mxchat-admin.php:9591
 msgid "Add Question"
 msgstr ""
 
-#: includes/class-mxchat-admin.php:9606
+#: includes/class-mxchat-admin.php:9607
 msgid "Required for Brave Search integration. Get your API key from Brave Search API."
 msgstr ""
 
-#: includes/class-mxchat-admin.php:9623
+#: includes/class-mxchat-admin.php:9624
 msgid "Select the number of images to return (1-6)."
 msgstr ""
 
-#: includes/class-mxchat-admin.php:9637
+#: includes/class-mxchat-admin.php:9638
 msgid "Strict"
 msgstr ""
 
-#: includes/class-mxchat-admin.php:9647
+#: includes/class-mxchat-admin.php:9648
 msgid "Set the Safe Search level for image searches. Brave Search only supports \"Strict\" and \"Off\" options."
 msgstr ""
 
-#: includes/class-mxchat-admin.php:9665
+#: includes/class-mxchat-admin.php:9666
 msgid "Select the number of news articles to retrieve (1-10)."
 msgstr ""
 
-#: includes/class-mxchat-admin.php:9682
+#: includes/class-mxchat-admin.php:9683
 msgid "Enter the country code (e.g., \"us\" for United States)."
 msgstr ""
 
-#: includes/class-mxchat-admin.php:9699
+#: includes/class-mxchat-admin.php:9700
 msgid "Enter the language code (e.g., \"en\" for English)."
 msgstr ""
 
-#: includes/class-mxchat-admin.php:9708
+#: includes/class-mxchat-admin.php:9709
 msgid "Configure the intent settings for the Chat with PDF feature."
 msgstr ""
 
-#: includes/class-mxchat-admin.php:9725
+#: includes/class-mxchat-admin.php:9726
 msgid "Enable to display the chat toolbar, adding two icons below the chatbot input field for uploading PDF and Word documents (default is hidden)."
 msgstr ""
 
-#: includes/class-mxchat-admin.php:9745
+#: includes/class-mxchat-admin.php:9746
 msgid "Enable to show the PDF upload button in the chatbot toolbar. Disable to hide it."
 msgstr ""
 
-#: includes/class-mxchat-admin.php:9765
+#: includes/class-mxchat-admin.php:9766
 msgid "Enable to show the Word document upload button in the chatbot toolbar. Disable to hide it."
 msgstr ""
 
-#: includes/class-mxchat-admin.php:9777
+#: includes/class-mxchat-admin.php:9778
 msgid "Enter trigger text"
 msgstr ""
 
-#: includes/class-mxchat-admin.php:9782
+#: includes/class-mxchat-admin.php:9783
 msgid "Text displayed when the intent is triggered."
 msgstr ""
 
-#: includes/class-mxchat-admin.php:9794
+#: includes/class-mxchat-admin.php:9795
 msgid "Enter success text"
 msgstr ""
 
-#: includes/class-mxchat-admin.php:9799
+#: includes/class-mxchat-admin.php:9800
 msgid "Text displayed when the intent is successful."
 msgstr ""
 
-#: includes/class-mxchat-admin.php:9811
+#: includes/class-mxchat-admin.php:9812
 msgid "Enter error text"
 msgstr ""
 
-#: includes/class-mxchat-admin.php:9816
+#: includes/class-mxchat-admin.php:9817
 msgid "Text displayed when an error occurs during the intent."
 msgstr ""
 
-#: includes/class-mxchat-admin.php:9833
+#: includes/class-mxchat-admin.php:9834
 msgid "Set the maximum number of document pages users can upload for processing. (1-69 pages)"
 msgstr ""
 
-#: includes/class-mxchat-admin.php:9849
-#: includes/class-mxchat-admin.php:10102
-#: includes/class-mxchat-admin.php:10228
+#: includes/class-mxchat-admin.php:9850
+#: includes/class-mxchat-admin.php:10103
+#: includes/class-mxchat-admin.php:10229
 msgid "Online"
 msgstr ""
 
-#: includes/class-mxchat-admin.php:9849
-#: includes/class-mxchat-admin.php:10102
-#: includes/class-mxchat-admin.php:10228
+#: includes/class-mxchat-admin.php:9850
+#: includes/class-mxchat-admin.php:10103
+#: includes/class-mxchat-admin.php:10229
 msgid "Offline"
-msgstr ""
-
-#: includes/class-mxchat-admin.php:9900
-#: includes/class-mxchat-admin.php:10824
-msgid "Scheduled hours"
 msgstr ""
 
 #: includes/class-mxchat-admin.php:9901
 #: includes/class-mxchat-admin.php:10825
+msgid "Scheduled hours"
+msgstr ""
+
+#: includes/class-mxchat-admin.php:9902
+#: includes/class-mxchat-admin.php:10826
 msgid "Always available"
 msgstr ""
 
-#: includes/class-mxchat-admin.php:9920
+#: includes/class-mxchat-admin.php:9921
 #, php-format
 msgid "%s start time"
 msgstr ""
 
-#: includes/class-mxchat-admin.php:9925
+#: includes/class-mxchat-admin.php:9926
 #, php-format
 msgid "%s end time"
 msgstr ""
 
 #. translators: 1: the handoff channel, e.g. Slack or Telegram; 2: the site's timezone, e.g. America/New_York
-#: includes/class-mxchat-admin.php:9937
+#: includes/class-mxchat-admin.php:9938
 #, php-format
 msgid "When on, visitors are only offered a %1$s human handoff during these hours — outside them the chatbot keeps answering and never offers to fetch an agent. Applies to %1$s only. Times use the site timezone (%2$s). Set a day's end time earlier than its start for an overnight shift; identical start and end means all day."
 msgstr ""
 
-#: includes/class-mxchat-admin.php:9954
-#: includes/class-mxchat-admin.php:10127
+#: includes/class-mxchat-admin.php:9955
+#: includes/class-mxchat-admin.php:10128
 msgid "Message shown when live agents are offline."
 msgstr ""
 
-#: includes/class-mxchat-admin.php:9960
+#: includes/class-mxchat-admin.php:9961
 msgid "Live agent has been notified."
 msgstr ""
 
-#: includes/class-mxchat-admin.php:9966
-#: includes/class-mxchat-admin.php:10115
+#: includes/class-mxchat-admin.php:9967
+#: includes/class-mxchat-admin.php:10116
 msgid "Message shown when live transfer activated."
 msgstr ""
 
-#: includes/class-mxchat-admin.php:9979
+#: includes/class-mxchat-admin.php:9980
 msgid "Enter your Slack webhook URL for live agent notifications."
 msgstr ""
 
-#: includes/class-mxchat-admin.php:9988
+#: includes/class-mxchat-admin.php:9989
 msgid "Secret key for validating Slack requests. Keep this secure."
 msgstr ""
 
-#: includes/class-mxchat-admin.php:9997
+#: includes/class-mxchat-admin.php:9998
 msgid "Your Slack Bot OAuth Token (starts with xoxb-). Keep this secure."
 msgstr ""
 
 #. translators: 1: Slack API error code, 2: Slack channel ID, 3: local date and time of the failure
-#: includes/class-mxchat-admin.php:10011
+#: includes/class-mxchat-admin.php:10012
 #, php-format
 msgid "Slack said \"%1$s\" for channel %2$s (%3$s). The visitor was told the message could not be delivered. Check that the channel still exists and is not archived, that the bot is in it, and that the token above is still valid."
 msgstr ""
 
 #. translators: 1: Slack API error code, 2: local date and time of the failure
-#: includes/class-mxchat-admin.php:10019
+#: includes/class-mxchat-admin.php:10020
 #, php-format
 msgid "Slack said \"%1$s\" (%2$s). The visitor was told the message could not be delivered. Check that the token above is still valid."
 msgstr ""
 
-#: includes/class-mxchat-admin.php:10024
+#: includes/class-mxchat-admin.php:10025
 msgid "⚠ Last delivery error"
 msgstr ""
 
-#: includes/class-mxchat-admin.php:10037
+#: includes/class-mxchat-admin.php:10038
 msgid "Enter Slack User IDs of agents who should be automatically invited to chat channels (one per line). Find user IDs in Slack profiles under \"More\" → \"Copy member ID\". Example: U1234567890"
 msgstr ""
 
-#: includes/class-mxchat-admin.php:10046
+#: includes/class-mxchat-admin.php:10047
 msgid "Optional. Route ALL live agent handoffs into this one existing Slack channel — each conversation becomes its own thread there. Enter a channel ID (starts with C) or a #channel-name, and invite your bot to the channel first (/invite @YourBot). Agents reply inside a conversation's thread; !endchat inside the thread ends that chat. Leave blank to keep creating a separate chat- channel per conversation."
 msgstr ""
 
-#: includes/class-mxchat-admin.php:10052
+#: includes/class-mxchat-admin.php:10053
 msgid "⚠ Last handoff could not reach this channel"
 msgstr ""
 
 #. translators: %s: Slack API error code
-#: includes/class-mxchat-admin.php:10055
+#: includes/class-mxchat-admin.php:10056
 #, php-format
 msgid "Slack said \"%s\". Handoffs are falling back to per-conversation channels until this is fixed. Check the channel name or ID and make sure the bot has been invited to it."
 msgstr ""
 
-#: includes/class-mxchat-admin.php:10068
+#: includes/class-mxchat-admin.php:10069
 msgid "⚠ This is a private channel"
 msgstr ""
 
-#: includes/class-mxchat-admin.php:10069
+#: includes/class-mxchat-admin.php:10070
 msgid "Slack sends replies from private channels as message.groups events. In your Slack app, add the groups:history scope and subscribe to the message.groups bot event (alongside message.channels), then reinstall the app — otherwise agent replies posted here never reach your visitors."
 msgstr ""
 
-#: includes/class-mxchat-admin.php:10079
+#: includes/class-mxchat-admin.php:10080
 msgid "Archive the conversation's chat- channel when an agent ends the chat with !endchat"
 msgstr ""
 
-#: includes/class-mxchat-admin.php:10080
+#: includes/class-mxchat-admin.php:10081
 msgid "Keeps your Slack sidebar tidy on busy sites — each ended conversation's channel is archived instead of living forever. Archived channels stay searchable in Slack, so the record is never lost. Only applies to per-conversation chat- channels; a Shared Handoff Channel is never archived. If a returning visitor requests an agent again, a fresh channel is created automatically."
 msgstr ""
 
-#: includes/class-mxchat-admin.php:10087
+#: includes/class-mxchat-admin.php:10088
 msgid "Configure Telegram integration for live agent support."
 msgstr ""
 
-#: includes/class-mxchat-admin.php:10109
+#: includes/class-mxchat-admin.php:10110
 msgid "I've notified a support agent. Please allow a moment for them to respond."
 msgstr ""
 
-#: includes/class-mxchat-admin.php:10135
-#: includes/class-mxchat-admin.php:10205
-#: includes/class-mxchat-admin.php:10282
+#: includes/class-mxchat-admin.php:10136
+#: includes/class-mxchat-admin.php:10206
+#: includes/class-mxchat-admin.php:10283
 msgid "Hide"
 msgstr ""
 
-#: includes/class-mxchat-admin.php:10136
+#: includes/class-mxchat-admin.php:10137
 msgid "Your Telegram Bot Token from @BotFather (e.g., 123456789:ABCdefGhIJKlmNoPQRsTUVwxyZ)."
 msgstr ""
 
-#: includes/class-mxchat-admin.php:10144
+#: includes/class-mxchat-admin.php:10145
 msgid "Your Telegram supergroup ID (starts with -100). The group must have forum topics enabled."
 msgstr ""
 
-#: includes/class-mxchat-admin.php:10153
+#: includes/class-mxchat-admin.php:10154
 msgid "⚠ Last Telegram API failure"
 msgstr ""
 
 #. translators: 1: Telegram API method name, 2: Telegram's error description, 3: local date and time of the failure
-#: includes/class-mxchat-admin.php:10156
+#: includes/class-mxchat-admin.php:10157
 #, php-format
 msgid "%1$s failed with \"%2$s\" (%3$s). If live agent chat is working now, this may be from an earlier misconfiguration."
 msgstr ""
 
-#: includes/class-mxchat-admin.php:10172
+#: includes/class-mxchat-admin.php:10173
 msgid "⚠ Incoming Telegram webhook requests are being rejected"
 msgstr ""
 
 #. translators: 1: number of rejected requests, 2: local date and time of the most recent rejection
-#: includes/class-mxchat-admin.php:10175
+#: includes/class-mxchat-admin.php:10176
 #, php-format
 msgid "%1$s request rejected, most recently %2$s. Agent replies are not reaching visitors."
 msgid_plural "%1$s requests rejected, most recently %2$s. Agent replies are not reaching visitors."
 msgstr[0] ""
 msgstr[1] ""
 
-#: includes/class-mxchat-admin.php:10206
+#: includes/class-mxchat-admin.php:10207
 msgid "Secret token for webhook verification. Use this when setting up your Telegram webhook with the secret_token parameter."
 msgstr ""
 
-#: includes/class-mxchat-admin.php:10213
+#: includes/class-mxchat-admin.php:10214
 msgid "Send live-agent handoffs to any URL you choose — your helpdesk, an automation flow, a CRM."
 msgstr ""
 
-#: includes/class-mxchat-admin.php:10241
+#: includes/class-mxchat-admin.php:10242
 msgid "Message shown after the handoff is delivered. The chat stays in AI mode — your team follows up separately, so let the visitor know what to expect."
 msgstr ""
 
-#: includes/class-mxchat-admin.php:10253
+#: includes/class-mxchat-admin.php:10254
 msgid "Message shown when this destination is offline or outside its scheduled hours."
 msgstr ""
 
-#: includes/class-mxchat-admin.php:10262
+#: includes/class-mxchat-admin.php:10263
 msgid "Where handoffs are sent as a JSON POST. Must be https and publicly reachable (localhost and private-network hosts are rejected)."
 msgstr ""
 
-#: includes/class-mxchat-admin.php:10268
+#: includes/class-mxchat-admin.php:10269
 msgid "⚠ Last handoff could not reach this URL"
 msgstr ""
 
 #. translators: %s: the delivery failure, e.g. an HTTP status or a transport error
-#: includes/class-mxchat-admin.php:10271
+#: includes/class-mxchat-admin.php:10272
 #, php-format
 msgid "the request failed with \"%s\". Until this is fixed, the chatbot answers these conversations itself instead of telling visitors a human was notified."
 msgstr ""
 
-#: includes/class-mxchat-admin.php:10283
+#: includes/class-mxchat-admin.php:10284
 msgid "Optional. When set, each POST carries an X-MxChat-Signature header (sha256 HMAC of the body) so your endpoint can verify the sender. The secret itself is never sent."
 msgstr ""
 
-#: includes/class-mxchat-admin.php:10523
-#: includes/class-mxchat-admin.php:10669
-#: includes/class-mxchat-admin.php:10683
-#: includes/class-mxchat-admin.php:10704
+#: includes/class-mxchat-admin.php:10524
+#: includes/class-mxchat-admin.php:10670
+#: includes/class-mxchat-admin.php:10684
+#: includes/class-mxchat-admin.php:10705
 msgid "Copied"
 msgstr ""
 
-#: includes/class-mxchat-admin.php:10534
+#: includes/class-mxchat-admin.php:10535
 msgid "The request did not go through. Nothing is lost: try again."
 msgstr ""
 
 #. translators: %s: number of entries checked so far
-#: includes/class-mxchat-admin.php:10536
+#: includes/class-mxchat-admin.php:10537
 #, php-format
 msgid "Checking, %s entries so far"
 msgstr ""
 
 #. translators: 1: entries rewritten so far, 2: entries to rewrite
-#: includes/class-mxchat-admin.php:10538
+#: includes/class-mxchat-admin.php:10539
 #, php-format
 msgid "Rewriting, %1$s of %2$s"
 msgstr ""
 
 #. translators: %s: number of entries
-#: includes/class-mxchat-admin.php:10540
+#: includes/class-mxchat-admin.php:10541
 #, php-format
 msgid "%s to rewrite"
 msgstr ""
 
 #. translators: %s: number of entries
-#: includes/class-mxchat-admin.php:10542
+#: includes/class-mxchat-admin.php:10543
 #, php-format
 msgid "%s already correct"
 msgstr ""
 
 #. translators: %s: number of entries
-#: includes/class-mxchat-admin.php:10544
+#: includes/class-mxchat-admin.php:10545
 #, php-format
 msgid "%s left alone"
 msgstr ""
 
 #. translators: %s: number of entries whose page was edited after they were imported
-#: includes/class-mxchat-admin.php:10546
+#: includes/class-mxchat-admin.php:10547
 #, php-format
 msgid "%s edited since import"
 msgstr ""
 
-#: includes/class-mxchat-admin.php:10547
-#: includes/class-mxchat-admin.php:10583
+#: includes/class-mxchat-admin.php:10548
+#: includes/class-mxchat-admin.php:10584
 msgid "Edited since import"
 msgstr ""
 
 #. translators: %s: number of entries
-#: includes/class-mxchat-admin.php:10549
+#: includes/class-mxchat-admin.php:10550
 #, php-format
 msgid "%s skipped"
 msgstr ""
 
 #. translators: %s: number of entries
-#: includes/class-mxchat-admin.php:10551
+#: includes/class-mxchat-admin.php:10552
 #, php-format
 msgid "%s rewritten"
 msgstr ""
 
 #. translators: %s: number of entries
-#: includes/class-mxchat-admin.php:10553
+#: includes/class-mxchat-admin.php:10554
 #, php-format
 msgid "%s not rewritten"
 msgstr ""
 
 #. translators: %s: number of further entries not shown in the list
-#: includes/class-mxchat-admin.php:10555
+#: includes/class-mxchat-admin.php:10556
 #, php-format
 msgid "and %s more"
 msgstr ""
 
 #. translators: %s: number of entries
-#: includes/class-mxchat-admin.php:10557
+#: includes/class-mxchat-admin.php:10558
 #, php-format
 msgid "Left alone or skipped (%s)"
 msgstr ""
 
-#: includes/class-mxchat-admin.php:10558
+#: includes/class-mxchat-admin.php:10559
 msgid "Left alone"
 msgstr ""
 
-#: includes/class-mxchat-admin.php:10559
-#: includes/class-mxchat-admin.php:10874
+#: includes/class-mxchat-admin.php:10560
+#: includes/class-mxchat-admin.php:10875
 msgid "Skipped"
 msgstr ""
 
-#: includes/class-mxchat-admin.php:10560
+#: includes/class-mxchat-admin.php:10561
 msgid "Rewritten"
 msgstr ""
 
-#: includes/class-mxchat-admin.php:10561
+#: includes/class-mxchat-admin.php:10562
 msgid "Not rewritten"
 msgstr ""
 
-#: includes/class-mxchat-admin.php:10562
+#: includes/class-mxchat-admin.php:10563
 msgid "No longer needed"
 msgstr ""
 
 #. translators: %s: number of entries
-#: includes/class-mxchat-admin.php:10564
+#: includes/class-mxchat-admin.php:10565
 #, php-format
 msgid "Rewrite %s entries"
 msgstr ""
 
-#: includes/class-mxchat-admin.php:10565
+#: includes/class-mxchat-admin.php:10566
 msgid "Rewrite 1 entry"
 msgstr ""
 
 #. translators: %s: number of entries still to rewrite
-#: includes/class-mxchat-admin.php:10567
+#: includes/class-mxchat-admin.php:10568
 #, php-format
 msgid "Continue, %s left"
 msgstr ""
 
 #. translators: %s: number of entries
-#: includes/class-mxchat-admin.php:10569
+#: includes/class-mxchat-admin.php:10570
 #, php-format
 msgid "%s entries rewritten and embedded again."
 msgstr ""
 
-#: includes/class-mxchat-admin.php:10570
+#: includes/class-mxchat-admin.php:10571
 msgid "1 entry rewritten and embedded again."
 msgstr ""
 
 #. translators: 1: entries rewritten, 2: entries that could not be rewritten
-#: includes/class-mxchat-admin.php:10572
+#: includes/class-mxchat-admin.php:10573
 #, php-format
 msgid "%1$s entries rewritten. %2$s could not be rewritten and were left as they were."
 msgstr ""
 
-#: includes/class-mxchat-admin.php:10573
+#: includes/class-mxchat-admin.php:10574
 msgid "Every entry checked is already correct. Nothing to rewrite."
 msgstr ""
 
 #. translators: %s: the reason the check stopped
-#: includes/class-mxchat-admin.php:10575
+#: includes/class-mxchat-admin.php:10576
 #, php-format
 msgid "The check stopped early: %s"
 msgstr ""
 
-#: includes/class-mxchat-admin.php:10577
+#: includes/class-mxchat-admin.php:10578
 msgid "HTML character codes"
 msgstr ""
 
-#: includes/class-mxchat-admin.php:10578
+#: includes/class-mxchat-admin.php:10579
 msgid "Currency signs"
 msgstr ""
 
-#: includes/class-mxchat-admin.php:10579
+#: includes/class-mxchat-admin.php:10580
 msgid "Accents and marks"
 msgstr ""
 
-#: includes/class-mxchat-admin.php:10580
+#: includes/class-mxchat-admin.php:10581
 msgid "Symbols"
 msgstr ""
 
-#: includes/class-mxchat-admin.php:10581
+#: includes/class-mxchat-admin.php:10582
 msgid "Joined letters"
 msgstr ""
 
-#: includes/class-mxchat-admin.php:10582
+#: includes/class-mxchat-admin.php:10583
 msgid "Right-to-left order"
 msgstr ""
 
-#: includes/class-mxchat-admin.php:10585
+#: includes/class-mxchat-admin.php:10586
 msgid "Custom tabs missing"
 msgstr ""
 
-#: includes/class-mxchat-admin.php:10587
+#: includes/class-mxchat-admin.php:10588
 msgid "Page text missing"
 msgstr ""
 
-#: includes/class-mxchat-admin.php:10633
+#: includes/class-mxchat-admin.php:10634
 msgid "Are you sure you want to delete this trigger phrase?"
 msgstr ""
 
-#: includes/class-mxchat-admin.php:10634
+#: includes/class-mxchat-admin.php:10635
 msgid "Are you sure you want to delete the selected trigger phrases?"
 msgstr ""
 
-#: includes/class-mxchat-admin.php:10636
+#: includes/class-mxchat-admin.php:10637
 msgid "Saved successfully!"
 msgstr ""
 
-#: includes/class-mxchat-admin.php:10637
-#: includes/class-mxchat-admin.php:10947
+#: includes/class-mxchat-admin.php:10638
+#: includes/class-mxchat-admin.php:10948
 msgid "An error occurred. Please try again."
 msgstr ""
 
-#: includes/class-mxchat-admin.php:10638
+#: includes/class-mxchat-admin.php:10639
 msgid "This feature requires MxChat Pro."
 msgstr ""
 
-#: includes/class-mxchat-admin.php:10639
+#: includes/class-mxchat-admin.php:10640
 msgid "This feature requires an add-on."
 msgstr ""
 
-#: includes/class-mxchat-admin.php:10821
+#: includes/class-mxchat-admin.php:10822
 msgid "Discard your unsaved changes?"
 msgstr ""
 
-#: includes/class-mxchat-admin.php:10822
+#: includes/class-mxchat-admin.php:10823
 msgid "Unsaved"
 msgstr ""
 
-#: includes/class-mxchat-admin.php:10864
+#: includes/class-mxchat-admin.php:10865
 msgid "Search posts and pages..."
 msgstr ""
 
-#: includes/class-mxchat-admin.php:10866
+#: includes/class-mxchat-admin.php:10867
 msgid "Process Selected"
 msgstr ""
 
-#: includes/class-mxchat-admin.php:10868
-msgid "No content found."
-msgstr ""
-
 #: includes/class-mxchat-admin.php:10869
-#, php-format
-msgid "extracting %d PDF(s)..."
+msgid "No content found."
 msgstr ""
 
 #: includes/class-mxchat-admin.php:10870
 #, php-format
+msgid "extracting %d PDF(s)..."
+msgstr ""
+
+#: includes/class-mxchat-admin.php:10871
+#, php-format
 msgid " (%d PDF(s) extracted)"
 msgstr ""
 
-#: includes/class-mxchat-admin.php:10876
+#: includes/class-mxchat-admin.php:10877
 msgid "Counting words…"
 msgstr ""
 
-#: includes/class-mxchat-admin.php:10878
+#: includes/class-mxchat-admin.php:10879
 msgid "Status unknown"
 msgstr ""
 
 #. translators: %d: number of items skipped
-#: includes/class-mxchat-admin.php:10880
+#: includes/class-mxchat-admin.php:10881
 #, php-format
 msgid "%d skipped"
 msgstr ""
 
 #. translators: %d: number of items skipped
-#: includes/class-mxchat-admin.php:10882
+#: includes/class-mxchat-admin.php:10883
 #, php-format
 msgid "Nothing was imported: %d skipped"
 msgstr ""
 
-#: includes/class-mxchat-admin.php:10941
+#: includes/class-mxchat-admin.php:10942
 msgid "Generating..."
 msgstr ""
 
-#: includes/class-mxchat-admin.php:10942
+#: includes/class-mxchat-admin.php:10943
 #: includes/class-mxchat-content-generator.php:430
 msgid "Planning content structure..."
 msgstr ""
 
-#: includes/class-mxchat-admin.php:10943
+#: includes/class-mxchat-admin.php:10944
 #: includes/class-mxchat-content-generator.php:439
 msgid "Generating images..."
 msgstr ""
 
-#: includes/class-mxchat-admin.php:10944
+#: includes/class-mxchat-admin.php:10945
 #: includes/class-mxchat-content-generator.php:444
 msgid "Writing full content..."
 msgstr ""
 
-#: includes/class-mxchat-admin.php:10945
+#: includes/class-mxchat-admin.php:10946
 #: includes/class-mxchat-content-generator.php:453
 msgid "Creating WordPress post..."
 msgstr ""
 
-#: includes/class-mxchat-admin.php:10946
+#: includes/class-mxchat-admin.php:10947
 #: includes/class-mxchat-content-generator.php:560
 msgid "Content generated successfully!"
 msgstr ""
 
-#: includes/class-mxchat-admin.php:10948
+#: includes/class-mxchat-admin.php:10949
 #: includes/class-mxchat-content-generator.php:684
 msgid "Content updated successfully."
 msgstr ""
 
-#: includes/class-mxchat-admin.php:10949
+#: includes/class-mxchat-admin.php:10950
 #: includes/class-mxchat-content-generator.php:297
 msgid "Please enter a prompt."
 msgstr ""
 
-#: includes/class-mxchat-admin.php:11903
+#: includes/class-mxchat-admin.php:11904
 msgid "You do not have sufficient permissions to delete all prompts."
 msgstr ""
 
-#: includes/class-mxchat-admin.php:12005
+#: includes/class-mxchat-admin.php:12006
 msgid "You do not have sufficient permissions to delete prompts."
 msgstr ""
 
-#: includes/class-mxchat-admin.php:12013
+#: includes/class-mxchat-admin.php:12014
 msgid "Invalid prompt ID."
 msgstr ""
 
-#: includes/class-mxchat-admin.php:12045
+#: includes/class-mxchat-admin.php:12046
 msgid "Pinecone configuration is missing."
 msgstr ""
 
-#: includes/class-mxchat-admin.php:12063
+#: includes/class-mxchat-admin.php:12064
 msgid "Vector deleted successfully from Pinecone."
 msgstr ""
 
-#: includes/class-mxchat-admin.php:12067
+#: includes/class-mxchat-admin.php:12068
 msgid "Failed to delete from Pinecone: "
 msgstr ""
 
-#: includes/class-mxchat-admin.php:12088
+#: includes/class-mxchat-admin.php:12089
 msgid "Entry deleted successfully."
 msgstr ""
 
-#: includes/class-mxchat-admin.php:12091
+#: includes/class-mxchat-admin.php:12092
 msgid "Failed to delete entry from database."
 msgstr ""
 
@@ -11998,7 +11998,7 @@ msgid "Access 100+ models from multiple providers (add API key to browse)"
 msgstr ""
 
 #: includes/class-mxchat-model-catalog.php:91
-#: includes/class-mxchat-model-catalog.php:470
+#: includes/class-mxchat-model-catalog.php:477
 msgid "Google Gemini"
 msgstr ""
 
@@ -12066,397 +12066,402 @@ msgstr ""
 msgid "Recommended — fast and affordable, close to GPT-6 Astra quality; suited to customer chat"
 msgstr ""
 
-#: includes/class-mxchat-model-catalog.php:255
+#: includes/class-mxchat-model-catalog.php:261
 msgid "Newest OpenAI flagship — strongest reasoning, coding and agentic work"
 msgstr ""
 
-#: includes/class-mxchat-model-catalog.php:256
-msgid "Newest Sol — strong reasoning on demanding questions at mid-tier cost"
-msgstr ""
-
-#: includes/class-mxchat-model-catalog.php:257
-msgid "Balanced GPT-6.1 — strong capability at lower cost"
-msgstr ""
-
-#: includes/class-mxchat-model-catalog.php:264
+#: includes/class-mxchat-model-catalog.php:262
+#: includes/class-mxchat-model-catalog.php:271
 msgid "Previous OpenAI flagship — strong reasoning, coding and agentic work"
 msgstr ""
 
-#: includes/class-mxchat-model-catalog.php:265
-msgid "Strong reasoning on demanding tasks at mid-tier cost"
+#: includes/class-mxchat-model-catalog.php:263
+msgid "Newest Sol — strong reasoning on demanding questions at mid-tier cost"
 msgstr ""
 
-#: includes/class-mxchat-model-catalog.php:266
-msgid "Fastest and cheapest GPT-6 for high-volume, repeatable work"
-msgstr ""
-
-#: includes/class-mxchat-model-catalog.php:267
-msgid "Previous OpenAI flagship for reasoning, coding and chat"
-msgstr ""
-
-#: includes/class-mxchat-model-catalog.php:268
-msgid "Balanced GPT-5.6 — strong capability at lower cost"
-msgstr ""
-
-#: includes/class-mxchat-model-catalog.php:269
-msgid "Fastest and cheapest GPT-5.6 for lightweight tasks"
-msgstr ""
-
-#: includes/class-mxchat-model-catalog.php:270
-msgid "Previous flagship — powerful reasoning and coding model"
-msgstr ""
-
-#: includes/class-mxchat-model-catalog.php:271
-msgid "Flagship reasoning and coding model"
+#: includes/class-mxchat-model-catalog.php:264
+msgid "Balanced GPT-6.1 — strong capability at lower cost"
 msgstr ""
 
 #: includes/class-mxchat-model-catalog.php:272
-msgid "Fast and affordable with 400K context"
+msgid "Strong reasoning on demanding tasks at mid-tier cost"
+msgstr ""
+
+#: includes/class-mxchat-model-catalog.php:273
+msgid "Fastest and cheapest GPT-6 for high-volume, repeatable work"
+msgstr ""
+
+#: includes/class-mxchat-model-catalog.php:274
+msgid "Previous OpenAI flagship for reasoning, coding and chat"
+msgstr ""
+
+#: includes/class-mxchat-model-catalog.php:275
+msgid "Balanced GPT-5.6 — strong capability at lower cost"
 msgstr ""
 
 #: includes/class-mxchat-model-catalog.php:276
-msgid "Fastest and cheapest for lightweight tasks"
+msgid "Fastest and cheapest GPT-5.6 for lightweight tasks"
 msgstr ""
 
 #: includes/class-mxchat-model-catalog.php:277
-msgid "Best general-purpose & agentic model with fast responses"
+msgid "Previous flagship — powerful reasoning and coding model"
 msgstr ""
 
 #: includes/class-mxchat-model-catalog.php:278
-msgid "Flagship for coding & agentic tasks with low reasoning (400K context)"
+msgid "Flagship reasoning and coding model"
 msgstr ""
 
 #: includes/class-mxchat-model-catalog.php:279
-msgid "Flagship for coding, reasoning, and agentic tasks across domains"
+msgid "Fast and affordable with 400K context"
 msgstr ""
 
-#: includes/class-mxchat-model-catalog.php:280
-msgid "Fast and lightweight"
+#: includes/class-mxchat-model-catalog.php:283
+msgid "Fastest and cheapest for lightweight tasks"
 msgstr ""
 
-#: includes/class-mxchat-model-catalog.php:281
-msgid "Fastest and cheapest; ideal for summarization and classification"
+#: includes/class-mxchat-model-catalog.php:284
+msgid "Best general-purpose & agentic model with fast responses"
 msgstr ""
 
 #: includes/class-mxchat-model-catalog.php:285
+msgid "Flagship for coding & agentic tasks with low reasoning (400K context)"
+msgstr ""
+
+#: includes/class-mxchat-model-catalog.php:286
+msgid "Flagship for coding, reasoning, and agentic tasks across domains"
+msgstr ""
+
+#: includes/class-mxchat-model-catalog.php:287
+msgid "Fast and lightweight"
+msgstr ""
+
+#: includes/class-mxchat-model-catalog.php:288
+msgid "Fastest and cheapest; ideal for summarization and classification"
+msgstr ""
+
+#: includes/class-mxchat-model-catalog.php:292
 msgid "Anthropic Claude"
 msgstr ""
 
-#: includes/class-mxchat-model-catalog.php:307
+#: includes/class-mxchat-model-catalog.php:314
 msgid "Recommended — fastest and lowest-cost current Claude; answers customer questions well"
 msgstr ""
 
-#: includes/class-mxchat-model-catalog.php:308
+#: includes/class-mxchat-model-catalog.php:315
 msgid "Newest Sonnet — best balance of speed and intelligence"
 msgstr ""
 
-#: includes/class-mxchat-model-catalog.php:317
+#: includes/class-mxchat-model-catalog.php:324
 msgid "Newest flagship — most capable Anthropic model, slower and priced above Opus"
 msgstr ""
 
-#: includes/class-mxchat-model-catalog.php:318
+#: includes/class-mxchat-model-catalog.php:325
 msgid "Previous flagship"
 msgstr ""
 
-#: includes/class-mxchat-model-catalog.php:319
+#: includes/class-mxchat-model-catalog.php:326
 msgid "Newest Opus — long-running agentic and knowledge work"
 msgstr ""
 
-#: includes/class-mxchat-model-catalog.php:320
+#: includes/class-mxchat-model-catalog.php:327
 msgid "Previous Sonnet — fast, smart and affordable"
 msgstr ""
 
-#: includes/class-mxchat-model-catalog.php:321
+#: includes/class-mxchat-model-catalog.php:328
 msgid "Older flagship"
 msgstr ""
 
-#: includes/class-mxchat-model-catalog.php:322
+#: includes/class-mxchat-model-catalog.php:329
 msgid "Previous Opus — complex agentic and coding work"
 msgstr ""
 
-#: includes/class-mxchat-model-catalog.php:323
+#: includes/class-mxchat-model-catalog.php:330
 msgid "Older Opus generation"
 msgstr ""
 
-#: includes/class-mxchat-model-catalog.php:324
+#: includes/class-mxchat-model-catalog.php:331
 msgid "Previous Anthropic flagship model"
 msgstr ""
 
-#: includes/class-mxchat-model-catalog.php:325
+#: includes/class-mxchat-model-catalog.php:332
 msgid "Older Opus generation for complex tasks"
 msgstr ""
 
-#: includes/class-mxchat-model-catalog.php:326
+#: includes/class-mxchat-model-catalog.php:333
 msgid "Previous Sonnet - excellent balance of speed and capability"
 msgstr ""
 
-#: includes/class-mxchat-model-catalog.php:330
+#: includes/class-mxchat-model-catalog.php:337
 msgid "Highly capable for complex tasks"
 msgstr ""
 
-#: includes/class-mxchat-model-catalog.php:338
+#: includes/class-mxchat-model-catalog.php:345
 msgid "Best for complex agents and coding"
 msgstr ""
 
-#: includes/class-mxchat-model-catalog.php:339
+#: includes/class-mxchat-model-catalog.php:346
 msgid "Previous Haiku generation"
 msgstr ""
 
-#: includes/class-mxchat-model-catalog.php:343
+#: includes/class-mxchat-model-catalog.php:350
 msgid "xAI Grok"
 msgstr ""
 
-#: includes/class-mxchat-model-catalog.php:370
+#: includes/class-mxchat-model-catalog.php:377
 msgid "Recommended — fastest and cheapest current Grok, answers without a reasoning pause; suited to customer chat"
 msgstr ""
 
-#: includes/class-mxchat-model-catalog.php:371
+#: includes/class-mxchat-model-catalog.php:378
 msgid "Newest xAI flagship — reasons before answering, 500K context, accepts image input"
 msgstr ""
 
-#: includes/class-mxchat-model-catalog.php:372
+#: includes/class-mxchat-model-catalog.php:379
 msgid "Previous flagship — 500K context, accepts image input"
 msgstr ""
 
-#: includes/class-mxchat-model-catalog.php:373
+#: includes/class-mxchat-model-catalog.php:380
 msgid "Older flagship — 500K context, accepts image input"
 msgstr ""
 
-#: includes/class-mxchat-model-catalog.php:374
+#: includes/class-mxchat-model-catalog.php:381
 msgid "Largest context in the Grok lineup — 1M tokens, accepts image input"
 msgstr ""
 
-#: includes/class-mxchat-model-catalog.php:375
+#: includes/class-mxchat-model-catalog.php:382
 msgid "1M context with reasoning — dated release, pinned behaviour"
 msgstr ""
 
-#: includes/class-mxchat-model-catalog.php:379
-#: includes/class-mxchat-model-catalog.php:380
-#: includes/class-mxchat-model-catalog.php:381
+#: includes/class-mxchat-model-catalog.php:386
+#: includes/class-mxchat-model-catalog.php:387
+#: includes/class-mxchat-model-catalog.php:388
 msgid "Previous generation — no longer listed by xAI, still served"
 msgstr ""
 
-#: includes/class-mxchat-model-catalog.php:382
-#: includes/class-mxchat-model-catalog.php:383
-#: includes/class-mxchat-model-catalog.php:384
-#: includes/class-mxchat-model-catalog.php:385
+#: includes/class-mxchat-model-catalog.php:389
+#: includes/class-mxchat-model-catalog.php:390
+#: includes/class-mxchat-model-catalog.php:391
+#: includes/class-mxchat-model-catalog.php:392
 msgid "Older generation — no longer listed by xAI, still served"
 msgstr ""
 
-#: includes/class-mxchat-model-catalog.php:389
+#: includes/class-mxchat-model-catalog.php:396
 msgid "DeepSeek"
 msgstr ""
 
-#: includes/class-mxchat-model-catalog.php:403
+#: includes/class-mxchat-model-catalog.php:410
 msgid "Recommended — DeepSeek V4.1 Flash: fastest and cheapest DeepSeek, suited to customer chat"
 msgstr ""
 
-#: includes/class-mxchat-model-catalog.php:404
+#: includes/class-mxchat-model-catalog.php:411
 msgid "Most capable DeepSeek model"
 msgstr ""
 
-#: includes/class-mxchat-model-catalog.php:405
+#: includes/class-mxchat-model-catalog.php:412
 msgid "Older name — DeepSeek now answers it with DeepSeek Flash"
 msgstr ""
 
-#: includes/class-mxchat-model-catalog.php:409
+#: includes/class-mxchat-model-catalog.php:416
 msgid "Custom (OpenAI-compatible)"
 msgstr ""
 
-#: includes/class-mxchat-model-catalog.php:416
+#: includes/class-mxchat-model-catalog.php:423
 msgid "OpenAI-compatible local LLM (Ollama, LM Studio, vLLM, llama.cpp, Azure OpenAI) — configure Base URL, key, and model in API Keys tab"
 msgstr ""
 
-#: includes/class-mxchat-model-catalog.php:443
+#: includes/class-mxchat-model-catalog.php:450
 msgid "OpenAI Embeddings"
 msgstr ""
 
-#: includes/class-mxchat-model-catalog.php:446
+#: includes/class-mxchat-model-catalog.php:453
 msgid "1536 dim, recommended"
 msgstr ""
 
-#: includes/class-mxchat-model-catalog.php:446
+#: includes/class-mxchat-model-catalog.php:453
 msgid "TE3 Small (1536, Recommended)"
 msgstr ""
 
-#: includes/class-mxchat-model-catalog.php:446
+#: includes/class-mxchat-model-catalog.php:453
 msgid "Recommended: fast and cost-effective embeddings (1536 dimensions, 8K context)"
 msgstr ""
 
-#: includes/class-mxchat-model-catalog.php:447
+#: includes/class-mxchat-model-catalog.php:454
 msgid "1536 dim, older"
 msgstr ""
 
-#: includes/class-mxchat-model-catalog.php:447
+#: includes/class-mxchat-model-catalog.php:454
 msgid "Ada 2 (1536, Older)"
 msgstr ""
 
-#: includes/class-mxchat-model-catalog.php:447
+#: includes/class-mxchat-model-catalog.php:454
 msgid "Older OpenAI embeddings (1536 dimensions, 8K context)"
 msgstr ""
 
-#: includes/class-mxchat-model-catalog.php:448
+#: includes/class-mxchat-model-catalog.php:455
 msgid "3072 dim, powerful"
 msgstr ""
 
-#: includes/class-mxchat-model-catalog.php:448
+#: includes/class-mxchat-model-catalog.php:455
 msgid "TE3 Large (3072, Powerful)"
 msgstr ""
 
-#: includes/class-mxchat-model-catalog.php:448
+#: includes/class-mxchat-model-catalog.php:455
 msgid "High-performance embeddings (3072 dimensions, 8K context)"
 msgstr ""
 
-#: includes/class-mxchat-model-catalog.php:452
+#: includes/class-mxchat-model-catalog.php:459
 msgid "Voyage AI"
 msgstr ""
 
-#: includes/class-mxchat-model-catalog.php:453
+#: includes/class-mxchat-model-catalog.php:460
 msgid "Voyage AI Embeddings"
 msgstr ""
 
-#: includes/class-mxchat-model-catalog.php:463
+#: includes/class-mxchat-model-catalog.php:470
 msgid "1024 dim, most capable"
 msgstr ""
 
-#: includes/class-mxchat-model-catalog.php:463
+#: includes/class-mxchat-model-catalog.php:470
 msgid "Voyage-4 Large (1024, Most Capable)"
 msgstr ""
 
-#: includes/class-mxchat-model-catalog.php:463
+#: includes/class-mxchat-model-catalog.php:470
 msgid "Newest Voyage embeddings, best search quality (1024 dimensions, 32K context)"
 msgstr ""
 
-#: includes/class-mxchat-model-catalog.php:464
+#: includes/class-mxchat-model-catalog.php:471
 msgid "1024 dim, balanced"
 msgstr ""
 
-#: includes/class-mxchat-model-catalog.php:464
+#: includes/class-mxchat-model-catalog.php:471
 msgid "Voyage-4 (1024, Balanced)"
 msgstr ""
 
-#: includes/class-mxchat-model-catalog.php:464
+#: includes/class-mxchat-model-catalog.php:471
 msgid "Newest Voyage embeddings, balanced quality and cost (1024 dimensions, 32K context)"
 msgstr ""
 
-#: includes/class-mxchat-model-catalog.php:465
+#: includes/class-mxchat-model-catalog.php:472
 msgid "1024 dim, fastest"
 msgstr ""
 
-#: includes/class-mxchat-model-catalog.php:465
+#: includes/class-mxchat-model-catalog.php:472
 msgid "Voyage-4 Lite (1024, Fastest)"
 msgstr ""
 
-#: includes/class-mxchat-model-catalog.php:465
+#: includes/class-mxchat-model-catalog.php:472
 msgid "Newest Voyage embeddings, fastest and lowest cost (1024 dimensions, 32K context)"
 msgstr ""
 
-#: includes/class-mxchat-model-catalog.php:466
+#: includes/class-mxchat-model-catalog.php:473
 msgid "2048 dim, previous generation"
 msgstr ""
 
-#: includes/class-mxchat-model-catalog.php:466
+#: includes/class-mxchat-model-catalog.php:473
 msgid "Voyage-3 Large (2048, Previous Generation)"
 msgstr ""
 
-#: includes/class-mxchat-model-catalog.php:466
+#: includes/class-mxchat-model-catalog.php:473
 msgid "Previous Voyage generation (2048 dimensions, 32K context)"
 msgstr ""
 
-#: includes/class-mxchat-model-catalog.php:471
+#: includes/class-mxchat-model-catalog.php:478
 msgid "Google Gemini Embeddings"
 msgstr ""
 
-#: includes/class-mxchat-model-catalog.php:479
+#: includes/class-mxchat-model-catalog.php:486
 msgid "1536 dim"
 msgstr ""
 
-#: includes/class-mxchat-model-catalog.php:479
+#: includes/class-mxchat-model-catalog.php:486
 msgid "Gemini Embedding (1536, Stable)"
 msgstr ""
 
-#: includes/class-mxchat-model-catalog.php:479
+#: includes/class-mxchat-model-catalog.php:486
 msgid "Stable SOTA embeddings (1536 dimensions, 8K context)"
 msgstr ""
 
-#: includes/class-mxchat-model-catalog.php:485
+#: includes/class-mxchat-model-catalog.php:492
 msgid "1536 dim, newest"
 msgstr ""
 
-#: includes/class-mxchat-model-catalog.php:485
+#: includes/class-mxchat-model-catalog.php:492
 msgid "Gemini Embedding 2 (1536, Newest)"
 msgstr ""
 
-#: includes/class-mxchat-model-catalog.php:485
+#: includes/class-mxchat-model-catalog.php:492
 msgid "Newest Google embeddings (1536 dimensions, 8K context)"
 msgstr ""
 
-#: includes/class-mxchat-model-catalog.php:927
+#: includes/class-mxchat-model-catalog.php:934
 msgid "retired by provider, choose a replacement"
 msgstr ""
 
 #. translators: %s: retirement date
-#: includes/class-mxchat-model-catalog.php:930
+#: includes/class-mxchat-model-catalog.php:937
 #, php-format
 msgid "retires %s"
 msgstr ""
 
-#: includes/class-mxchat-model-catalog.php:948
+#: includes/class-mxchat-model-catalog.php:955
 msgid "GPT Image 2.5 Flare (fast everyday images)"
 msgstr ""
 
-#: includes/class-mxchat-model-catalog.php:949
+#: includes/class-mxchat-model-catalog.php:956
 msgid "GPT Image 2.5 Sunburst (highest quality)"
 msgstr ""
 
-#: includes/class-mxchat-model-catalog.php:954
+#: includes/class-mxchat-model-catalog.php:961
 msgid "GPT Image 2.6 Flare (newest, fast)"
 msgstr ""
 
-#: includes/class-mxchat-model-catalog.php:955
+#: includes/class-mxchat-model-catalog.php:962
 msgid "GPT Image 2.6 Sunburst (newest, highest quality)"
 msgstr ""
 
-#: includes/class-mxchat-model-catalog.php:962
+#: includes/class-mxchat-model-catalog.php:969
 msgid "Grok Imagine 2.0 (Latest)"
 msgstr ""
 
-#: includes/class-mxchat-model-catalog.php:963
+#: includes/class-mxchat-model-catalog.php:970
 msgid "Grok Imagine"
 msgstr ""
 
-#: includes/class-mxchat-model-catalog.php:970
-msgid "Nano Banana 2.1 (Latest)"
+#: includes/class-mxchat-model-catalog.php:979
+msgid "Nano Banana 2.1 (fast, low cost)"
 msgstr ""
 
-#: includes/class-mxchat-model-catalog.php:971
+#: includes/class-mxchat-model-catalog.php:982
+msgid "Nano Banana 3 (Newest)"
+msgstr ""
+
+#: includes/class-mxchat-model-catalog.php:983
 msgid "Nano Banana 2 (Gemini 3.1 Flash Image)"
 msgstr ""
 
-#: includes/class-mxchat-model-catalog.php:972
-#: includes/class-mxchat-model-catalog.php:1063
+#: includes/class-mxchat-model-catalog.php:984
+#: includes/class-mxchat-model-catalog.php:1075
 msgid "Nano Banana 2 Lite (fastest, lowest cost)"
 msgstr ""
 
-#: includes/class-mxchat-model-catalog.php:973
-#: includes/class-mxchat-model-catalog.php:1064
+#: includes/class-mxchat-model-catalog.php:985
+#: includes/class-mxchat-model-catalog.php:1076
 msgid "Nano Banana Pro (Gemini 3 Pro Image)"
 msgstr ""
 
 #. translators: %s: model label
-#: includes/class-mxchat-model-catalog.php:1317
+#: includes/class-mxchat-model-catalog.php:1329
 #, php-format
 msgid "%s — retired by provider, choose a replacement"
 msgstr ""
 
 #. translators: 1: model label, 2: retirement date
-#: includes/class-mxchat-model-catalog.php:1321
+#: includes/class-mxchat-model-catalog.php:1333
 #, php-format
 msgid "%1$s — retires %2$s"
 msgstr ""
 
 #. translators: %s: model label
-#: includes/class-mxchat-model-catalog.php:1328
+#: includes/class-mxchat-model-catalog.php:1340
 #, php-format
 msgid "%s — older model, no longer offered"
 msgstr ""
@@ -12710,8 +12715,8 @@ msgid "This notice goes away by itself after the next successful request."
 msgstr ""
 
 #: includes/class-mxchat-provider-health.php:989
-#: mxchat-basic.php:1619
-#: mxchat-basic.php:1752
+#: mxchat-basic.php:1623
+#: mxchat-basic.php:1756
 msgid "Insufficient permissions."
 msgstr ""
 
@@ -13571,123 +13576,123 @@ msgstr ""
 msgid "since could not be parsed as a date."
 msgstr ""
 
-#: mxchat-basic.php:1497
+#: mxchat-basic.php:1501
 msgid "Your chatbot"
 msgstr ""
 
-#: mxchat-basic.php:1498
+#: mxchat-basic.php:1502
 msgid "Your content generator"
 msgstr ""
 
-#: mxchat-basic.php:1499
+#: mxchat-basic.php:1503
 msgid "Content image generation"
 msgstr ""
 
-#: mxchat-basic.php:1500
+#: mxchat-basic.php:1504
 msgid "The Admin Assistant"
 msgstr ""
 
-#: mxchat-basic.php:1501
+#: mxchat-basic.php:1505
 msgid "Admin Assistant image generation"
 msgstr ""
 
-#: mxchat-basic.php:1503
+#: mxchat-basic.php:1507
 msgid "The AI theme generator"
 msgstr ""
 
-#: mxchat-basic.php:1504
+#: mxchat-basic.php:1508
 msgid "Image editing"
 msgstr ""
 
-#: mxchat-basic.php:1505
+#: mxchat-basic.php:1509
 msgid "Web search (Perplexity)"
 msgstr ""
 
 #. translators: %s: Multi-Bot bot name
-#: mxchat-basic.php:1521
+#: mxchat-basic.php:1525
 #, php-format
 msgid "The bot “%s”"
 msgstr ""
 
-#: mxchat-basic.php:1523
+#: mxchat-basic.php:1527
 msgid "A saved setting"
 msgstr ""
 
 #. translators: 1: which setting ("Your chatbot"), 2: old model name, 3: provider ("Google"), 4: new model name
-#: mxchat-basic.php:1527
+#: mxchat-basic.php:1531
 #, php-format
 msgid "%1$s was using %2$s, which %3$s has discontinued; it now uses %4$s."
 msgstr ""
 
-#: mxchat-basic.php:1530
+#: mxchat-basic.php:1534
 msgid "the provider"
 msgstr ""
 
-#: mxchat-basic.php:1573
+#: mxchat-basic.php:1577
 msgid "MxChat replaced discontinued AI models"
 msgstr ""
 
-#: mxchat-basic.php:1578
+#: mxchat-basic.php:1582
 msgid "Change it in Settings"
 msgstr ""
 
-#: mxchat-basic.php:1603
+#: mxchat-basic.php:1607
 msgid "Discontinued models replaced"
 msgstr ""
 
-#: mxchat-basic.php:1608
+#: mxchat-basic.php:1612
 msgid "You can choose a different model below."
 msgstr ""
 
 #. translators: 1: embedding model name, 2: provider ("Google"), 3: current embedding model name
-#: mxchat-basic.php:1661
+#: mxchat-basic.php:1665
 #, php-format
 msgid "Your knowledge base was built with %1$s, which %2$s has discontinued, so knowledge-base answers may stop working. Re-embed it with %3$s: choose %3$s as the Embedding Model in MxChat Settings, then re-import your content. Your setting has not been changed."
 msgstr ""
 
-#: mxchat-basic.php:1682
+#: mxchat-basic.php:1686
 msgid "MxChat: your embedding model was discontinued"
 msgstr ""
 
-#: mxchat-basic.php:1684
+#: mxchat-basic.php:1688
 msgid "Open MxChat Settings"
 msgstr ""
 
-#: mxchat-basic.php:1701
+#: mxchat-basic.php:1705
 msgid "Your embedding model was discontinued"
 msgstr ""
 
-#: mxchat-basic.php:1740
+#: mxchat-basic.php:1744
 msgid "MxChat: new link protection available"
 msgstr ""
 
-#: mxchat-basic.php:1741
+#: mxchat-basic.php:1745
 msgid "The new \"Strip Unapproved Links\" setting removes links the AI invents from its answers even when Citation Links is off — links to real pages on your site and links your integrations return are always kept. It is off on existing sites so nothing changes without you; we recommend turning it on under MxChat → Settings → Chatbot Behavior."
 msgstr ""
 
-#: mxchat-basic.php:1784
+#: mxchat-basic.php:1788
 msgid "MxChat: your AI model is being rejected by the provider"
 msgstr ""
 
 #. translators: 1: model id, 2: provider name
-#: mxchat-basic.php:1788
+#: mxchat-basic.php:1792
 #, php-format
 msgid "Chat requests using the model \"%1$s\" are failing because %2$s reports it as unavailable on your API key (it may have been retired). Visitors may be seeing errors instead of replies."
 msgstr ""
 
-#: mxchat-basic.php:1790
+#: mxchat-basic.php:1794
 msgid "the AI provider"
 msgstr ""
 
-#: mxchat-basic.php:1793
+#: mxchat-basic.php:1797
 msgid "Choose a different model in MxChat Settings"
 msgstr ""
 
-#: mxchat-basic.php:2396
+#: mxchat-basic.php:2400
 msgid "MxChat: ACF field exclusions updated"
 msgstr ""
 
-#: mxchat-basic.php:2397
+#: mxchat-basic.php:2401
 msgid "Your ACF field exclusion settings were migrated to identify fields precisely, so same-named fields in different groups no longer share one toggle. Where a saved exclusion matched several fields, all of them are now excluded — please review the toggles under MxChat → Knowledge → ACF Field Settings."
 msgstr ""
 

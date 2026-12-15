@@ -1108,7 +1108,8 @@ function setupMxChatModelSelector() {
             ],
             openai: [
                 { value: 'gpt-6.1-sol', label: 'GPT-6.1 Sol', description: 'Recommended — fast and affordable, close to GPT-6 Astra quality; suited to customer chat' },
-                { value: 'gpt-6.2-astra', label: 'GPT-6.2 Astra', description: 'Newest OpenAI flagship — strongest reasoning, coding and agentic work' },
+                { value: 'gpt-6.3-astra', label: 'GPT-6.3 Astra', description: 'Newest OpenAI flagship — strongest reasoning, coding and agentic work' },
+                { value: 'gpt-6.2-astra', label: 'GPT-6.2 Astra', description: 'Previous OpenAI flagship — strong reasoning, coding and agentic work' },
                 { value: 'gpt-6.2-sol', label: 'GPT-6.2 Sol', description: 'Newest Sol — strong reasoning on demanding questions at mid-tier cost' },
                 { value: 'gpt-6.1-terra', label: 'GPT-6.1 Terra', description: 'Balanced GPT-6.1 — strong capability at lower cost' },
             ],

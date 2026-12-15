@@ -37,7 +37,7 @@ class MxChat_Media_Image {
     const OPENAI_FIXED_SIZE = array('gpt-image-1', 'gpt-image-1.5', 'gpt-image-1-mini', 'chatgpt-image-latest');
 
     /** Gemini image models that accept imageSize 2K (Google's image generation guide). */
-    const GEMINI_2K = array('gemini-nano-banana-2.1', 'gemini-3.1-flash-image', 'gemini-3-pro-image');
+    const GEMINI_2K = array('gemini-nano-banana-3', 'gemini-nano-banana-2.1', 'gemini-3.1-flash-image', 'gemini-3-pro-image');
 
     /**
      * Generate one image and save it as an attachment. See

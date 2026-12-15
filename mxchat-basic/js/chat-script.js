@@ -1162,11 +1162,13 @@ function callMxChat(message, callback, botId, sendOptions) {
         window.mxchatVisionImagesCount = 0;
     }
 
+    var mxSentAt = Date.now();
     $.ajax({
         url: mxchatChat.ajax_url,
         type: 'POST',
         dataType: 'json',
         data: ajaxData,
+        beforeSend: function() { mxSentAt = Date.now(); },
         success: function(response) {
             // IMMEDIATE CHAT MODE UPDATE - This should be FIRST
             if (response.chat_mode) {
@@ -1335,7 +1337,18 @@ function callMxChat(message, callback, botId, sendOptions) {
             // Fallback for truly unexpected response formats
             replaceLastMessage("bot", "Unexpected response format. Please try again or contact support.", '', [], botId);
         },
-        error: function(xhr, status, error) {
+        error: function mxchatChatError(xhr, status, error) {
+            // A long answer the host cut off (3.2.32): a host that ends web requests
+            // after a minute or two answers with a gateway error or drops the
+            // connection while the server keeps working and saves the reply. Wait
+            // for that saved reply instead of showing an error.
+            if (!sendOptions.lateReplyChecked && mxchatMayStillBeAnswering(xhr, mxSentAt)) {
+                sendOptions.lateReplyChecked = true;
+                mxchatAwaitLateReply(message, botId, mxSentAt, function () {
+                    mxchatChatError(xhr, status, error);
+                });
+                return;
+            }
             let errorMessage = "An unexpected error occurred.";
 
             // plan 9cf8b5: a security firewall's block page. Retry once without
@@ -1383,6 +1396,95 @@ function callMxChat(message, callback, botId, sendOptions) {
         }
     });
     }); // refreshNonceIfNeeded
+}
+
+// 3.2.32: was the request cut off by the host while the server may still be
+// answering? Only for a request that ran long, and only for a gateway error or a
+// dropped connection: a quick failure is a real error.
+function mxchatMayStillBeAnswering(xhr, sentAt) {
+    if (!sentAt || Date.now() - sentAt < 45000) {
+        return false;
+    }
+    var code = xhr && typeof xhr.status === 'number' ? xhr.status : 0;
+    return code === 0 || [502, 503, 504, 520, 522, 524].indexOf(code) !== -1;
+}
+
+function mxchatLateReplyGiveUpText() {
+    return "This answer took too long to arrive. Please try again.";
+}
+
+// 3.2.32: after a cut-off request, check the conversation every few seconds for
+// the reply the server saved, for up to seven minutes from the send. The reply
+// counts only once the visitor's own message is saved with the same text, so an
+// earlier answer is never shown in its place. giveUp() shows the usual error.
+function mxchatAwaitLateReply(message, botId, sentAt, giveUp) {
+    var sessionId = getChatSession(botId);
+    var norm = function (t) {
+        return $.trim(decodeHTMLEntities(String(t || '')).replace(/\\'/g, "'").replace(/\\"/g, '"')
+            .replace(/\s*\[\d+ image\(s\)\]\s*$/, '').replace(/\s+/g, ' '));
+    };
+    var wanted = norm(message);
+    var deadline = sentAt + 7 * 60 * 1000;
+    if (!sessionId || wanted === '') {
+        giveUp();
+        return;
+    }
+    replaceLastMessage("bot", "This answer is taking longer than usual. Still working on it...", '', [], botId);
+    // Keep the note temporary, so the reply (or the error) takes its place.
+    getElement(botId, 'chat-box').find('.bot-message').last().addClass('temporary-message');
+    var check = function () {
+        $.ajax({
+            url: mxchatChat.ajax_url,
+            type: 'POST',
+            dataType: 'json',
+            data: { action: 'mxchat_fetch_conversation_history', session_id: sessionId },
+            success: function (response) {
+                var rows = response && response.success && response.data && Array.isArray(response.data.conversation) ? response.data.conversation : [];
+                var at = -1;
+                for (var i = rows.length - 1; i >= 0; i--) {
+                    if (rows[i] && rows[i].role === 'user') {
+                        if (norm(rows[i].content) === wanted) { at = i; }
+                        break;
+                    }
+                }
+                var text = '', html = '';
+                if (at !== -1) {
+                    for (var j = at + 1; j < rows.length; j++) {
+                        if (!rows[j] || rows[j].role !== 'bot' || typeof rows[j].content !== 'string') {
+                            continue;
+                        }
+                        var part = decodeHTMLEntities(rows[j].content.replace(/\\'/g, "'").replace(/\\"/g, '"'));
+                        if ($.trim(part) === '') {
+                            continue;
+                        }
+                        if (mxchatIsStoredHtmlPart(part)) {
+                            if (mxchatHtmlHasVisibleContent(part)) { html += part; }
+                        } else if (text === '') {
+                            text = part;
+                        }
+                    }
+                }
+                if (text !== '' || html !== '') {
+                    if (text && typeof customMxChatFilter === 'function') {
+                        text = customMxChatFilter(text, "response");
+                    }
+                    replaceLastMessage("bot", text, html, [], botId);
+                    mxchatNoteBotReply(botId);
+                    return;
+                }
+                next();
+            },
+            error: function () { next(); }
+        });
+    };
+    var next = function () {
+        if (Date.now() + 6000 > deadline) {
+            giveUp();
+            return;
+        }
+        setTimeout(check, 6000);
+    };
+    check();
 }
 
 function callMxChatStream(message, callback, botId) {
@@ -1481,6 +1583,7 @@ function callMxChatStream(message, callback, botId) {
     mxchatActiveStreams[botId] = streamControl;
     mxchatShowStopButton(botId);
 
+    var mxStreamSentAt = Date.now();
     fetch(mxchatChat.ajax_url, {
         method: 'POST',
         body: formData,
@@ -1678,6 +1781,14 @@ function callMxChatStream(message, callback, botId) {
                 processStream();
             }).catch(streamError => {
                 if (mxchatHandleStreamAbort(botId, accumulatedContent, callback)) return;
+                // 3.2.32: a long stream the host cut off is still being answered on
+                // the server. Wait for the saved reply rather than asking again.
+                if (!accumulatedContent && mxchatMayStillBeAnswering({ status: 0 }, mxStreamSentAt)) {
+                    mxchatAwaitLateReply(message, botId, mxStreamSentAt, function () {
+                        replaceLastMessage("bot", mxchatLateReplyGiveUpText(), '', [], botId);
+                    });
+                    return;
+                }
                 getElement(botId, 'chat-box').find('.bot-message.temporary-message').remove();
                 callMxChat(message, callback, botId);
             });
@@ -1703,6 +1814,15 @@ function callMxChatStream(message, callback, botId) {
 
                 handleNonStreamResponse(error.data, callback, botId);
             } else {
+                // 3.2.32: cut off by the host after a long wait (a gateway page or a
+                // dropped connection): the server is still answering, so wait for
+                // the saved reply instead of sending the question a second time.
+                if (mxchatMayStillBeAnswering({ status: 0 }, mxStreamSentAt)) {
+                    mxchatAwaitLateReply(message, botId, mxStreamSentAt, function () {
+                        replaceLastMessage("bot", mxchatLateReplyGiveUpText(), '', [], botId);
+                    });
+                    return;
+                }
                 // Only fall back to regular call if we don't have any response data
                 getElement(botId, 'chat-box').find('.bot-message.temporary-message').remove();
                 callMxChat(message, callback, botId);

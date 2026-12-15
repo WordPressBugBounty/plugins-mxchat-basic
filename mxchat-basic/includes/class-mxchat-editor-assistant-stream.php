@@ -203,7 +203,7 @@ class MxChat_Editor_Assistant_Stream {
                     $body['reasoning_effort'] = 'low';
                 } elseif ($model === 'gpt-5.5' || $model === 'gpt-5.4') {
                     $body['reasoning_effort'] = 'none';
-                } elseif (in_array($model, array('gpt-6-astra', 'gpt-6.1-sol', 'gpt-6-sol', 'gpt-6-luna', 'gpt-6.2-astra', 'gpt-6.2-sol', 'gpt-6.1-terra'), true)) {
+                } elseif (in_array($model, array('gpt-6-astra', 'gpt-6.1-sol', 'gpt-6-sol', 'gpt-6-luna', 'gpt-6.3-astra', 'gpt-6.2-astra', 'gpt-6.2-sol', 'gpt-6.1-terra'), true)) {
                     // plan 45c22d (probed 2026-09-27): gpt-6 rejects 'minimal'; core uses 'low'.
                     // plan 6945f6 (probed 2026-10-16): gpt-6.1-sol also rejects 'none'.
                     $body['reasoning_effort'] = 'low';

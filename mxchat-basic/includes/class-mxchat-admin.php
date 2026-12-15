@@ -128,7 +128,8 @@ class MxChat_Admin {
         add_filter('woocommerce_prevent_admin_access', array($this, 'mxchat_let_transcripts_readers_into_admin'));
         add_action('wp_ajax_dismiss_live_agent_notice', array($this, 'dismiss_live_agent_notice'));
         add_action('wp_ajax_dismiss_theme_migration_notice', array($this, 'dismiss_theme_migration_notice'));
-        add_action('mxchat_cleanup_old_transcripts', array($this, 'cleanup_old_transcripts'));
+        // The transcript clean-up event is hooked in mxchat-basic.php for every request
+        // type: WP-Cron runs it outside wp-admin, where this class is not loaded (3.2.32).
         // Self-heal: the cleanup event is otherwise only scheduled at activation or
         // when the retention setting CHANGES — if it is ever lost (deactivate cycle,
         // cron-option wipe, DB restore) nothing re-registers it and retention goes
@@ -1794,7 +1795,7 @@ public function ensure_transcript_cleanup_scheduled() {
 /**
  * Delete old transcripts based on the configured interval
  */
-public function cleanup_old_transcripts() {
+public static function cleanup_old_transcripts() {
     $options       = get_option('mxchat_transcripts_options', array());
     $interval      = isset($options['mxchat_auto_delete_transcripts']) ? $options['mxchat_auto_delete_transcripts'] : 'never';
     $custom_days   = isset($options['mxchat_retention_days']) ? (int) $options['mxchat_retention_days'] : 0;

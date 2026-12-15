@@ -4978,7 +4978,7 @@ private function mxchat_reasoning_effort_fallback($model, $context) {
         if ($model === 'gpt-5.1-2025-11-13') return 'low';
         if ($model === 'gpt-5.5') return 'low';
         if ($model === 'gpt-5.4') return 'low';
-        if (in_array($model, array('gpt-6-astra', 'gpt-6.1-sol', 'gpt-6-sol', 'gpt-6-luna', 'gpt-6.2-astra', 'gpt-6.2-sol', 'gpt-6.1-terra'), true)) return 'low'; // plan 45c22d; gpt-6.1-sol plan 6945f6; 6.2 + Terra plan 01c828
+        if (in_array($model, array('gpt-6-astra', 'gpt-6.1-sol', 'gpt-6-sol', 'gpt-6-luna', 'gpt-6.3-astra', 'gpt-6.2-astra', 'gpt-6.2-sol', 'gpt-6.1-terra'), true)) return 'low'; // plan 45c22d; gpt-6.1-sol plan 6945f6; 6.2 + Terra plan 01c828
         if (in_array($model, array('gpt-5.6-sol', 'gpt-5.6-terra', 'gpt-5.6-luna'), true)) return 'low';
         return null;
     }
@@ -4991,7 +4991,7 @@ private function mxchat_reasoning_effort_fallback($model, $context) {
     if ($model === 'gpt-5.1-2025-11-13') return 'low';
     if ($model === 'gpt-5.5') return 'none';
     if ($model === 'gpt-5.4') return 'none';
-    if (in_array($model, array('gpt-6-astra', 'gpt-6.1-sol', 'gpt-6-sol', 'gpt-6-luna', 'gpt-6.2-astra', 'gpt-6.2-sol', 'gpt-6.1-terra'), true)) return 'low'; // plan 45c22d; gpt-6.1-sol plan 6945f6; 6.2 + Terra plan 01c828
+    if (in_array($model, array('gpt-6-astra', 'gpt-6.1-sol', 'gpt-6-sol', 'gpt-6-luna', 'gpt-6.3-astra', 'gpt-6.2-astra', 'gpt-6.2-sol', 'gpt-6.1-terra'), true)) return 'low'; // plan 45c22d; gpt-6.1-sol plan 6945f6; 6.2 + Terra plan 01c828
     if (in_array($model, array('gpt-5.6-sol', 'gpt-5.6-terra', 'gpt-5.6-luna'), true)) return 'low';
     return 'minimal';
 }

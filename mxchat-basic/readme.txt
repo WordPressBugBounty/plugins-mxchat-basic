@@ -5,7 +5,7 @@ Tags: ai chatbot, chatgpt, woocommerce, customer support, content generation
 Requires at least: 5.3
 Tested up to: 7.2
 Requires PHP: 7.4
-Stable tag: 3.2.31
+Stable tag: 3.2.32
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -302,6 +302,14 @@ Instant alerts for the MxChat mobile app use MxChat's notification service, host
 
 == Changelog ==
 
+= 3.2.32 - December 14, 2026 =
+* Fixed: Auto-Delete Old Transcripts now deletes old chats on schedule. Before, the daily clean-up only ran when an admin page happened to be open at that moment, so on most sites nothing was ever deleted.
+* Fixed: Pages built with Bricks show their real word count and preview in the Knowledge import list, also on hosts where the site cannot load its own pages.
+* Improved: When a host cuts off a long answer (some hosts stop a request after one or two minutes, for example during a long web search), the chat now waits for the answer instead of showing an error, and never sends the question a second time.
+* New: GPT-6.3 Astra, OpenAI's newest flagship model.
+* New: Nano Banana 3, Google's newest image model, for generated images (needs a paid Gemini API plan). Nano Banana 2.1 stays the default.
+
+
 = 3.2.31 - December 7, 2026 =
 * Fixed: Pages built with Bricks now import their full text into the knowledge base. MxChat reads the page straight from Bricks, so it no longer depends on the site being able to load its own pages.
 * Fixed: With the Multi-Bot add-on, deleting knowledge while another bot is selected no longer removes shared entries for every bot. Delete All on that view now explains why it is not available instead of doing nothing, and a bot without its own Pinecone index no longer shows or deletes the Default bot's Pinecone entries.
@@ -439,6 +447,10 @@ Instant alerts for the MxChat mobile app use MxChat's notification service, host
 Older releases are archived in the plugin's full version history on WordPress.org.
 
 == Upgrade Notice ==
+
+= 3.2.32 =
+Fixes Auto-Delete Old Transcripts, word counts for Bricks pages and long answers cut off by the host, and adds GPT-6.3 Astra and Nano Banana 3.
+
 
 = 3.2.31 =
 Bricks pages import their full text, Multi-Bot knowledge deletes can no longer remove other bots' entries, and sites on Gemini 4 Argon move to Gemini 4 Carbon when Google retires it on December 15. Tested with WordPress 7.2.

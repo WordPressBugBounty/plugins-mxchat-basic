@@ -252,7 +252,14 @@ class MxChat_Model_Catalog {
                     //   goes back with an error as its output.
                     // Dollars per million in/out: Astra 8/40, Sol 2/10, Terra 1/5
                     // (more above 272K input tokens). Recommended stays gpt-6.1-sol.
-                    'gpt-6.2-astra'        => array('label' => 'GPT-6.2 Astra',        'description' => __('Newest OpenAI flagship — strongest reasoning, coding and agentic work', 'mxchat'), 'tools_endpoint' => 'responses', 'omit_sampling' => true),
+                    // GPT-6.3 Astra (OpenAI 2026-12-11), probed live 2026-12-13 from the box:
+                    // effort low|medium|high|xhigh|max on /v1/responses (low|..|xhigh on Chat
+                    // Completions), none and minimal 400; temperature 400 on both;
+                    // max_tokens 400 (max_completion_tokens); function tools work on
+                    // /v1/responses and 400 on Chat Completions with an effort set, as 6.2.
+                    // 1.7 s at low. $8 in / $40 out per million, 1.05M context.
+                    'gpt-6.3-astra'        => array('label' => 'GPT-6.3 Astra',        'description' => __('Newest OpenAI flagship — strongest reasoning, coding and agentic work', 'mxchat'), 'tools_endpoint' => 'responses', 'omit_sampling' => true),
+                    'gpt-6.2-astra'        => array('label' => 'GPT-6.2 Astra',        'description' => __('Previous OpenAI flagship — strong reasoning, coding and agentic work', 'mxchat'), 'tools_endpoint' => 'responses', 'omit_sampling' => true),
                     'gpt-6.2-sol'          => array('label' => 'GPT-6.2 Sol',          'description' => __('Newest Sol — strong reasoning on demanding questions at mid-tier cost', 'mxchat'), 'tools_endpoint' => 'responses', 'omit_sampling' => true),
                     'gpt-6.1-terra'        => array('label' => 'GPT-6.1 Terra',        'description' => __('Balanced GPT-6.1 — strong capability at lower cost', 'mxchat'), 'tools_endpoint' => 'responses', 'omit_sampling' => true),
                     // GPT-6 (announced 2026-09-22; plan 45c22d). Probed live on
@@ -967,7 +974,12 @@ class MxChat_Model_Catalog {
                 'label'  => __('Google', 'mxchat'),
                 'key'    => 'gemini_api_key',
                 'models' => array(
-                    'gemini-nano-banana-2.1'      => __('Nano Banana 2.1 (Latest)', 'mxchat'),
+                    // The first id is the Google default (image_default_model): 2.1 stays
+                    // first so a site that never chose a model keeps the same cost.
+                    'gemini-nano-banana-2.1'      => __('Nano Banana 2.1 (fast, low cost)', 'mxchat'),
+                    // GA 2026-12-08 (paid tier); probed 2026-12-13 on generateContent: 200,
+                    // JPEG, imageSize 2K gives 2048x2048 in 8.5 s, 1K 1024x1024 in 4.9 s.
+                    'gemini-nano-banana-3'        => __('Nano Banana 3 (Newest)', 'mxchat'),
                     'gemini-3.1-flash-image'      => __('Nano Banana 2 (Gemini 3.1 Flash Image)', 'mxchat'),
                     'gemini-3.1-flash-lite-image' => __('Nano Banana 2 Lite (fastest, lowest cost)', 'mxchat'),
                     'gemini-3-pro-image'          => __('Nano Banana Pro (Gemini 3 Pro Image)', 'mxchat'),
@@ -1686,6 +1698,7 @@ class MxChat_Model_Catalog {
                 // "else" — anything not listed omits reasoning entirely.
                 $map = array(
                     'gpt-6-astra'        => 'low', // plan 45c22d, probed 2026-09-27 on /v1/responses
+                    'gpt-6.3-astra'      => 'low', // probed 2026-12-13 on /v1/responses (rejects none, minimal)
                     'gpt-6.2-astra'      => 'low', // plan 01c828, probed 2026-11-27 on /v1/responses
                     'gpt-6.2-sol'        => 'low',
                     'gpt-6.1-terra'      => 'low',
@@ -1716,6 +1729,7 @@ class MxChat_Model_Catalog {
                     // low|medium|high; gpt-6-sol/-luna accept none|low|medium|high.
                     // 'low' for all three, as for their 5.6 siblings.
                     'gpt-6-astra'         => 'low',
+                    'gpt-6.3-astra'       => 'low', // probed 2026-12-13 on Chat Completions (low|medium|high|xhigh)
                     'gpt-6.2-astra'       => 'low', // plan 01c828, probed 2026-11-27 on Chat Completions
                     'gpt-6.2-sol'         => 'low',
                     'gpt-6.1-terra'       => 'low',
@@ -1768,7 +1782,8 @@ class MxChat_Model_Catalog {
                 // plan 01c828 (probed 2026-11-27): 6.2 rejects 'none' and
                 // 'minimal' (low|medium|high|xhigh on Chat Completions); Terra
                 // also takes none, low as its siblings.
-                if (in_array($model, array('gpt-6.2-astra', 'gpt-6.2-sol', 'gpt-6.1-terra'), true)) {
+                // gpt-6.3-astra (probed 2026-12-13) takes the same values as 6.2.
+                if (in_array($model, array('gpt-6.3-astra', 'gpt-6.2-astra', 'gpt-6.2-sol', 'gpt-6.1-terra'), true)) {
                     return 'low';
                 }
                 if (in_array($model, array('gpt-5.6-sol', 'gpt-5.6-terra', 'gpt-5.6-luna'), true)) {

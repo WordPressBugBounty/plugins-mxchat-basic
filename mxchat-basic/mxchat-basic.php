@@ -3,7 +3,7 @@
  * Plugin Name: MxChat
  * Plugin URI: https://mxchat.ai/
  * Description: AI chatbot for WordPress with OpenAI, Claude, xAI, DeepSeek, live agent, PDF uploads, WooCommerce, and training on website data.
- * Version: 3.2.31
+ * Version: 3.2.32
  * Author: MxChat
  * Author URI: https://mxchat.ai
  * License: GPLv2 or later
@@ -1329,6 +1329,10 @@ function mxchat_convert_transcripts_charset() {
     update_option($flag, '3.2.28');
 }
 add_action('mxchat_convert_transcripts_charset', 'mxchat_convert_transcripts_charset');
+
+// Auto-Delete Old Transcripts (3.2.32): WP-Cron fires the event outside wp-admin, where
+// MxChat_Admin is never constructed, so the handler is hooked here for every request type.
+add_action('mxchat_cleanup_old_transcripts', array('MxChat_Admin', 'cleanup_old_transcripts'));
 
 /**
  * Move every saved model a provider has discontinued to its replacement.
