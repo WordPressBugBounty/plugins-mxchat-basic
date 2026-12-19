@@ -2454,7 +2454,7 @@ public function mxchat_sanitize_content_for_api($content) {
     $content = preg_replace('/<!--(.|\s)*?-->/', '', $content);
 
     // Remove all HTML tags and decode HTML entities
-    $content = wp_strip_all_tags($content);
+    $content = MxChat_Utils::strip_tags_keep_less_than($content);
     $content = html_entity_decode($content, ENT_QUOTES | ENT_HTML5);
     
     // Normalize whitespace but preserve paragraph breaks
@@ -2521,7 +2521,9 @@ public function mxchat_extract_main_content($html) {
     try {
         $dom = new DOMDocument;
         libxml_use_internal_errors(true); // Suppress HTML parsing errors
-        @$dom->loadHTML(mb_convert_encoding($html, 'HTML-ENTITIES', 'UTF-8'), LIBXML_HTML_NOIMPLIED | LIBXML_HTML_NODEFDTD);
+        // Non-ASCII characters go in as numeric entities so DOMDocument reads the
+        // text as UTF-8 (the older HTML-ENTITIES conversion is deprecated in PHP 8.2).
+        @$dom->loadHTML(mb_encode_numericentity($html, array(0x80, 0x10FFFF, 0, 0x1FFFFF), 'UTF-8'), LIBXML_HTML_NOIMPLIED | LIBXML_HTML_NODEFDTD);
         $xpath = new DOMXPath($dom);
         
         // For debugging purposes
@@ -2842,6 +2844,9 @@ public function mxchat_ajax_get_status_updates() {
     try {
         // Verify the request
         check_ajax_referer('mxchat_status_nonce', 'nonce');
+        if (!current_user_can('manage_options')) {
+            wp_send_json_error(array('message' => __('You do not have permission to do this.', 'mxchat')), 403);
+        }
         
         // Get active queue IDs (the transient, else the newest unfinished queue: plan 495b92)
         $sitemap_queue_id = $this->mxchat_get_active_queue_id('sitemap');
@@ -5588,74 +5593,65 @@ private function mxchat_kb_entry_is_current($source_url, $content) {
     return is_string($stored) && $stored === $text;
 }
 
-private function apply_role_restriction_to_post($post_id, $source_url) {
+/**
+ * The restriction a post asks for: its tags' rules and the choice made on the post
+ * itself, whichever is stricter.
+ */
+private function mxchat_role_for_post($post_id) {
     $highest_role = 'public';
 
     // Tag-derived restriction. Tags only exist on posts, which is why pages
     // could never be restricted from the Role Restrictions screen (plan 6ab002).
     $mappings = get_option('mxchat_tag_role_mappings', array());
     if (!empty($mappings)) {
-        $post_tags = wp_get_post_tags($post_id, array('fields' => 'slugs'));
-        if (!empty($post_tags)) {
-            foreach ($post_tags as $tag_slug) {
-                if (isset($mappings[$tag_slug])) {
-                    $highest_role = self::mxchat_stricter_role($highest_role, $mappings[$tag_slug]);
-                }
+        foreach ((array) wp_get_post_tags($post_id, array('fields' => 'slugs')) as $tag_slug) {
+            if (is_string($tag_slug) && isset($mappings[$tag_slug])) {
+                $highest_role = self::mxchat_stricter_role($highest_role, $mappings[$tag_slug]);
             }
         }
     }
 
     // Per-entry restriction set on the post itself, which works for pages and
-    // every other public post type. The stricter of the two wins.
+    // every other public post type.
     $meta_role = get_post_meta($post_id, '_mxchat_kb_role_restriction', true);
     if (is_string($meta_role) && $meta_role !== '') {
         $highest_role = self::mxchat_stricter_role($highest_role, $meta_role);
     }
 
-    // Nothing restricts this entry — leave it public.
-    if ($highest_role === 'public' || $highest_role === '') {
-        return;
-    }
+    return $highest_role === '' ? 'public' : $highest_role;
+}
 
-    // Update the role restriction in the database
+/** Save an entry's restriction in the store that is in use. */
+private function mxchat_save_entry_role($source_url, $role) {
     global $wpdb;
-    
-    // Check if using Pinecone
-    $pinecone_options = get_option('mxchat_pinecone_addon_options', array());
-    $use_pinecone = ($pinecone_options['mxchat_use_pinecone'] ?? '0') === '1';
-    
-    if ($use_pinecone && !empty($pinecone_options['mxchat_pinecone_api_key'])) {
-        // Update Pinecone role restriction
-        $roles_table = $wpdb->prefix . 'mxchat_pinecone_roles';
-        $vector_id = md5($source_url);
-        
-        $wpdb->replace(
-            $roles_table,
-            array(
-                'vector_id' => $vector_id,
-                'role_restriction' => $highest_role,
-                'updated_at' => current_time('mysql')
-            ),
-            array('%s', '%s', '%s')
-        );
-    } else {
-        // Update WordPress DB
-        $table_name = $wpdb->prefix . 'mxchat_system_prompt_content';
 
-        $wpdb->update(
-            $table_name,
-            array('role_restriction' => $highest_role),
+    $pinecone_options = get_option('mxchat_pinecone_addon_options', array());
+    if (($pinecone_options['mxchat_use_pinecone'] ?? '0') === '1' && !empty($pinecone_options['mxchat_pinecone_api_key'])) {
+        $result = MxChat_Utils::save_pinecone_entry_role(md5($source_url), $role);
+    } else {
+        $result = $wpdb->update(
+            $wpdb->prefix . 'mxchat_system_prompt_content',
+            array('role_restriction' => $role),
             array('source_url' => $source_url),
             array('%s'),
             array('%s')
         );
     }
 
-    // The entry's restriction just changed — keep the OpenAI Vector Store
-    // mirror consistent: non-public pulls the file (file_search has no
-    // per-role filtering), public re-mirrors it (plan 15b5c6).
+    // Keep the OpenAI Vector Store mirror consistent: non-public pulls the file
+    // (file_search has no per-role filtering), public re-mirrors it (plan 15b5c6).
     if (class_exists('MxChat_Vectorstore_Manager')) {
-        MxChat_Vectorstore_Manager::handle_role_change($source_url, 'default', $highest_role);
+        MxChat_Vectorstore_Manager::handle_role_change($source_url, 'default', $role);
+    }
+    return $result;
+}
+
+private function apply_role_restriction_to_post($post_id, $source_url) {
+    $role = $this->mxchat_role_for_post($post_id);
+
+    // Nothing restricts this entry — leave it public.
+    if ($role !== 'public') {
+        $this->mxchat_save_entry_role($source_url, $role);
     }
 }
 
@@ -6859,7 +6855,7 @@ private function mxchat_acf_block_lines($data, $excluded, &$pdf_ids = null) {
         if ($value === '') {
             continue;
         }
-        $label   = isset($field['label']) ? trim(wp_strip_all_tags((string) $field['label'])) : '';
+        $label   = isset($field['label']) ? trim(MxChat_Utils::strip_tags_keep_less_than((string) $field['label'])) : '';
         $lines[] = ($label !== '' ? $this->mxchat_decode_entities_for_indexing($label) : ucwords(str_replace(['_', '-'], ' ', $field_name))) . ': ' . $value;
     }
 
@@ -6896,7 +6892,7 @@ private function mxchat_acf_block_plain_text($value) {
         return '';
     }
     $value = preg_replace('#<br\s*/?>|</(?:p|div|li|h[1-6]|tr|blockquote|pre)>#i', '$0' . "\n", $value);
-    $value = $this->mxchat_decode_entities_for_indexing(wp_strip_all_tags($this->strip_shortcode_tags_preserve_content($value)));
+    $value = $this->mxchat_decode_entities_for_indexing(MxChat_Utils::strip_tags_keep_less_than($this->strip_shortcode_tags_preserve_content($value)));
     $value = preg_replace('/[ \t]*\n\s*/', "\n", $value);
     return trim((string) $value);
 }
@@ -7541,12 +7537,12 @@ private function mxchat_build_attachment_content($post, $extracted_text) {
 
     // The media modal's Caption and Description fields are real, editable metadata
     // and are frequently the only human-written context a file has.
-    $caption = trim(wp_strip_all_tags((string) $post->post_excerpt));
+    $caption = trim(MxChat_Utils::strip_tags_keep_less_than((string) $post->post_excerpt));
     if ($caption !== '') {
         $parts[] = $this->mxchat_decode_entities_for_indexing($caption);
     }
 
-    $description = trim(wp_strip_all_tags((string) $post->post_content));
+    $description = trim(MxChat_Utils::strip_tags_keep_less_than((string) $post->post_content));
     if ($description !== '') {
         $parts[] = $this->mxchat_decode_entities_for_indexing($description);
     }
@@ -8177,7 +8173,7 @@ private function mxchat_prepare_post_content_for_indexing($post_id, $post, $args
     // line with nothing after it.
     $clean_excerpt = $this->strip_shortcode_tags_preserve_content($raw_excerpt);
     if (trim($clean_excerpt) !== '') {
-        $content .= "Short Description: " . $this->mxchat_decode_entities_for_indexing(wp_strip_all_tags($clean_excerpt)) . "\n\n";
+        $content .= "Short Description: " . $this->mxchat_decode_entities_for_indexing(MxChat_Utils::strip_tags_keep_less_than($clean_excerpt)) . "\n\n";
     }
 
     // Main content and ACF Block lines (plans 735943, c26d40, d99057): see mxchat_post_body_text().
@@ -8384,7 +8380,7 @@ private function mxchat_post_body_parts($post_id, $raw_content) {
 private function mxchat_post_body_text($raw_content) {
     $inlined_content = $this->mxchat_inline_referenced_content($raw_content);
     $clean_content   = $this->strip_shortcode_tags_preserve_content($this->mxchat_builder_shortcode_text($inlined_content));
-    $body_text       = $this->mxchat_decode_entities_for_indexing(wp_strip_all_tags($clean_content));
+    $body_text       = $this->mxchat_decode_entities_for_indexing(MxChat_Utils::strip_tags_keep_less_than($clean_content));
     $acf_blocks      = $this->mxchat_acf_block_fields_text($inlined_content);
     return array(
         'body'       => $body_text,
@@ -8541,7 +8537,7 @@ private function mxchat_bricks_collect_text($settings, array &$chunks) {
 private function mxchat_bricks_clean_text($html) {
     $html = preg_replace('/\{[a-z][a-z0-9_]*(?::[^{}\n]*)?\}/i', '', (string) $html);
     $html = preg_replace('#(<br\s*/?>|</(?:p|div|li|h[1-6]|tr|blockquote)>)#i', "$1\n", (string) $html);
-    $text = $this->mxchat_decode_entities_for_indexing(wp_strip_all_tags((string) $html, false));
+    $text = $this->mxchat_decode_entities_for_indexing(MxChat_Utils::strip_tags_keep_less_than((string) $html, false));
     $text = preg_replace("/[ \t]+\n/", "\n", (string) $text);
     $text = preg_replace("/\n{3,}/", "\n\n", (string) $text);
     return trim((string) $text);
@@ -8832,7 +8828,7 @@ private function mxchat_builder_shortcode_text($content) {
             }
             $value = str_replace(array('%22', '%91', '%93'), array('"', '[', ']'), $value);
             $value = str_replace(array('`{`', '`}`', '``'), array('[', ']', '"'), $value);
-            $value = trim(wp_strip_all_tags($value));
+            $value = trim(MxChat_Utils::strip_tags_keep_less_than($value));
             if ($value === '' || is_numeric($value) || preg_match('#^(?:https?:)?//#i', $value)
                 || in_array(strtolower($value), array('on', 'off', 'yes', 'no', 'true', 'false'), true)) {
                 continue;
@@ -8860,11 +8856,11 @@ private function mxchat_prepare_product_content_for_indexing($product) {
     $content = $title . "\n\n";
 
     if (!empty($short_description)) {
-        $content .= "Short Description: " . wp_strip_all_tags($short_description) . "\n\n";
+        $content .= "Short Description: " . MxChat_Utils::strip_tags_keep_less_than($short_description) . "\n\n";
     }
 
     if (!empty($description)) {
-        $content .= wp_strip_all_tags($description) . "\n\n";
+        $content .= MxChat_Utils::strip_tags_keep_less_than($description) . "\n\n";
     }
 
     $content .= $this->mxchat_woo_product_summary_lines($product);
@@ -8900,6 +8896,44 @@ private function mxchat_woo_product_summary_lines($product) {
         $lines .= "Tags: " . $this->mxchat_decode_entities_for_indexing(implode(', ', $tags)) . "\n";
     }
 
+    $lines .= $this->mxchat_woo_attribute_lines($product);
+
+    return $lines;
+}
+
+/**
+ * One "Label: value, value" line per product attribute that shoppers can see:
+ * global attributes (pa_ taxonomies) and the product's own custom ones.
+ * Attributes hidden from the product page and not used for variations stay out.
+ */
+private function mxchat_woo_attribute_lines($product) {
+    if (!is_object($product) || !method_exists($product, 'get_attributes')) {
+        return '';
+    }
+    $lines = '';
+    foreach ((array) $product->get_attributes() as $attribute) {
+        if (!is_object($attribute) || !method_exists($attribute, 'get_name')) {
+            continue;
+        }
+        if (!$attribute->get_visible() && !$attribute->get_variation()) {
+            continue;
+        }
+        $name = $attribute->get_name();
+        if ($attribute->is_taxonomy()) {
+            $values = wc_get_product_terms($product->get_id(), $name, array('fields' => 'names'));
+        } else {
+            $values = $attribute->get_options();
+        }
+        $values = array_filter(array_map('trim', array_map('strval', is_array($values) ? $values : array())), 'strlen');
+        if (empty($values)) {
+            continue;
+        }
+        $label = function_exists('wc_attribute_label') ? wc_attribute_label($name, $product) : $name;
+        if ($label === $name && strpos($name, 'pa_') === 0) {
+            $label = ucwords(str_replace(array('-', '_'), ' ', substr($name, 3)));
+        }
+        $lines .= $this->mxchat_decode_entities_for_indexing(wp_strip_all_tags($label . ': ' . implode(', ', $values))) . "\n";
+    }
     return $lines;
 }
 
@@ -8918,7 +8952,7 @@ private function mxchat_woo_custom_tabs_text($product_id) {
             $tab_content = isset($tab['content']) ? $tab['content'] : '';
 
             if (!empty($tab_title) && !empty($tab_content)) {
-                $text .= "\n" . $tab_title . ": " . wp_strip_all_tags($tab_content) . "\n";
+                $text .= "\n" . $tab_title . ": " . MxChat_Utils::strip_tags_keep_less_than($tab_content) . "\n";
             }
         }
     }
@@ -8935,7 +8969,7 @@ private function mxchat_woo_custom_tabs_text($product_id) {
                     $tab_content = isset($tab['content']) ? $tab['content'] : '';
 
                     if (!empty($tab_title) && !empty($tab_content)) {
-                        $text .= "\n" . $tab_title . ": " . wp_strip_all_tags($tab_content) . "\n";
+                        $text .= "\n" . $tab_title . ": " . MxChat_Utils::strip_tags_keep_less_than($tab_content) . "\n";
                     }
                 }
             }
@@ -12667,7 +12701,7 @@ private static function mxchat_role_covers($candidate_role, $required_role) {
  *   @param  string $b Challenger.
  *   @return string
  */
-private static function mxchat_stricter_role($a, $b) {
+public static function mxchat_stricter_role($a, $b) {
     $rank = array('public' => 0, 'logged_in' => 1);
 
     if ($b === '' || $b === null) { return $a; }
@@ -12742,32 +12776,21 @@ public function ajax_mxchat_update_role_restriction() {
     global $wpdb;
     
     if ($data_source === 'pinecone') {
-        // Handle Pinecone role restriction (stored separately in WordPress table)
-        $roles_table = $wpdb->prefix . 'mxchat_pinecone_roles';
-        
-        // Use REPLACE to insert or update the role restriction
-        $result = $wpdb->replace(
-            $roles_table,
-            array(
-                'vector_id' => $entry_id,
-                'role_restriction' => $role_restriction,
-                'updated_at' => current_time('mysql')
-            ),
-            array('%s', '%s', '%s')
-        );
-        
-        // No cache clearing needed since we removed caching
-        
+        // Stored separately in a WordPress table, for the entry as a whole.
+        $result = MxChat_Utils::save_pinecone_entry_role($entry_id, $role_restriction);
+
     } else {
         // Handle WordPress database role restriction (existing functionality)
         $table_name = $wpdb->prefix . 'mxchat_system_prompt_content';
         
+        // A long entry is several rows with one address; they change together.
+        $row_url = (string) $wpdb->get_var($wpdb->prepare("SELECT source_url FROM {$table_name} WHERE id = %d", absint($entry_id)));
         $result = $wpdb->update(
             $table_name,
             array('role_restriction' => $role_restriction),
-            array('id' => absint($entry_id)),
+            $row_url !== '' ? array('source_url' => $row_url) : array('id' => absint($entry_id)),
             array('%s'),
-            array('%d')
+            array($row_url !== '' ? '%s' : '%d')
         );
     }
     
@@ -12781,7 +12804,7 @@ public function ajax_mxchat_update_role_restriction() {
     if (class_exists('MxChat_Vectorstore_Manager')) {
         if ($data_source === 'pinecone') {
             if ($role_restriction !== 'public') {
-                MxChat_Vectorstore_Manager::sync_delete_by_key($entry_id, 'default');
+                MxChat_Vectorstore_Manager::sync_delete_by_key(preg_replace('/_chunk_\d+$/', '', $entry_id), 'default');
             }
             // Public again: Pinecone-mode content isn't held locally, so the
             // entry re-mirrors on its next save/import rather than here.
@@ -12995,12 +13018,6 @@ public function ajax_bulk_update_tag_roles() {
         exit;
     }
     
-    global $wpdb;
-    
-    // Check if using Pinecone
-    $pinecone_options = get_option('mxchat_pinecone_addon_options', array());
-    $use_pinecone = ($pinecone_options['mxchat_use_pinecone'] ?? '0') === '1';
-    
     $updated_count = 0;
     $details = array();
     
@@ -13026,32 +13043,9 @@ public function ajax_bulk_update_tag_roles() {
                 continue;
             }
             
-            if ($use_pinecone && !empty($pinecone_options['mxchat_pinecone_api_key'])) {
-                // Update Pinecone role restriction
-                $roles_table = $wpdb->prefix . 'mxchat_pinecone_roles';
-                $vector_id = md5($source_url);
-                
-                $result = $wpdb->replace(
-                    $roles_table,
-                    array(
-                        'vector_id' => $vector_id,
-                        'role_restriction' => $role_restriction,
-                        'updated_at' => current_time('mysql')
-                    ),
-                    array('%s', '%s', '%s')
-                );
-            } else {
-                // Update WordPress DB
-                $table_name = $wpdb->prefix . 'mxchat_system_prompt_content';
-                
-                $result = $wpdb->update(
-                    $table_name,
-                    array('role_restriction' => $role_restriction),
-                    array('source_url' => $source_url),
-                    array('%s'),
-                    array('%s')
-                );
-            }
+            // A post can have several mapped tags and a choice of its own: the
+            // strictest counts, whichever tag is handled last.
+            $result = $this->mxchat_save_entry_role($source_url, $this->mxchat_role_for_post($post_id));
             
             if ($result !== false) {
                 $tag_updated++;
@@ -13100,157 +13094,14 @@ public function handle_tag_change($object_id, $terms, $tt_ids, $taxonomy, $appen
         return;
     }
     
-    // Determine the highest role restriction based on tags
-    $highest_role = 'public';
-    $role_hierarchy = array(
-        'public' => 0,
-        'logged_in' => 1,
-        'subscriber' => 2,
-        'contributor' => 3,
-        'author' => 4,
-        'editor' => 5,
-        'administrator' => 6
-    );
-    
-    // Get all current tags for the post
-    $current_tags = wp_get_post_tags($object_id, array('fields' => 'slugs'));
-    
-    // Find the highest role restriction among the tags
-    foreach ($current_tags as $tag_slug) {
-        if (isset($mappings[$tag_slug])) {
-            $role = $mappings[$tag_slug];
-            if (isset($role_hierarchy[$role]) && $role_hierarchy[$role] > $role_hierarchy[$highest_role]) {
-                $highest_role = $role;
-            }
-        }
-    }
-    
-    // Update the role restriction in the database
-    global $wpdb;
-    
-    // Check if using Pinecone
-    $pinecone_options = get_option('mxchat_pinecone_addon_options', array());
-    $use_pinecone = ($pinecone_options['mxchat_use_pinecone'] ?? '0') === '1';
-    
-    if ($use_pinecone && !empty($pinecone_options['mxchat_pinecone_api_key'])) {
-        // Update Pinecone role restriction
-        $roles_table = $wpdb->prefix . 'mxchat_pinecone_roles';
-        $vector_id = md5($source_url);
-        
-        $wpdb->replace(
-            $roles_table,
-            array(
-                'vector_id' => $vector_id,
-                'role_restriction' => $highest_role,
-                'updated_at' => current_time('mysql')
-            ),
-            array('%s', '%s', '%s')
-        );
-    } else {
-        // Update WordPress DB
-        $table_name = $wpdb->prefix . 'mxchat_system_prompt_content';
-
-        $wpdb->update(
-            $table_name,
-            array('role_restriction' => $highest_role),
-            array('source_url' => $source_url),
-            array('%s'),
-            array('%s')
-        );
-    }
-
-    // The entry's restriction just changed — keep the OpenAI Vector Store
-    // mirror consistent: non-public pulls the file (file_search has no
-    // per-role filtering), public re-mirrors it (plan 15b5c6).
-    if (class_exists('MxChat_Vectorstore_Manager')) {
-        MxChat_Vectorstore_Manager::handle_role_change($source_url, 'default', $highest_role);
-    }
+    $this->mxchat_save_entry_role($source_url, $this->mxchat_role_for_post($object_id));
 }
 
 /**
  *   Apply role restriction after content is stored (for auto-sync)
  */
 public function apply_role_restriction_after_storage($post_id, $source_url) {
-    // Get tag-role mappings
-    $mappings = get_option('mxchat_tag_role_mappings', array());
-    
-    if (empty($mappings)) {
-        return;
-    }
-    
-    // Get all tags for the post
-    $post_tags = wp_get_post_tags($post_id, array('fields' => 'slugs'));
-    
-    if (empty($post_tags)) {
-        return;
-    }
-    
-    // Determine the highest role restriction based on tags
-    $highest_role = 'public';
-    $role_hierarchy = array(
-        'public' => 0,
-        'logged_in' => 1,
-        'subscriber' => 2,
-        'contributor' => 3,
-        'author' => 4,
-        'editor' => 5,
-        'administrator' => 6
-    );
-    
-    foreach ($post_tags as $tag_slug) {
-        if (isset($mappings[$tag_slug])) {
-            $role = $mappings[$tag_slug];
-            if (isset($role_hierarchy[$role]) && $role_hierarchy[$role] > $role_hierarchy[$highest_role]) {
-                $highest_role = $role;
-            }
-        }
-    }
-    
-    // If no restricted tags found, return (leave as public)
-    if ($highest_role === 'public') {
-        return;
-    }
-    
-    // Update the role restriction
-    global $wpdb;
-    
-    // Check if using Pinecone
-    $pinecone_options = get_option('mxchat_pinecone_addon_options', array());
-    $use_pinecone = ($pinecone_options['mxchat_use_pinecone'] ?? '0') === '1';
-    
-    if ($use_pinecone && !empty($pinecone_options['mxchat_pinecone_api_key'])) {
-        // Update Pinecone role restriction
-        $roles_table = $wpdb->prefix . 'mxchat_pinecone_roles';
-        $vector_id = md5($source_url);
-        
-        $wpdb->replace(
-            $roles_table,
-            array(
-                'vector_id' => $vector_id,
-                'role_restriction' => $highest_role,
-                'updated_at' => current_time('mysql')
-            ),
-            array('%s', '%s', '%s')
-        );
-    } else {
-        // Update WordPress DB
-        $table_name = $wpdb->prefix . 'mxchat_system_prompt_content';
-
-        $wpdb->update(
-            $table_name,
-            array('role_restriction' => $highest_role),
-            array('source_url' => $source_url),
-            array('%s'),
-            array('%s')
-        );
-    }
-
-    // The entry's restriction just changed — keep the OpenAI Vector Store
-    // mirror consistent: non-public pulls the file (file_search has no
-    // per-role filtering), public re-mirrors it (plan 15b5c6).
-    if (class_exists('MxChat_Vectorstore_Manager')) {
-        MxChat_Vectorstore_Manager::handle_role_change($source_url, 'default', $highest_role);
-    }
+    $this->apply_role_restriction_to_post($post_id, $source_url);
 }
 
 

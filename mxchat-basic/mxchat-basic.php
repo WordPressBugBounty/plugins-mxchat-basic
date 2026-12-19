@@ -3,7 +3,7 @@
  * Plugin Name: MxChat
  * Plugin URI: https://mxchat.ai/
  * Description: AI chatbot for WordPress with OpenAI, Claude, xAI, DeepSeek, live agent, PDF uploads, WooCommerce, and training on website data.
- * Version: 3.2.32
+ * Version: 3.2.33
  * Author: MxChat
  * Author URI: https://mxchat.ai
  * License: GPLv2 or later
@@ -3006,6 +3006,60 @@ function mxchat_migrate_gemini_embedding_model() {
 
 // Register activation hook
 register_activation_hook(__FILE__, 'mxchat_activate');
+
+/**
+ * After MxChat is switched on from the Plugins screen, open the setup wizard
+ * once. Not for network or bulk activation, WP-CLI or AJAX, and not for a
+ * site that has already finished or closed setup.
+ */
+register_activation_hook(__FILE__, 'mxchat_flag_setup_redirect');
+function mxchat_flag_setup_redirect($network_wide = false) {
+    if ($network_wide || (defined('WP_CLI') && WP_CLI)) {
+        return;
+    }
+    if (get_option('mxchat_onboarding_dismissed')) {
+        return;
+    }
+    set_transient('mxchat_setup_redirect', 1, 60);
+}
+
+add_action('admin_init', 'mxchat_maybe_open_setup');
+function mxchat_maybe_open_setup() {
+    if (!get_transient('mxchat_setup_redirect')) {
+        return;
+    }
+    // A background request must not use up the flag: it waits for the next real page.
+    if (wp_doing_ajax() || wp_doing_cron()) {
+        return;
+    }
+    delete_transient('mxchat_setup_redirect');
+    // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- read-only check of a core query flag
+    if (is_network_admin() || isset($_GET['activate-multi']) || !current_user_can('manage_options')) {
+        return;
+    }
+    wp_safe_redirect(admin_url('admin.php?page=mxchat-max'));
+    exit;
+}
+
+/**
+ * Links under MxChat on the Plugins screen: setup (until it is finished),
+ * settings, and MxChat Pro for sites without a licence.
+ */
+add_filter('plugin_action_links_' . plugin_basename(__FILE__), 'mxchat_plugin_action_links');
+function mxchat_plugin_action_links($links) {
+    $own = array();
+    if (!get_option('mxchat_onboarding_dismissed')) {
+        $own['mxchat_setup'] = '<a href="' . esc_url(admin_url('admin.php?page=mxchat-max')) . '">' . esc_html__('Set up', 'mxchat') . '</a>';
+    }
+    $own['mxchat_settings'] = '<a href="' . esc_url(admin_url('admin.php?page=mxchat-settings')) . '">' . esc_html__('Settings', 'mxchat') . '</a>';
+    $links = array_merge($own, (array) $links);
+
+    $licensed = (is_multisite() && get_site_option('mxchat_license_status') === 'active') || get_option('mxchat_license_status', 'inactive') === 'active';
+    if (!$licensed && class_exists('MxChat_Utils')) {
+        $links['mxchat_pro'] = '<a href="' . esc_url(MxChat_Utils::pro_url('plugins-screen')) . '" target="_blank" rel="noopener noreferrer">' . esc_html__('MxChat Pro', 'mxchat') . '</a>';
+    }
+    return $links;
+}
 
 // Add cron schedule
 add_filter('cron_schedules', function($schedules) {

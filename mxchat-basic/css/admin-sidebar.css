@@ -519,128 +519,124 @@ body.rtl .mxch-nav-link.active {
     margin: 0;
 }
 
-/* Pro Banner - Clean, Professional Design */
+/* MxChat Pro banner: one quiet card, the same on every screen. */
 .mxch-pro-banner {
+    position: relative;
     display: flex;
     align-items: center;
     justify-content: space-between;
-    gap: var(--mxch-spacing-lg);
-    padding: 16px 24px;
+    gap: 16px 28px;
+    margin-bottom: var(--mxch-spacing-xl);
+    padding: 18px 22px;
     background: var(--mxch-card-bg);
     border: 1px solid var(--mxch-card-border);
     border-radius: var(--mxch-radius-lg);
-    margin-bottom: var(--mxch-spacing-xl);
-    position: relative;
-    overflow: hidden;
-}
-
-/* Subtle gradient accent on left edge */
-.mxch-pro-banner::before {
-    content: '';
-    position: absolute;
-    left: 0;
-    top: 0;
-    bottom: 0;
-    width: 3px;
-    background: linear-gradient(180deg, #7873f5 0%, #a78bfa 50%, #f472b6 100%);
+    box-shadow: var(--mxch-card-shadow);
 }
 
 .mxch-pro-banner-content {
-    flex: 1;
+    flex: 1 1 auto;
     min-width: 0;
 }
 
-.mxch-pro-banner-title {
-    font-size: 14px;
+.mxch-pro-banner-label {
+    margin: 0 0 4px;
+    color: var(--mxch-primary-hover);
+    font-size: 12px;
     font-weight: 600;
-    color: var(--mxch-text-primary);
-    margin: 0 0 4px 0;
-    display: flex;
-    align-items: center;
-    gap: 8px;
+    line-height: 1.4;
 }
 
-.mxch-pro-banner-title::before {
-    content: '✨';
-    font-size: 12px;
+.mxch-pro-banner-title {
+    margin: 0 0 4px;
+    padding: 0;
+    color: var(--mxch-text-primary);
+    font-size: 15px;
+    font-weight: 600;
+    line-height: 1.35;
 }
 
 .mxch-pro-banner-text {
-    font-size: 13px;
-    color: var(--mxch-text-secondary);
+    max-width: 68ch;
     margin: 0;
+    color: var(--mxch-text-secondary);
+    font-size: 13px;
     line-height: 1.5;
 }
 
 .mxch-pro-banner-btn {
     display: inline-flex;
     align-items: center;
-    gap: 6px;
-    padding: 10px 20px;
-    background: transparent;
-    color: var(--mxch-primary);
-    border: 1px solid var(--mxch-primary);
+    justify-content: center;
+    flex: 0 0 auto;
+    height: 38px;
+    padding: 0 16px;
     border-radius: var(--mxch-radius-md);
-    text-decoration: none;
-    font-weight: 600;
+    background: var(--mxch-text-primary);
+    color: #fff;
     font-size: 13px;
-    transition: all 0.25s ease;
+    font-weight: 600;
+    text-decoration: none;
     white-space: nowrap;
-    position: relative;
-    overflow: hidden;
+    transition: background-color var(--mxch-transition-fast);
 }
 
-.mxch-pro-banner-btn::before {
-    content: '';
-    position: absolute;
-    inset: 0;
-    background: linear-gradient(135deg, #7873f5 0%, #a78bfa 50%, #f472b6 100%);
-    opacity: 0;
-    transition: opacity 0.25s ease;
+.mxch-pro-banner-btn:hover,
+.mxch-pro-banner-btn:focus {
+    background: #2b2b45;
+    color: #fff;
 }
 
-.mxch-pro-banner-btn span {
-    position: relative;
-    z-index: 1;
+.mxch-pro-banner-btn:focus-visible {
+    outline: 2px solid var(--mxch-primary);
+    outline-offset: 2px;
+    box-shadow: none;
 }
 
-.mxch-pro-banner-btn:hover {
-    color: white;
-    border-color: transparent;
-    box-shadow: 0 4px 15px rgba(120, 115, 245, 0.35);
-    transform: translateY(-1px);
+/* A dismissible banner keeps its close button clear of the action. */
+.mxch-pro-banner:has(.mxch-pro-banner-close) {
+    padding-right: 48px;
 }
 
-.mxch-pro-banner-btn:hover::before {
-    opacity: 1;
-}
-
-/* Dismissible banner close button */
 .mxch-pro-banner-close {
     position: absolute;
     top: 8px;
     right: 8px;
-    width: 24px;
-    height: 24px;
     display: flex;
     align-items: center;
     justify-content: center;
+    width: 28px;
+    height: 28px;
+    padding: 0;
+    border: 0;
+    border-radius: var(--mxch-radius-sm);
     background: transparent;
-    border: none;
     color: var(--mxch-text-muted);
     cursor: pointer;
-    border-radius: 4px;
-    transition: all 0.2s ease;
-    opacity: 0;
-}
-
-.mxch-pro-banner:hover .mxch-pro-banner-close {
-    opacity: 1;
+    transition: background-color var(--mxch-transition-fast), color var(--mxch-transition-fast);
 }
 
 .mxch-pro-banner-close:hover {
-    background: rgba(0, 0, 0, 0.05);
+    background: var(--mxch-content-bg);
     color: var(--mxch-text-primary);
+}
+
+.mxch-pro-banner-close:focus-visible {
+    outline: 2px solid var(--mxch-primary);
+    outline-offset: 1px;
+}
+
+@media screen and (max-width: 782px) {
+    .mxch-pro-banner,
+    .mxch-pro-banner:has(.mxch-pro-banner-close) {
+        flex-direction: column;
+        align-items: stretch;
+        padding: 16px;
+    }
+
+    .mxch-pro-banner:has(.mxch-pro-banner-close) .mxch-pro-banner-content {
+        padding-right: 28px;
+    }
 }
 
 /* ==========================================================================
@@ -2163,34 +2159,9 @@ body.rtl .mxch-nav-link.active {
     }
 
     .mxch-pro-banner {
-        flex-direction: column;
-        text-align: center;
-        padding: 16px;
         margin-left: 0;
         margin-right: 0;
         max-width: 100%;
-        box-sizing: border-box;
-    }
-
-    .mxch-pro-banner-content {
-        max-width: 100%;
-    }
-
-    .mxch-pro-banner-title {
-        justify-content: center;
-        font-size: 13px;
-    }
-
-    .mxch-pro-banner-text {
-        font-size: 12px;
-    }
-
-    .mxch-pro-banner-btn {
-        width: auto;
-        max-width: 100%;
-        padding: 10px 16px;
-        font-size: 12px;
-        justify-content: center;
         box-sizing: border-box;
     }
 

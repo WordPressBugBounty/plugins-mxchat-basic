@@ -5,6 +5,58 @@ if (!defined('ABSPATH')) {
 
 class MxChat_Utils {
 
+    /**
+     * The MxChat Pro purchase page, tagged with where in the plugin the link sits,
+     * so mxchat.ai analytics show which screen sends buyers. No visitor or site
+     * data is added, only the screen name.
+     */
+    public static function pro_url($placement) {
+        return add_query_arg(array(
+            'utm_source'   => 'mxchat-plugin',
+            'utm_medium'   => sanitize_key((string) $placement),
+            'utm_campaign' => 'upgrade',
+        ), 'https://mxchat.ai/product/mxchat-pro/');
+    }
+
+    /**
+     * The one MxChat Pro banner, used wherever a free site is told about Pro.
+     * A store reads about selling in chat; every other site reads about the
+     * add-ons in general. Prints nothing itself: returns the markup.
+     *
+     * @param string $placement   Screen name for the link tag, e.g. settings-banner.
+     * @param bool   $dismissible Adds a close button that hides it for this user.
+     * @param string $id          Optional element id.
+     */
+    public static function pro_banner($placement, $dismissible = false, $id = '') {
+        $store = class_exists('WooCommerce');
+        $title = $store
+            ? __('Let your chatbot sell your products.', 'mxchat')
+            : __('Stop paying $50–200/month for AI chatbot tools.', 'mxchat');
+        $text = $store
+            ? __('MxChat Pro shows product cards, fills the cart and takes shoppers to checkout inside the chat. Every other add-on is included. One payment, no subscription.', 'mxchat')
+            : __('MxChat Pro unlocks every add-on: lead forms, branded themes, multiple chatbots, image analysis and more. One payment, no subscription.', 'mxchat');
+
+        $html = '<div class="mxch-pro-banner"' . ($id !== '' ? ' id="' . esc_attr($id) . '"' : '') . '>';
+        $html .= '<div class="mxch-pro-banner-content">';
+        $html .= '<p class="mxch-pro-banner-label">' . esc_html__('MxChat Pro', 'mxchat') . '</p>';
+        $html .= '<h3 class="mxch-pro-banner-title">' . esc_html($title) . '</h3>';
+        $html .= '<p class="mxch-pro-banner-text">' . esc_html($text) . '</p>';
+        $html .= '</div>';
+        $html .= '<a href="' . esc_url(self::pro_url($placement)) . '" target="_blank" rel="noopener noreferrer" class="mxch-pro-banner-btn">' . esc_html__('See MxChat Pro', 'mxchat') . '</a>';
+        if ($dismissible) {
+            $html .= '<button type="button" class="mxch-pro-banner-close" data-nonce="' . esc_attr(wp_create_nonce('mxchat_dismiss_pro_banner')) . '" aria-label="' . esc_attr__('Dismiss', 'mxchat') . '">';
+            $html .= '<svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>';
+            $html .= '</button>';
+        }
+        $html .= '</div>';
+        return $html;
+    }
+
+    /** Where licence holders download the Pro add-on ZIP files. */
+    public static function downloads_url() {
+        return 'https://mxchat.ai/my-account/downloads/';
+    }
+
 /**
  * True while a storage routine is re-writing an entry it is about to re-add
  * (submit_chunked_content's clean-slate delete). delete_chunks_for_url() skips
@@ -641,6 +693,42 @@ public static function video_embed_threshold() {
     // Cast: PHP evaluates 100/100 to int(1), so an unclamped return type would
     // vary with the stored value. Callers compare against a cosine — keep it float.
     return (float) $percent / 100;
+}
+
+/**
+ * Strip HTML tags from text that is being indexed, without losing a "less than" sign
+ * and everything after it (3.2.33). PHP's strip_tags() reads any "<" that is not
+ * followed by a space as the start of a tag, so "<5 GPM" in a product field dropped
+ * the rest of the entry, or everything up to the next ">".
+ *
+ * A "<" is kept as text when what follows cannot be a tag:
+ *   - the next character is not a letter, "/", "!" or "?" ("<5", "<=", "<$10");
+ *   - or a name follows, but another "<" or the end of the text comes before any ">",
+ *     it is not a common HTML tag name, and no attribute ("=") is involved ("a <b2 and").
+ * Everything else is stripped exactly as wp_strip_all_tags() strips it.
+ *
+ * @param string $text          Text or HTML.
+ * @param bool   $remove_breaks Passed to wp_strip_all_tags().
+ * @return string
+ */
+public static function strip_tags_keep_less_than($text, $remove_breaks = false) {
+    $text = (string) $text;
+    if (strpos($text, '<') === false) {
+        return wp_strip_all_tags($text, $remove_breaks);
+    }
+    $mark    = "\x02"; // a control character: never part of indexed text
+    $guarded = preg_replace(
+        array(
+            '/<(?![a-zA-Z\/!?])/',
+            '/<(?!(?:a|b|i|u|s|p|br|hr|em|div|span|strong|small|sub|sup|li|ul|ol|dl|dt|dd|h[1-6]|img|table|thead|tbody|tr|td|th|section|article|figure|iframe|script|style|svg|path)\b)(?=[a-zA-Z][^<>=]*+(?:<|\z))/i',
+        ),
+        $mark,
+        str_replace($mark, '', $text)
+    );
+    if (!is_string($guarded)) {
+        return wp_strip_all_tags($text, $remove_breaks);
+    }
+    return str_replace($mark, '<', wp_strip_all_tags($guarded, $remove_breaks));
 }
 
 /**
@@ -2567,6 +2655,82 @@ private static function pinecone_list_ids_by_prefix($prefix, array $cfg) {
     } while (true);
 
     return $ids;
+}
+
+/** @var array<string,string> Restrictions already looked up in this request. */
+private static $pinecone_roles_seen = array();
+
+/**
+ * The restriction that applies to each Pinecone vector, from the WordPress table
+ * that holds them.
+ *
+ * A long entry is stored as several pieces (<md5>_chunk_N) while a restriction is
+ * saved for the entry (<md5>), or by older versions for one piece only. Whatever is
+ * saved for any part of an entry applies to all of it, the strictest first.
+ *
+ * @param  string[] $vector_ids
+ * @return array<string,string> vector id => role, 'public' when nothing is saved
+ */
+public static function pinecone_entry_roles(array $vector_ids) {
+    global $wpdb;
+    $bases = array();
+    foreach ($vector_ids as $id) {
+        $bases[(string) $id] = preg_replace('/_chunk_\d+$/', '', (string) $id);
+    }
+    $missing = array_diff(array_unique(array_values($bases)), array_map('strval', array_keys(self::$pinecone_roles_seen)), array(''));
+    $table   = $wpdb->prefix . 'mxchat_pinecone_roles';
+    foreach (array_chunk(array_values($missing), 50) as $chunk) {
+        $where = array();
+        $args  = array();
+        foreach ($chunk as $base) {
+            self::$pinecone_roles_seen[$base] = 'public';
+            $where[] = 'vector_id = %s OR vector_id LIKE %s';
+            $args[]  = $base;
+            $args[]  = $wpdb->esc_like($base . '_chunk_') . '%';
+        }
+        $rows = $wpdb->get_results($wpdb->prepare(
+            "SELECT vector_id, role_restriction FROM {$table} WHERE " . implode(' OR ', $where),
+            $args
+        ));
+        foreach ((array) $rows as $row) {
+            $base = preg_replace('/_chunk_\d+$/', '', (string) $row->vector_id);
+            self::$pinecone_roles_seen[$base] = MxChat_Knowledge_Manager::mxchat_stricter_role(
+                self::$pinecone_roles_seen[$base] ?? 'public',
+                (string) $row->role_restriction
+            );
+        }
+    }
+    $roles = array();
+    foreach ($bases as $id => $base) {
+        $roles[$id] = self::$pinecone_roles_seen[$base] ?? 'public';
+    }
+    return $roles;
+}
+
+/**
+ * Save the restriction of a Pinecone entry, given the entry's id or the id of any of
+ * its pieces. Older rows for single pieces go, so the new choice is the only one.
+ *
+ * @return int|false
+ */
+public static function save_pinecone_entry_role($vector_id, $role) {
+    global $wpdb;
+    $table  = $wpdb->prefix . 'mxchat_pinecone_roles';
+    $base   = preg_replace('/_chunk_\d+$/', '', (string) $vector_id);
+    $result = $wpdb->replace(
+        $table,
+        array(
+            'vector_id' => $base,
+            'role_restriction' => $role,
+            'updated_at' => current_time('mysql')
+        ),
+        array('%s', '%s', '%s')
+    );
+    if ($result !== false) {
+        $wpdb->query($wpdb->prepare("DELETE FROM {$table} WHERE vector_id LIKE %s", $wpdb->esc_like($base . '_chunk_') . '%'));
+    }
+    unset(self::$pinecone_roles_seen[$base]);
+    return $result;
 }
 
 /**

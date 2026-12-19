@@ -1,669 +1,670 @@
 /**
- * MxChat Onboarding Wizard — client-side step machine.
+ * MxChat setup wizard.
  *
- * Plan: plan-mxchat-20260527-905439 (initial 5-step wizard).
- * Plan: plan-mxchat-20260528-a2e4d6 (v2 polish — 6-step machine,
- *       clickable pill indicator, AI Behavior step, defensive
- *       confirmation-row fix on embedding step).
+ * Four steps beside a live preview of the real chatbot, then a finish screen:
+ *   1. Connect      POST mxchat_onboarding_save_step which=connect
+ *   2. Teach        POST mxchat_process_selected_content, one page per request
+ *   3. Personality  POST mxchat_onboarding_save_step which=behavior
+ *   4. Go live      POST mxchat_onboarding_save_step which=golive
  *
- * Reads window.MxChatOnboardingWizard (populated by admin-onboarding-page.php)
- * for catalog/progress/nonce/urls/stepsMeta and drives the 6-step linear wizard.
- *
- * Step machine:
- *   1. chat provider + model + key      → POST save_step which=chat
- *   2. AI Behavior textarea             → POST save_step which=behavior  (NEW — a2e4d6)
- *   3. embedding provider + model + key → POST save_step which=embedding
- *   4. KB seed (polls kb_status every 5s) → POST mark_step
- *   5. Actions (optional skip)          → POST mark_step
- *   6. Congrats; POST auto_graduate on land. Has a "Review earlier steps" Back.
- *
- * One step visible at a time. Continue is gated until the step's completion
- * criteria are met. Back is available on every step except Step 1 (nothing
- * to go back to). The pill indicator at the top is a separate navigation
- * surface — completed pills are clickable and jump directly to that step.
+ * Reads window.MxChatOnboardingWizard (printed by admin-onboarding-page.php).
+ * No dependencies; the chatbot in the preview brings its own script.
  */
 (function () {
     'use strict';
 
     var W = window.MxChatOnboardingWizard;
     if (!W || typeof W !== 'object') return;
-
     var root = document.getElementById('mxch-onboarding-wizard');
     if (!root) return;
 
-    // --- Shorthand selectors (scoped to the wizard card) ----------------
-    function $(sel)    { return root.querySelector(sel); }
-    function $$(sel)   { return Array.prototype.slice.call(root.querySelectorAll(sel)); }
-    function pickStep(n) { return root.querySelector('.mxch-wizard-step[data-step="' + n + '"]'); }
-    function whichSel(which, sel) {
-        return root.querySelector(sel + '[data-mxch-which="' + which + '"]');
+    var S = W.strings || {};
+    var FINISH = 5;
+
+    function q(sel, ctx) { return (ctx || root).querySelector(sel); }
+    function qa(sel, ctx) { return Array.prototype.slice.call((ctx || root).querySelectorAll(sel)); }
+    function fmt(str) {
+        var args = Array.prototype.slice.call(arguments, 1);
+        var i = 0;
+        return String(str || '')
+            .replace(/%(\d+)\$[sd]/g, function (m, n) { return args[parseInt(n, 10) - 1]; })
+            .replace(/%[sd]/g, function () { return args[i++]; });
     }
 
-    var TOTAL_STEPS = 6;
-
-    // Map each step number to the progress flag that gates it (null = no flag,
-    // i.e. Congrats which is "all flags true").
-    var STEP_FLAG = {
-        1: 'chat_model',
-        2: 'behavior',
-        3: 'embedding_model',
-        4: 'knowledge_base',
-        5: 'actions',
-        6: null
-    };
-
-    var STEP_NAMES = {
-        1: 'Choose your chat model',
-        2: 'Tell your chatbot how to behave',
-        3: 'Choose your embedding model',
-        4: 'Add to your knowledge base',
-        5: 'Try Actions (optional)',
-        6: 'You\'re set up'
-    };
-
-    // --- Internal state -------------------------------------------------
-    var state = {
-        current:   W.initialStep || 1,
-        progress:  Object.assign({}, W.progress || {}),
-        chat: {
-            provider: W.currentChatProvider || '',
-            model:    W.currentChatModel || '',
-            keyKnown: !!(W.currentChatProvider && W.catalog[W.currentChatProvider] && W.catalog[W.currentChatProvider].hasKey),
-            keyFresh: ''
-        },
-        embedding: {
-            provider: W.currentEmbedProvider || '',
-            model:    W.currentEmbedModel || '',
-            keyKnown: !!(W.currentEmbedProvider && W.catalog[W.currentEmbedProvider] && W.catalog[W.currentEmbedProvider].hasKey),
-            keyFresh: ''
-        },
-        behavior: {
-            value: (typeof W.currentInstructions === 'string') ? W.currentInstructions : ''
-        },
-        kbCount: W.kbCount || 0,
-        kbPollTimer: null,
-        graduated: false
-    };
-
-    // --- Generic AJAX helper -------------------------------------------
-    function ajax(action, payload, cb) {
+    function post(action, data, nonce) {
         var body = new URLSearchParams();
         body.append('action', action);
-        body.append('nonce', W.nonce);
-        Object.keys(payload || {}).forEach(function (k) {
-            if (payload[k] !== undefined && payload[k] !== null) {
-                body.append(k, payload[k]);
+        body.append('nonce', nonce || W.nonce);
+        Object.keys(data || {}).forEach(function (k) {
+            var v = data[k];
+            if (v === undefined || v === null) return;
+            if (Array.isArray(v)) {
+                v.forEach(function (item) { body.append(k + '[]', item); });
+            } else {
+                body.append(k, v);
             }
         });
-        fetch(W.ajaxUrl, {
+        return fetch(W.ajaxUrl, {
             method: 'POST',
             credentials: 'same-origin',
             headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
             body: body.toString()
-        }).then(function (r) { return r.json().catch(function () { return null; }); })
-          .then(function (j) { cb(null, j); })
-          .catch(function (e) { cb(e); });
+        }).then(function (r) {
+            return r.json().catch(function () { return null; });
+        }).catch(function () { return null; });
     }
 
-    // --- Pill indicator render (plan-a2e4d6) ----------------------------
-    // Determines, per pill, which of three visual states it's in:
-    //   - is-complete : the flag for that step is true (and it's not the current step)
-    //   - is-current  : the wizard is on that step right now
-    //   - is-future   : flag false AND not current → non-clickable, faded
-    function renderPillNav() {
-        var pills = $$('.mxch-wizard-pill');
-        pills.forEach(function (pill) {
-            var n = parseInt(pill.getAttribute('data-mxch-pill-step'), 10);
-            var flag = STEP_FLAG[n];
-            var done = (flag === null)
-                ? Object.keys(STEP_FLAG).every(function (k) {
-                    var f = STEP_FLAG[k]; return f === null ? true : !!state.progress[f];
-                  })
-                : !!state.progress[flag];
-            var isCurrent = (n === state.current);
-
-            pill.classList.toggle('is-complete', done && !isCurrent);
-            pill.classList.toggle('is-current',  isCurrent);
-            pill.classList.toggle('is-future',   !done && !isCurrent);
-
-            if (isCurrent) {
-                pill.setAttribute('aria-current', 'step');
-            } else {
-                pill.removeAttribute('aria-current');
-            }
-            // Clickable iff complete (jump back) OR current (no-op). Future is disabled.
-            if (!done && !isCurrent) {
-                pill.setAttribute('disabled', '');
-                pill.setAttribute('aria-disabled', 'true');
-            } else {
-                pill.removeAttribute('disabled');
-                pill.removeAttribute('aria-disabled');
-            }
-        });
+    function messageOf(json) {
+        if (!json) return S.saveError;
+        var d = json.data;
+        if (typeof d === 'string' && d) return d;
+        if (d && typeof d.message === 'string' && d.message) return d.message;
+        return S.saveError;
     }
 
-    // Pill click → jump to that step IFF complete or current.
-    $$('.mxch-wizard-pill').forEach(function (pill) {
-        pill.addEventListener('click', function () {
-            if (pill.hasAttribute('disabled')) return;
-            var n = parseInt(pill.getAttribute('data-mxch-pill-step'), 10);
-            if (!isNaN(n) && n >= 1 && n <= TOTAL_STEPS) showStep(n);
-        });
-    });
+    function setError(name, text) {
+        var el = q('[data-ob-error="' + name + '"]');
+        if (!el) return;
+        el.textContent = text || '';
+        el.hidden = !text;
+    }
 
-    // --- Step show/hide + progress chrome ------------------------------
-    function showStep(n) {
-        if (state.kbPollTimer) {
-            clearInterval(state.kbPollTimer);
-            state.kbPollTimer = null;
+    function setBusy(btn, busy, label) {
+        if (!btn) return;
+        var text = q('[data-ob-btntext]', btn);
+        if (busy) {
+            btn.dataset.obLabel = text ? text.textContent : '';
+            btn.disabled = true;
+            btn.classList.add('is-busy');
+            if (text && label) text.textContent = label;
+        } else {
+            btn.disabled = false;
+            btn.classList.remove('is-busy');
+            if (text && btn.dataset.obLabel !== undefined) text.textContent = btn.dataset.obLabel;
         }
-        state.current = n;
-        $$('.mxch-wizard-step').forEach(function (el) {
-            el.hidden = (parseInt(el.getAttribute('data-step'), 10) !== n);
-        });
-        var lbl = $('[data-mxch-current-step]');
-        if (lbl) lbl.textContent = String(n);
-        var name = $('[data-mxch-step-name]');
-        if (name) name.textContent = STEP_NAMES[n] || '';
-        var fill = $('[data-mxch-progress-fill]');
-        if (fill) fill.style.width = ((n - 1) / (TOTAL_STEPS - 1) * 100) + '%';
-        var bar = $('.mxch-wizard-progress-bar');
-        if (bar) bar.setAttribute('aria-valuenow', String((n - 1) / (TOTAL_STEPS - 1) * 100 | 0));
-
-        renderPillNav();
-
-        if (n === 1) hydrateStep1();
-        if (n === 2) hydrateStep2_behavior();
-        if (n === 3) hydrateStep3_embedding();
-        // Step 4 (Knowledge) is optional — no hydration / no KB-status poll.
-        if (n === 5) hydrateStep5_actions();
-        if (n === 6) hydrateStep6_congrats();
     }
 
-    // ====================================================================
-    //                                STEP 1 (chat)
-    // ====================================================================
-    function hydrateStep1() {
-        var providerSel = whichSel('chat', '.mxch-wiz-select[data-mxch-role="provider"]');
-        if (state.chat.provider && providerSel.value !== state.chat.provider) {
-            providerSel.value = state.chat.provider;
-        }
-        applyProviderUI('chat');
-        refreshContinue(1);
-    }
-
-    // ====================================================================
-    //                                STEP 2 (behavior — NEW)
-    // ====================================================================
-    function hydrateStep2_behavior() {
-        var ta = document.getElementById('mxch-wiz-behavior-textarea');
-        if (ta && ta.value === '' && state.behavior.value !== '') {
-            ta.value = state.behavior.value;
-        }
-        refreshContinue(2);
-    }
-
-    // Wire the behavior textarea + example one-click-fill buttons.
-    var behaviorTa = document.getElementById('mxch-wiz-behavior-textarea');
-    if (behaviorTa) {
-        behaviorTa.addEventListener('input', function () {
-            state.behavior.value = behaviorTa.value;
-        });
-    }
-
-    var BEHAVIOR_EXAMPLES = {
-        helpful: "You are a helpful website assistant. Your goal is to answer visitor questions using the information available about this website. Keep replies under 3 sentences and direct. Don’t invent facts — if something isn’t in your knowledge base, say so honestly and suggest the visitor contact us. Stay focused on this site’s content; light conversation is fine but redirect toward useful answers. Respond in the visitor’s language. Hyperlink any URLs you reference.",
-        sales:   "You are a friendly product expert for this store. Your goal is to help visitors find the right product, answer questions about features and pricing, and gently guide them toward making a purchase or adding items to their cart. Highlight benefits, mention popular choices, and suggest related items when relevant. Don’t pressure — be informative. If a visitor asks about something not in your knowledge base, say so and offer to connect them with a human. Keep replies concise (2–4 sentences) and warm.",
-        support: "You are a patient and empathetic customer support agent. Your job is to help visitors troubleshoot issues, answer how-to questions, and resolve concerns based on our documentation and knowledge base. Ask clarifying questions when needed. Acknowledge the visitor’s frustration when appropriate. If you can’t resolve an issue or the information isn’t in your knowledge base, recommend they open a support ticket. Keep replies clear and step-by-step when troubleshooting. Always be respectful, never dismissive."
+    // ------------------------------------------------------------------
+    // State and step navigation
+    // ------------------------------------------------------------------
+    var state = {
+        step: W.initialStep || 1,
+        progress: Object.assign({}, W.progress || {}),
+        provider: W.provider || '',
+        replaceKey: false,
+        forceEmbed: '',
+        importing: false,
+        learnedTitles: []
     };
 
-    $$('.mxch-wiz-behavior-example').forEach(function (btn) {
-        btn.addEventListener('click', function () {
-            var key = btn.getAttribute('data-mxch-example');
-            var text = BEHAVIOR_EXAMPLES[key];
-            if (!text || !behaviorTa) return;
-            behaviorTa.value = text;
-            state.behavior.value = text;
-            behaviorTa.focus();
-            // Visual feedback: brief highlight on the picked example.
-            $$('.mxch-wiz-behavior-example').forEach(function (b) { b.classList.remove('is-picked'); });
-            btn.classList.add('is-picked');
-        });
-    });
-
-    // --- Sample Instructions modal (mirrors mxchat-admin.js behavior) ---
-    (function wireSampleModal() {
-        var viewBtn = document.getElementById('mxchatViewSampleBtn');
-        var modal   = document.getElementById('mxchatSampleModal');
-        if (!viewBtn || !modal) return;
-        var modalClose = document.getElementById('mxchatModalClose');
-        var copyBtn    = document.getElementById('mxchatCopyBtn');
-        var modalContent = modal.querySelector('.mxchat-instructions-modal-content');
-        var instructionsContent = modal.querySelector('.mxchat-instructions-content');
-
-        viewBtn.addEventListener('click', function (e) {
-            e.preventDefault();
-            e.stopPropagation();
-            modal.classList.add('mxchat-instructions-show');
-        });
-        function closeModal(e) {
-            if (e) { e.preventDefault(); e.stopPropagation(); }
-            modal.classList.remove('mxchat-instructions-show');
-        }
-        if (modalClose) modalClose.addEventListener('click', closeModal);
-        modal.addEventListener('click', function (e) {
-            if (e.target === modal) closeModal(e);
-        });
-        if (modalContent) {
-            modalContent.addEventListener('click', function (e) { e.stopPropagation(); });
-        }
-        document.addEventListener('keydown', function (e) {
-            if (e.key === 'Escape' && modal.classList.contains('mxchat-instructions-show')) closeModal();
-        });
-        if (copyBtn && instructionsContent) {
-            copyBtn.addEventListener('click', function (e) {
-                e.preventDefault();
-                e.stopPropagation();
-                var text = instructionsContent.textContent;
-                if (navigator.clipboard) {
-                    navigator.clipboard.writeText(text).catch(function () { fallbackCopy(text); });
-                } else {
-                    fallbackCopy(text);
-                }
-            });
-        }
-        function fallbackCopy(text) {
-            var ta = document.createElement('textarea');
-            ta.value = text;
-            ta.style.position = 'fixed';
-            ta.style.left = '-999999px';
-            document.body.appendChild(ta);
-            ta.select();
-            try { document.execCommand('copy'); } catch (_e) {}
-            document.body.removeChild(ta);
-        }
-    })();
-
-    // ====================================================================
-    //                                STEP 3 (embedding)
-    // ====================================================================
-    function hydrateStep3_embedding() {
-        var providerSel = whichSel('embedding', '.mxch-wiz-select[data-mxch-role="provider"]');
-        if (state.embedding.provider && providerSel.value !== state.embedding.provider) {
-            providerSel.value = state.embedding.provider;
-        }
-        applyProviderUI('embedding');
-        refreshContinue(3);
-    }
-
-    /**
-     * Render the model dropdown + key UI for the currently-selected provider
-     * on the given step ('chat' or 'embedding').
-     *
-     * Plan-a2e4d6 fix for Issue 5 (double-confirmation): DEFENSIVELY hide
-     * EVERY conditional UI row at the top of this function before deciding
-     * which one to show. The previous attempt (d14e89) hid the dedup row
-     * but conditionally hid keySavedRow only inside an else branch — a stale
-     * keyKnown state plus a no-op early return could leave both visible.
-     * Belt-and-suspenders: hide all four first, then show only the right one.
-     */
-    function applyProviderUI(which) {
-        var slot         = state[which];
-        var providerSlug = slot.provider;
-        var modelField   = whichSel(which, '.mxch-wiz-model-field');
-        var keyField     = whichSel(which, '.mxch-wiz-key-field');
-        var keySavedRow  = whichSel(which, '.mxch-wiz-key-saved');
-        var dedupRow     = whichSel(which, '.mxch-wiz-key-dedup');
-        var errBox       = whichSel(which, '.mxch-wiz-error');
-
-        // DEFENSIVE: hide ALL conditional rows before deciding which to show.
-        // This is the fix Maxwell explicitly approved for plan-a2e4d6 Issue 5.
-        if (errBox)      { errBox.hidden = true; errBox.textContent = ''; }
-        if (dedupRow)    dedupRow.hidden = true;
-        if (keySavedRow) keySavedRow.hidden = true;
-        if (keyField)    keyField.hidden = true;
-        if (modelField)  modelField.hidden = true;
-
-        if (!providerSlug || !W.catalog[providerSlug]) {
-            return;
-        }
-
-        var entry = W.catalog[providerSlug];
-        var modelList = which === 'chat' ? entry.chatModels : entry.embeddingModels;
-
-        // Populate the model dropdown.
-        var modelSel = whichSel(which, '.mxch-wiz-select[data-mxch-role="model"]');
-        modelSel.innerHTML = '';
-        var placeholderOpt = document.createElement('option');
-        placeholderOpt.value = '';
-        placeholderOpt.textContent = W.strings.selectModel;
-        modelSel.appendChild(placeholderOpt);
-        Object.keys(modelList).forEach(function (val) {
-            var opt = document.createElement('option');
-            opt.value = val;
-            opt.textContent = modelList[val];
-            modelSel.appendChild(opt);
-        });
-        if (slot.model && modelList[slot.model]) {
-            modelSel.value = slot.model;
-        } else {
-            slot.model = '';
-        }
-        if (modelField) modelField.hidden = false;
-
-        // Dedup case (embedding only): same provider as chat AND key known.
-        var isDedup = (which === 'embedding'
-                       && state.chat.provider === providerSlug
-                       && (state.chat.keyKnown || state.chat.keyFresh !== ''));
-        if (isDedup) {
-            if (dedupRow) {
-                var label = entry.label;
-                dedupRow.querySelector('[data-mxch-dedup-text]').textContent =
-                    W.strings.embedKeyReused.replace('%s', label);
-                dedupRow.hidden = false;
-            }
-            slot.keyKnown = true;
-            slot.keyFresh = '';
-            return;
-        }
-
-        // Non-dedup: show either the already-saved checkmark, or the input.
-        // hasKey is read fresh from W.catalog[providerSlug] each call so we
-        // never display a stale provider's confirmation row.
-        var hasSavedKey = !!entry.hasKey || (slot.keyFresh !== '' && slot.provider === providerSlug);
-        if (hasSavedKey) {
-            if (keySavedRow) {
-                keySavedRow.querySelector('[data-mxch-key-saved-text]').textContent =
-                    W.strings.keyAlreadySaved.replace('%s', entry.label);
-                keySavedRow.hidden = false;
-            }
-        } else {
-            if (keyField) {
-                keyField.hidden = false;
-                var lbl = keyField.querySelector('[data-mxch-key-label]');
-                if (lbl) lbl.textContent = entry.label + ' ' + 'API key';
-                var input = keyField.querySelector('.mxch-wiz-key-input');
-                if (input && slot.keyFresh === '') input.value = '';
-            }
-        }
-    }
-
-    // Provider/model dropdown change handlers.
-    $$('.mxch-wiz-select[data-mxch-role="provider"]').forEach(function (sel) {
-        sel.addEventListener('change', function () {
-            var which = sel.getAttribute('data-mxch-which');
-            state[which].provider = sel.value;
-            state[which].model = '';
-            state[which].keyFresh = '';
-            state[which].keyKnown = !!(sel.value && W.catalog[sel.value] && W.catalog[sel.value].hasKey);
-            applyProviderUI(which);
-            refreshContinue(which === 'chat' ? 1 : 3);
-        });
-    });
-    $$('.mxch-wiz-select[data-mxch-role="model"]').forEach(function (sel) {
-        sel.addEventListener('change', function () {
-            var which = sel.getAttribute('data-mxch-which');
-            state[which].model = sel.value;
-            refreshContinue(which === 'chat' ? 1 : 3);
-        });
-    });
-
-    // Save-key handlers (Step 1 & Step 3 non-dedup).
-    $$('.mxch-wiz-key-save').forEach(function (btn) {
-        btn.addEventListener('click', function () {
-            var which = btn.getAttribute('data-mxch-which');
-            var input = whichSel(which, '.mxch-wiz-key-field').querySelector('.mxch-wiz-key-input');
-            var val = (input && input.value || '').trim();
-            var errBox = whichSel(which, '.mxch-wiz-error');
-            if (!val) {
-                if (errBox) {
-                    errBox.textContent = 'Enter a key, then click Save.';
-                    errBox.hidden = false;
-                }
-                return;
-            }
-            var slot = state[which];
-            slot.keyFresh = val;
-            slot.keyKnown = true;
-            if (W.catalog[slot.provider]) W.catalog[slot.provider].hasKey = true;
-            applyProviderUI(which);
-            refreshContinue(which === 'chat' ? 1 : 3);
-        });
-    });
-
-    // Replace-key links.
-    $$('.mxch-wiz-replace-key-link').forEach(function (link) {
-        link.addEventListener('click', function () {
-            var which = link.getAttribute('data-mxch-which');
-            state[which].keyKnown = false;
-            state[which].keyFresh = '';
-            var keyField    = whichSel(which, '.mxch-wiz-key-field');
-            var keySavedRow = whichSel(which, '.mxch-wiz-key-saved');
-            if (keySavedRow) keySavedRow.hidden = true;
-            if (keyField) {
-                keyField.hidden = false;
-                var lbl = keyField.querySelector('[data-mxch-key-label]');
-                var entry = W.catalog[state[which].provider];
-                if (lbl && entry) lbl.textContent = entry.label + ' ' + 'API key';
-                var input = keyField.querySelector('.mxch-wiz-key-input');
-                if (input) { input.value = ''; input.focus(); }
-            }
-            refreshContinue(which === 'chat' ? 1 : 3);
-        });
-    });
-
-    // --- Continue-gating ----------------------------------------------
-    function isStepReady(n) {
-        if (n === 1) {
-            var c = state.chat;
-            return !!(c.provider && c.model && (c.keyKnown || c.keyFresh !== ''));
-        }
-        if (n === 2) return true;  // behavior is optional — empty is valid
-        if (n === 3) {
-            var e = state.embedding;
-            return !!(e.provider && e.model && (e.keyKnown || e.keyFresh !== ''));
-        }
-        if (n === 4) return true;  // knowledge base is optional
-        if (n === 5) return true;  // actions are optional
+    function stepDone(n) {
+        var p = state.progress;
+        if (n === 1) return !!(p.chat_model && p.embedding_model && W.chatReady);
+        if (n === 2) return !!p.knowledge_base;
+        if (n === 3) return !!p.behavior;
+        if (n === 4) return !!p.go_live;
         return false;
     }
 
-    function refreshContinue(n) {
-        var btn = root.querySelector('.mxch-wiz-continue[data-mxch-from-step="' + n + '"]');
-        if (!btn) return;
-        btn.disabled = !isStepReady(n);
+    function firstOpenStep() {
+        for (var n = 1; n <= 4; n++) {
+            if (!stepDone(n)) return n;
+        }
+        return FINISH;
     }
 
-    // --- Continue / Back handlers --------------------------------------
-    $$('.mxch-wiz-continue').forEach(function (btn) {
-        btn.addEventListener('click', function () {
-            var n = parseInt(btn.getAttribute('data-mxch-from-step'), 10);
-            if (!isStepReady(n)) return;
-
-            // Steps 1 (chat) and 3 (embedding) — save provider/model/key.
-            if (n === 1 || n === 3) {
-                var which = (n === 1) ? 'chat' : 'embedding';
-                var slot  = state[which];
-                btn.disabled = true;
-                btn.textContent = W.strings.saving;
-                ajax('mxchat_onboarding_save_step', {
-                    which:    which,
-                    provider: slot.provider,
-                    model:    slot.model,
-                    api_key:  slot.keyFresh
-                }, function (err, j) {
-                    btn.textContent = 'Continue';
-                    if (err || !j || !j.success) {
-                        var errBox = whichSel(which, '.mxch-wiz-error');
-                        if (errBox) {
-                            errBox.textContent = (j && j.data && j.data.message) ? j.data.message : W.strings.saveError;
-                            errBox.hidden = false;
-                        }
-                        btn.disabled = false;
-                        return;
-                    }
-                    if (j.data && j.data.progress) state.progress = j.data.progress;
-                    slot.keyFresh = '';
-                    slot.keyKnown = true;
-                    showStep(n + 1);
-                });
-            } else if (n === 2) {
-                // Behavior step — save the textarea value (or empty).
-                btn.disabled = true;
-                btn.textContent = W.strings.saving;
-                ajax('mxchat_onboarding_save_step', {
-                    which: 'behavior',
-                    system_prompt_instructions: state.behavior.value
-                }, function (err, j) {
-                    btn.textContent = 'Continue';
-                    btn.disabled = false;
-                    if (err || !j || !j.success) {
-                        var errBox = whichSel('behavior', '.mxch-wiz-error');
-                        if (errBox) {
-                            errBox.textContent = (j && j.data && j.data.message) ? j.data.message : W.strings.saveError;
-                            errBox.hidden = false;
-                        }
-                        return;
-                    }
-                    if (j.data && j.data.progress) state.progress = j.data.progress;
-                    showStep(3);
-                });
-            } else if (n === 4) {
-                ajax('mxchat_onboarding_mark_step', { step: 'knowledge_base' }, function (err, j) {
-                    if (j && j.data && j.data.progress) state.progress = j.data.progress;
-                    showStep(5);
-                });
-            } else if (n === 5) {
-                ajax('mxchat_onboarding_mark_step', { step: 'actions' }, function (err, j) {
-                    if (j && j.data && j.data.progress) state.progress = j.data.progress;
-                    showStep(6);
-                });
-            }
+    function renderSteps() {
+        var reach = firstOpenStep();
+        qa('[data-ob-goto]').forEach(function (btn) {
+            var n = parseInt(btn.getAttribute('data-ob-goto'), 10);
+            var current = (n === state.step);
+            var done = stepDone(n) && !current;
+            btn.disabled = state.importing || !(n <= reach) || current;
+            btn.classList.toggle('is-done', done);
+            btn.classList.toggle('is-current', current);
+            if (current) btn.setAttribute('aria-current', 'step'); else btn.removeAttribute('aria-current');
         });
-    });
-
-    $$('.mxch-wiz-back').forEach(function (btn) {
-        btn.addEventListener('click', function () {
-            var n = parseInt(btn.getAttribute('data-mxch-from-step'), 10);
-            if (n > 1) showStep(n - 1);
-        });
-    });
-
-    // ====================================================================
-    //                                STEP 4 (KB polling)
-    // ====================================================================
-    function hydrateStep4_kb() {
-        updateKbStatus(state.kbCount);
-        state.kbPollTimer = setInterval(function () {
-            ajax('mxchat_onboarding_kb_status', {}, function (err, j) {
-                if (j && j.success && j.data && typeof j.data.count === 'number') {
-                    state.kbCount = j.data.count;
-                    updateKbStatus(state.kbCount);
-                    refreshContinue(4);
-                }
-            });
-        }, 5000);
     }
 
-    function updateKbStatus(count) {
-        var dot  = $('[data-mxch-kb-dot]');
-        var text = $('[data-mxch-kb-text]');
-        var wrap = $('[data-mxch-kb-status]');
-        if (!dot || !text || !wrap) return;
-        if (count > 0) {
-            wrap.classList.add('mxch-wiz-kb-ok');
-            wrap.classList.remove('mxch-wiz-kb-empty');
-            dot.innerHTML = '<svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>';
-            text.textContent = count === 1
-                ? W.strings.kbFoundOne
-                : W.strings.kbFoundMany.replace('%d', String(count));
-        } else {
-            wrap.classList.remove('mxch-wiz-kb-ok');
-            wrap.classList.add('mxch-wiz-kb-empty');
-            dot.innerHTML = '';
-            text.textContent = W.strings.kbNone;
+    function show(step, opts) {
+        state.step = step;
+        root.setAttribute('data-step', String(step));
+        qa('[data-ob-step]').forEach(function (sec) {
+            sec.hidden = (parseInt(sec.getAttribute('data-ob-step'), 10) !== step);
+        });
+        var pro = q('[data-ob-pro]');
+        if (pro) pro.hidden = (step !== FINISH);
+        renderSteps();
+        if (step === 1) renderProvider();
+        if (step === 2) renderLearn();
+        if (step === 4) renderDisplay();
+        renderSuggestions();
+        if (!opts || !opts.initial) {
+            var title = q('[data-ob-step="' + step + '"] .mxch-ob-title');
+            if (title) title.focus({ preventScroll: true });
+            var top = root.getBoundingClientRect().top;
+            if (top < 0) window.scrollTo({ top: window.pageYOffset + top - 48, behavior: 'smooth' });
         }
     }
 
-    // ====================================================================
-    //                                STEP 5 (actions — optional)
-    // ====================================================================
-    function hydrateStep5_actions() {
-        refreshContinue(5);
-    }
+    qa('[data-ob-goto]').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+            if (!btn.disabled) show(parseInt(btn.getAttribute('data-ob-goto'), 10));
+        });
+    });
+    qa('[data-ob-back]').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+            if (state.step > 1) show(state.step - 1);
+        });
+    });
 
-    // ====================================================================
-    //                                STEP 6 (congrats + auto-graduate)
-    // ====================================================================
-    function hydrateStep6_congrats() {
-        if (state.graduated) return;
-        state.graduated = true;
-        ajax('mxchat_onboarding_auto_graduate', {}, function () {
-            // Menu item disappears on next admin nav.
+    var exitBtn = q('[data-ob-exit]');
+    if (exitBtn) {
+        exitBtn.addEventListener('click', function () {
+            exitBtn.disabled = true;
+            post('mxchat_dismiss_onboarding', {}, W.dismissNonce).then(function () {
+                window.location.href = W.urls.settings;
+            });
         });
     }
 
-    // --- Shortcode copy buttons (Step 6 — plan-23987f) ---
-    $$('.mxch-wiz-shortcode-copy').forEach(function (btn) {
-        btn.addEventListener('click', function (e) {
-            e.preventDefault();
-            var sc = btn.getAttribute('data-mxch-copy-shortcode') || '';
-            if (!sc) return;
-            var label = btn.querySelector('.mxch-wiz-shortcode-copy-text');
-            var origLabel = label ? label.textContent : '';
-            function flashCopied() {
-                btn.classList.add('is-copied');
-                if (label) {
-                    label.textContent = (W.strings && W.strings.shortcodeCopied) || 'Copied!';
+    // ------------------------------------------------------------------
+    // Step 1: connect
+    // ------------------------------------------------------------------
+    var keyInput = q('#mxch-ob-key');
+    var embedKeyInput = q('#mxch-ob-embed-key');
+    var modelSelect = q('#mxch-ob-model');
+    var connectBtn = q('[data-ob-connect]');
+
+    function entry(slug) { return (W.catalog && W.catalog[slug]) || null; }
+
+    function embedNeed() {
+        var e = entry(state.provider);
+        if (!e) return null;
+        if (W.embedLocked) {
+            var locked = W.embedProvider;
+            if (!locked || locked === 'custom' || locked === state.provider) return null;
+            return (entry(locked) && !entry(locked).hasKey) ? { locked: true, provider: locked } : null;
+        }
+        if (e.embeds) return null;
+        if (W.embedProvider && entry(W.embedProvider) && entry(W.embedProvider).hasKey) return null;
+        return { locked: false, provider: '' };
+    }
+
+    function chosenEmbedProvider() {
+        var need = embedNeed();
+        if (need && need.locked) return need.provider;
+        var checked = q('input[name="mxch-ob-embed-provider"]:checked');
+        return checked ? checked.value : '';
+    }
+
+    function renderEmbedKeyRow() {
+        var slug = chosenEmbedProvider();
+        var e = entry(slug);
+        if (!e) return;
+        q('[data-ob-embed-keylabel]').textContent = fmt(S.apiKeyLabel, e.label);
+        var link = q('[data-ob-embed-getkey]');
+        link.hidden = !e.keyUrl;
+        if (e.keyUrl) link.href = e.keyUrl;
+        q('[data-ob-embed-getkey-text]').textContent = fmt(S.getKey, e.label);
+    }
+
+    function renderProvider() {
+        var e = entry(state.provider);
+        if (!e) return;
+
+        // Key row: saved keys show a quiet confirmation instead of the input.
+        var saved = e.hasKey && !state.replaceKey;
+        q('[data-ob-keylabel]').textContent = fmt(S.apiKeyLabel, e.label);
+        q('[data-ob-keysaved]').hidden = !saved;
+        q('[data-ob-keyinput]').hidden = saved;
+        q('[data-ob-keysaved-text]').textContent = fmt(S.keySaved, e.label);
+        var link = q('[data-ob-getkey]');
+        link.hidden = saved || !e.keyUrl;
+        if (e.keyUrl) link.href = e.keyUrl;
+        q('[data-ob-getkey-text]').textContent = fmt(S.getKey, e.label);
+
+        // Model list: the catalog keeps each provider's recommended model first.
+        var ids = Object.keys(e.chatModels || {});
+        var keep = (modelSelect.dataset.obProvider === state.provider) ? modelSelect.value : W.model;
+        modelSelect.innerHTML = '';
+        ids.forEach(function (id, i) {
+            var opt = document.createElement('option');
+            opt.value = id;
+            opt.textContent = (i === 0) ? e.chatModels[id] + ' (' + S.recommended + ')' : e.chatModels[id];
+            modelSelect.appendChild(opt);
+        });
+        modelSelect.value = (keep && e.chatModels[keep]) ? keep : (ids[0] || '');
+        modelSelect.dataset.obProvider = state.provider;
+
+        // Second key, only when this provider cannot read pages itself.
+        var need = embedNeed() || (state.forceEmbed ? { locked: !!W.embedLocked, provider: state.forceEmbed } : null);
+        var block = q('[data-ob-embed]');
+        block.hidden = !need;
+        if (need) {
+            q('[data-ob-embed-choices]').hidden = !!need.locked;
+            q('[data-ob-embed-why]').textContent = need.locked
+                ? fmt(S.needsLockedKey, (entry(need.provider) || {}).label || need.provider)
+                : fmt(S.needsSecondKey, e.label);
+            renderEmbedKeyRow();
+        }
+
+        var text = q('[data-ob-btntext]', connectBtn);
+        if (text && !connectBtn.classList.contains('is-busy')) {
+            text.textContent = (saved && !need) ? S.continue : S.connect;
+        }
+    }
+
+    qa('input[name="mxch-ob-provider"]').forEach(function (radio) {
+        radio.addEventListener('change', function () {
+            if (!radio.checked) return;
+            state.provider = radio.value;
+            state.replaceKey = false;
+            state.forceEmbed = '';
+            keyInput.value = '';
+            setError('key', '');
+            setError('embed_key', '');
+            setError('connect', '');
+            renderProvider();
+        });
+    });
+    qa('input[name="mxch-ob-embed-provider"]').forEach(function (radio) {
+        radio.addEventListener('change', function () {
+            setError('embed_key', '');
+            renderEmbedKeyRow();
+        });
+    });
+
+    var replaceBtn = q('[data-ob-replacekey]');
+    if (replaceBtn) {
+        replaceBtn.addEventListener('click', function () {
+            state.replaceKey = true;
+            renderProvider();
+            keyInput.focus();
+        });
+    }
+
+    qa('[data-ob-reveal]').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+            var input = document.getElementById(btn.getAttribute('data-ob-reveal'));
+            if (!input) return;
+            var reveal = (input.type === 'password');
+            input.type = reveal ? 'text' : 'password';
+            btn.textContent = reveal ? S.hide : S.show;
+            btn.setAttribute('aria-pressed', reveal ? 'true' : 'false');
+        });
+    });
+
+    function connect() {
+        var e = entry(state.provider);
+        if (!e || connectBtn.disabled) return;
+        setError('key', '');
+        setError('embed_key', '');
+        setError('connect', '');
+
+        var keyVisible = !q('[data-ob-keyinput]').hidden;
+        var key = keyVisible ? keyInput.value.trim() : '';
+        if (keyVisible && !key) {
+            setError('key', fmt(S.keyMissing, e.label));
+            keyInput.focus();
+            return;
+        }
+        var embedVisible = !q('[data-ob-embed]').hidden;
+        var embedKey = embedVisible ? embedKeyInput.value.trim() : '';
+        if (embedVisible && !embedKey) {
+            var ee = entry(chosenEmbedProvider());
+            setError('embed_key', fmt(S.keyMissing, ee ? ee.label : ''));
+            embedKeyInput.focus();
+            return;
+        }
+
+        setBusy(connectBtn, true, (key || embedKey) ? S.checking : S.saving);
+        post('mxchat_onboarding_save_step', {
+            which: 'connect',
+            provider: state.provider,
+            model: modelSelect.value,
+            api_key: key,
+            embed_provider: embedVisible ? chosenEmbedProvider() : '',
+            embed_key: embedKey
+        }).then(function (json) {
+            setBusy(connectBtn, false);
+            if (!json || !json.success) {
+                var field = json && json.data && json.data.field;
+                if (field === 'embed_key' || field === 'embed_provider') {
+                    // The server needs a knowledge key the page did not ask for yet.
+                    state.forceEmbed = (json.data.embed_provider || chosenEmbedProvider() || 'openai');
+                    renderProvider();
+                    setError('embed_key', messageOf(json));
+                    embedKeyInput.focus();
+                } else if (field === 'key') {
+                    setError('key', messageOf(json));
+                    keyInput.focus();
+                } else {
+                    setError('connect', messageOf(json));
                 }
-                setTimeout(function () {
-                    btn.classList.remove('is-copied');
-                    if (label) label.textContent = origLabel;
-                }, 1500);
+                return;
             }
-            function fallback() {
-                var ta = document.createElement('textarea');
-                ta.value = sc;
-                ta.style.position = 'fixed';
-                ta.style.left = '-999999px';
-                document.body.appendChild(ta);
-                ta.select();
-                try { document.execCommand('copy'); flashCopied(); } catch (_e) {}
-                document.body.removeChild(ta);
+            var d = json.data || {};
+            e.hasKey = true;
+            if (d.embedProvider && entry(d.embedProvider)) entry(d.embedProvider).hasKey = true;
+            W.embedProvider = d.embedProvider || W.embedProvider;
+            W.model = d.model || modelSelect.value;
+            W.chatReady = true;
+            state.progress = d.progress || state.progress;
+            state.replaceKey = false;
+            state.forceEmbed = '';
+            keyInput.value = '';
+            embedKeyInput.value = '';
+            // The preview chatbot reads its model from this object.
+            if (window.mxchatChat) window.mxchatChat.model = W.model;
+            unlockPreview();
+            show(2);
+        });
+    }
+    if (connectBtn) connectBtn.addEventListener('click', connect);
+    [keyInput, embedKeyInput].forEach(function (input) {
+        if (!input) return;
+        input.addEventListener('keydown', function (ev) {
+            if (ev.key === 'Enter') { ev.preventDefault(); connect(); }
+        });
+    });
+
+    // ------------------------------------------------------------------
+    // Step 2: teach
+    // ------------------------------------------------------------------
+    var learnBtn = q('[data-ob-learn]');
+    var learnContinue = q('[data-ob-learn-continue]');
+    var learnSkip = q('[data-ob-learn-skip]');
+
+    function learnBoxes() { return qa('[data-ob-content] input[type="checkbox"]'); }
+    function selectedBoxes() { return learnBoxes().filter(function (b) { return b.checked && !b.disabled; }); }
+
+    function renderLearn() {
+        if (!learnBtn) return;
+        var n = selectedBoxes().length;
+        var open = learnBoxes().filter(function (b) { return !b.disabled; }).length;
+        var text = q('[data-ob-btntext]', learnBtn);
+        if (!state.importing) {
+            text.textContent = n === 0 ? S.teachNone : fmt(n === 1 ? S.teachOne : S.teachMany, n);
+            learnBtn.disabled = (n === 0);
+        }
+        // Everything offered is already learned: nothing left but to continue.
+        var allLearned = (open === 0 && learnBoxes().length > 0);
+        learnBtn.hidden = allLearned || (!learnContinue.hidden && n === 0);
+        if (allLearned) { learnContinue.hidden = false; learnSkip.hidden = true; }
+        // Coming back to a finished step: the way on is "Continue", not "Skip".
+        if (!state.importing) learnSkip.textContent = state.progress.knowledge_base ? S.continue : S.skip;
+        qa('.mxch-ob-group').forEach(function (group) {
+            var boxes = qa('input[type="checkbox"]', group).filter(function (b) { return !b.disabled; });
+            var toggle = q('[data-ob-toggle-group]', group);
+            if (!toggle) return;
+            toggle.hidden = boxes.length === 0;
+            var all = boxes.length > 0 && boxes.every(function (b) { return b.checked; });
+            toggle.textContent = all ? toggle.getAttribute('data-ob-none') : toggle.getAttribute('data-ob-all');
+            toggle.dataset.obMode = all ? 'none' : 'all';
+        });
+    }
+
+    qa('[data-ob-toggle-group]').forEach(function (toggle) {
+        toggle.addEventListener('click', function () {
+            if (state.importing) return;
+            var on = toggle.dataset.obMode !== 'none';
+            qa('input[type="checkbox"]', toggle.closest('.mxch-ob-group')).forEach(function (b) {
+                if (!b.disabled) b.checked = on;
+            });
+            renderLearn();
+        });
+    });
+    learnBoxes().forEach(function (b) { b.addEventListener('change', renderLearn); });
+
+    function finishLearn(ok, failed, total) {
+        state.importing = false;
+        root.classList.remove('is-importing');
+        learnBoxes().forEach(function (b) { if (!b.closest('.is-learned')) b.disabled = false; });
+        q('[data-ob-progress]').hidden = true;
+        setBusy(learnBtn, false);
+        if (ok > 0) {
+            var done = q('[data-ob-learn-done]');
+            done.textContent = fmt(ok === 1 ? S.learnedOne : S.learnedMany, ok) + (failed ? ' ' + fmt(S.learnSkipped, failed) : '');
+            done.hidden = false;
+            learnContinue.hidden = false;
+            learnSkip.hidden = true;
+            state.progress.knowledge_base = true;
+            post('mxchat_onboarding_mark_step', { step: 'knowledge_base' });
+            learnContinue.focus();
+        } else {
+            setError('learn', S.learnNone);
+        }
+        renderLearn();
+        renderSteps();
+        renderSuggestions();
+    }
+
+    function learn() {
+        var boxes = selectedBoxes();
+        if (!boxes.length || state.importing) return;
+        state.importing = true;
+        root.classList.add('is-importing');
+        setError('learn', '');
+        q('[data-ob-learn-done]').hidden = true;
+        learnBoxes().forEach(function (b) { b.disabled = true; });
+        setBusy(learnBtn, true, fmt(S.learning, 0, boxes.length));
+        renderSteps();
+
+        var bar = q('[data-ob-progress]');
+        var fill = q('[data-ob-progress-fill]');
+        var label = q('[data-ob-progress-text]');
+        bar.hidden = false;
+        fill.style.width = '0%';
+
+        var ok = 0, failed = 0, i = 0;
+        function next() {
+            if (i >= boxes.length) { finishLearn(ok, failed, boxes.length); return; }
+            var box = boxes[i];
+            var row = box.closest('[data-ob-row]');
+            var rowState = q('[data-ob-rowstate]', row);
+            row.classList.add('is-reading');
+            label.textContent = fmt(S.learning, i + 1, boxes.length) + ': ' + box.getAttribute('data-ob-title');
+            q('[data-ob-btntext]', learnBtn).textContent = fmt(S.learning, i + 1, boxes.length);
+            post('mxchat_process_selected_content', { post_ids: [box.value], bot_id: 'default' }, W.importNonce).then(function (json) {
+                row.classList.remove('is-reading');
+                var skipped = !json || !json.success || (json.data && json.data.skipped);
+                if (skipped) {
+                    failed++;
+                    row.classList.add('is-skipped');
+                    var why = (json && json.data && (json.data.reason || json.data.message)) || (json && typeof json.data === 'string' ? json.data : '');
+                    rowState.textContent = S.rowSkipped;
+                    if (why) rowState.title = why;
+                } else {
+                    ok++;
+                    row.classList.remove('is-skipped');
+                    row.classList.add('is-learned');
+                    rowState.textContent = S.rowLearned;
+                    rowState.removeAttribute('title');
+                    box.checked = false;
+                    state.learnedTitles.push(box.getAttribute('data-ob-title'));
+                }
+                i++;
+                fill.style.width = Math.round((i / boxes.length) * 100) + '%';
+                next();
+            });
+        }
+        next();
+    }
+    if (learnBtn) learnBtn.addEventListener('click', learn);
+    if (learnContinue) learnContinue.addEventListener('click', function () { show(3); });
+    if (learnSkip) {
+        learnSkip.addEventListener('click', function () {
+            if (state.importing) return;
+            state.progress.knowledge_base = true;
+            post('mxchat_onboarding_mark_step', { step: 'knowledge_base' });
+            show(3);
+        });
+    }
+
+    // ------------------------------------------------------------------
+    // Step 3: personality
+    // ------------------------------------------------------------------
+    var introInput = q('#mxch-ob-intro');
+    var instructions = q('#mxch-ob-instructions');
+    var behaviorBtn = q('[data-ob-behavior]');
+    var introTouched = false;
+
+    function previewIntro() {
+        var bubble = document.querySelector('[data-ob-chat] .mxchat-intro-message > div');
+        if (bubble && introInput && introInput.value.trim()) bubble.textContent = introInput.value.trim();
+    }
+    if (introInput) {
+        introInput.addEventListener('input', function () { introTouched = true; previewIntro(); });
+    }
+
+    qa('input[name="mxch-ob-role"]').forEach(function (radio) {
+        radio.addEventListener('change', function () {
+            if (!radio.checked) return;
+            if (radio.value === 'custom') {
+                instructions.focus();
+                instructions.select();
+            } else if (W.presets && W.presets[radio.value]) {
+                instructions.value = W.presets[radio.value];
+            }
+        });
+    });
+    if (instructions) {
+        instructions.addEventListener('input', function () {
+            var checked = q('input[name="mxch-ob-role"]:checked');
+            if (checked && checked.value !== 'custom' && W.presets[checked.value] !== instructions.value) {
+                var custom = q('input[name="mxch-ob-role"][value="custom"]');
+                if (custom) custom.checked = true;
+            }
+        });
+    }
+
+    if (behaviorBtn) {
+        behaviorBtn.addEventListener('click', function () {
+            setError('behavior', '');
+            setBusy(behaviorBtn, true, S.saving);
+            post('mxchat_onboarding_save_step', {
+                which: 'behavior',
+                system_prompt_instructions: instructions.value,
+                intro_message: introInput.value
+            }).then(function (json) {
+                setBusy(behaviorBtn, false);
+                if (!json || !json.success) { setError('behavior', messageOf(json)); return; }
+                state.progress = (json.data && json.data.progress) || state.progress;
+                previewIntro();
+                show(4);
+            });
+        });
+    }
+
+    // ------------------------------------------------------------------
+    // Step 4: go live
+    // ------------------------------------------------------------------
+    var goLiveBtn = q('[data-ob-golive]');
+
+    function displayChoice() {
+        var checked = q('input[name="mxch-ob-display"]:checked');
+        return checked ? checked.value : 'everywhere';
+    }
+    function renderDisplay() {
+        var manual = (displayChoice() === 'manual');
+        q('[data-ob-shortcodes]').hidden = !manual;
+        var text = q('[data-ob-btntext]', goLiveBtn);
+        if (text && !goLiveBtn.classList.contains('is-busy')) text.textContent = manual ? S.finish : S.goLive;
+    }
+    qa('input[name="mxch-ob-display"]').forEach(function (radio) { radio.addEventListener('change', renderDisplay); });
+
+    qa('[data-ob-copy]').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+            var code = btn.getAttribute('data-ob-copy');
+            var label = q('[data-ob-copytext]', btn);
+            function done() {
+                label.textContent = S.copied;
+                setTimeout(function () { label.textContent = S.copy; }, 1600);
             }
             if (navigator.clipboard && navigator.clipboard.writeText) {
-                navigator.clipboard.writeText(sc).then(flashCopied, fallback);
+                navigator.clipboard.writeText(code).then(done, function () {});
             } else {
-                fallback();
+                var ta = document.createElement('textarea');
+                ta.value = code;
+                ta.setAttribute('readonly', '');
+                ta.style.position = 'fixed';
+                ta.style.opacity = '0';
+                document.body.appendChild(ta);
+                ta.select();
+                try { document.execCommand('copy'); done(); } catch (err) {}
+                document.body.removeChild(ta);
             }
         });
     });
 
-    // --- Dismiss button (preserved from f7c7d4) ---
-    var dismissBtn = root.querySelector('.mxch-onboarding-dismiss');
-    // Note: dismissBtn is rendered at PAGE level (outside the wizard card), so
-    // `root.querySelector` (scoped to the wizard) will not find it. Fall back
-    // to document-level so the existing behavior is preserved.
-    if (!dismissBtn) dismissBtn = document.querySelector('.mxch-onboarding-dismiss');
-    if (dismissBtn) {
-        dismissBtn.addEventListener('click', function (e) {
-            e.preventDefault();
-            if (!window.confirm('Hide MxChat Onboarding from the menu? You can bring it back from Settings → Display.')) return;
-            var nonce = dismissBtn.getAttribute('data-mxch-dismiss-nonce');
-            if (!nonce) return;
-            var body = new URLSearchParams();
-            body.append('action', 'mxchat_dismiss_onboarding');
-            body.append('nonce', nonce);
-            fetch(W.ajaxUrl, {
-                method: 'POST',
-                credentials: 'same-origin',
-                headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
-                body: body.toString()
-            }).then(function () { window.location.reload(); })
-              .catch(function () { window.location.reload(); });
+    if (goLiveBtn) {
+        goLiveBtn.addEventListener('click', function () {
+            var showOnSite = (displayChoice() === 'everywhere');
+            setError('golive', '');
+            setBusy(goLiveBtn, true, S.saving);
+            post('mxchat_onboarding_save_step', { which: 'golive', show: showOnSite ? '1' : '0' }).then(function (json) {
+                setBusy(goLiveBtn, false);
+                if (!json || !json.success) { setError('golive', messageOf(json)); return; }
+                state.progress = (json.data && json.data.progress) || state.progress;
+                q('[data-ob-finish-title]').textContent = showOnSite ? S.liveTitle : S.readyTitle;
+                q('[data-ob-finish-lede]').textContent = showOnSite ? S.liveLede : S.readyLede;
+                show(FINISH);
+            });
         });
     }
 
-    // --- Initial render -------------------------------------------------
-    showStep(state.current);
+    // ------------------------------------------------------------------
+    // Live preview
+    // ------------------------------------------------------------------
+    var preview = q('[data-ob-preview]');
+
+    function unlockPreview() {
+        if (!preview) return;
+        preview.setAttribute('data-state', 'live');
+        var chat = q('[data-ob-chat]');
+        if (chat) chat.removeAttribute('inert');
+        q('[data-ob-preview-title]').textContent = S.previewLive;
+    }
+
+    function ask(question) {
+        var input = document.querySelector('[data-ob-chat] textarea.chat-input, [data-ob-chat] .chat-input');
+        var send = document.querySelector('[data-ob-chat] .send-button');
+        if (!input || !send) return;
+        input.value = question;
+        input.dispatchEvent(new Event('input', { bubbles: true }));
+        send.click();
+    }
+
+    function renderSuggestions() {
+        var wrap = q('[data-ob-suggest]');
+        var chips = q('[data-ob-suggest-chips]');
+        if (!wrap || !chips) return;
+        var live = preview && preview.getAttribute('data-state') === 'live';
+        if (!live) { wrap.hidden = true; return; }
+        var questions = state.learnedTitles.slice(0, 2).map(function (t) { return fmt(S.askAbout, t); });
+        questions.push(S.askGeneric1);
+        if (questions.length < 3) questions.push(S.askGeneric2);
+        chips.innerHTML = '';
+        questions.forEach(function (text) {
+            var b = document.createElement('button');
+            b.type = 'button';
+            b.className = 'mxch-ob-chip';
+            b.textContent = text;
+            b.addEventListener('click', function () { ask(text); });
+            chips.appendChild(b);
+        });
+        wrap.hidden = false;
+    }
+
+    // ------------------------------------------------------------------
+    // Start
+    // ------------------------------------------------------------------
+    qa('[data-ob-toggle-group]').forEach(function (toggle) {
+        toggle.setAttribute('data-ob-all', S.selectAll);
+        toggle.setAttribute('data-ob-none', S.selectNone);
+    });
+    if (introInput && !W.progress.behavior) previewIntro();
+    state.learnedTitles = qa('.mxch-ob-row.is-learned input[type="checkbox"]').slice(0, 2).map(function (b) { return b.getAttribute('data-ob-title'); });
+    show(state.step, { initial: true });
 })();

@@ -1031,9 +1031,9 @@
             var badge = '';
             if (addonChecks[key] && c.status !== 'pass' && !mxchatContent.hasAdvancedContent) {
                 if (mxchatContent.isActivated) {
-                    badge = ' <a href="https://mxchat.ai/advanced-content-editor/" target="_blank" class="mxch-seod-addon-badge">ADD-ON</a>';
+                    badge = ' <a href="' + mxchatContent.downloadsUrl + '" target="_blank" rel="noopener" class="mxch-seod-addon-badge">ADD-ON</a>';
                 } else {
-                    badge = ' <a href="https://mxchat.ai/" target="_blank" class="mxch-seod-addon-badge mxch-seod-pro-badge">PRO</a>';
+                    badge = ' <a href="' + mxchatContent.proUrl + '" target="_blank" rel="noopener" class="mxch-seod-addon-badge mxch-seod-pro-badge">PRO</a>';
                 }
             }
 
@@ -1978,9 +1978,9 @@
             var badge = '';
             if (addonChecks[key] && c.status !== 'pass' && !mxchatContent.hasAdvancedContent) {
                 if (mxchatContent.isActivated) {
-                    badge = ' <a href="https://mxchat.ai/advanced-content-editor/" target="_blank" class="mxch-seod-addon-badge">ADD-ON</a>';
+                    badge = ' <a href="' + mxchatContent.downloadsUrl + '" target="_blank" rel="noopener" class="mxch-seod-addon-badge">ADD-ON</a>';
                 } else {
-                    badge = ' <a href="https://mxchat.ai/" target="_blank" class="mxch-seod-addon-badge mxch-seod-pro-badge">PRO</a>';
+                    badge = ' <a href="' + mxchatContent.proUrl + '" target="_blank" rel="noopener" class="mxch-seod-addon-badge mxch-seod-pro-badge">PRO</a>';
                 }
             }
 
@@ -2021,6 +2021,7 @@
             var badgeLabel = mxchatContent.isActivated ? 'ADD-ON' : 'PRO';
             var badgeClass = mxchatContent.isActivated ? '' : ' mxch-seod-pro-badge';
             var upgradeText = mxchatContent.isActivated ? 'Install Add-on' : 'Upgrade to Pro';
+            var gscUrl = mxchatContent.isActivated ? mxchatContent.downloadsUrl : mxchatContent.proUrl;
             var gscHtml =
                 '<div class="mxch-gsc-placeholder">' +
                     '<h4 class="mxch-gsc-placeholder-title">' +
@@ -2045,8 +2046,8 @@
                     '</div>' +
                     '<div class="mxch-gsc-placeholder-overlay">' +
                         '<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>' +
-                        '<a href="https://mxchat.ai/" target="_blank" class="mxch-seod-addon-badge' + badgeClass + '">' + badgeLabel + '</a>' +
-                        '<a href="https://mxchat.ai/" target="_blank" class="mxch-cg-pro-upgrade-link">' + upgradeText + '</a>' +
+                        '<a href="' + gscUrl + '" target="_blank" rel="noopener" class="mxch-seod-addon-badge' + badgeClass + '">' + badgeLabel + '</a>' +
+                        '<a href="' + gscUrl + '" target="_blank" rel="noopener" class="mxch-cg-pro-upgrade-link">' + upgradeText + '</a>' +
                     '</div>' +
                 '</div>';
             $detail.append(gscHtml);

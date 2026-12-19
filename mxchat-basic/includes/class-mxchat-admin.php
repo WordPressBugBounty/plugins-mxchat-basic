@@ -128,6 +128,7 @@ class MxChat_Admin {
         add_filter('woocommerce_prevent_admin_access', array($this, 'mxchat_let_transcripts_readers_into_admin'));
         add_action('wp_ajax_dismiss_live_agent_notice', array($this, 'dismiss_live_agent_notice'));
         add_action('wp_ajax_dismiss_theme_migration_notice', array($this, 'dismiss_theme_migration_notice'));
+        add_action('wp_ajax_mxchat_dismiss_pro_banner', array($this, 'mxchat_dismiss_pro_banner'));
         // The transcript clean-up event is hooked in mxchat-basic.php for every request
         // type: WP-Cron runs it outside wp-admin, where this class is not loaded (3.2.32).
         // Self-heal: the cleanup event is otherwise only scheduled at activation or
@@ -1156,7 +1157,7 @@ public function dismiss_live_agent_notice() {
     //error_log('POST data: ' . print_r($_POST, true));
 
     // Verify nonce
-    if (!wp_verify_nonce($_POST['nonce'], 'dismiss_live_agent_notice')) {
+    if (!wp_verify_nonce(isset($_POST['nonce']) ? sanitize_text_field(wp_unslash($_POST['nonce'])) : '', 'dismiss_live_agent_notice')) {
         //error_log('Nonce verification failed');
         wp_die('Security check failed');
     }
@@ -1215,13 +1216,25 @@ public function show_theme_migration_banner() {
  */
 public function dismiss_theme_migration_notice() {
     // Verify nonce
-    if (!wp_verify_nonce($_POST['nonce'], 'dismiss_theme_migration_notice')) {
+    if (!wp_verify_nonce(isset($_POST['nonce']) ? sanitize_text_field(wp_unslash($_POST['nonce'])) : '', 'dismiss_theme_migration_notice')) {
         wp_die('Security check failed');
     }
 
     // Remove the notice flag
     delete_option('mxchat_show_theme_migration_notice');
 
+    wp_send_json_success();
+}
+
+/**
+ * Hide the Settings upgrade banner for this user (the sidebar upgrade link stays).
+ */
+public function mxchat_dismiss_pro_banner() {
+    check_ajax_referer('mxchat_dismiss_pro_banner', 'nonce');
+    if (!current_user_can('manage_options')) {
+        wp_send_json_error(null, 403);
+    }
+    update_user_meta(get_current_user_id(), 'mxchat_pro_banner_dismissed', time());
     wp_send_json_success();
 }
 
@@ -10636,8 +10649,12 @@ private function enqueue_page_specific_assets($current_page, $plugin_url, $versi
                     'saving' => __('Saving...', 'mxchat'),
                     'saved' => __('Saved successfully!', 'mxchat'),
                     'error' => __('An error occurred. Please try again.', 'mxchat'),
-                    'proRequired' => __('This feature requires MxChat Pro.', 'mxchat'),
-                    'addonRequired' => __('This feature requires an add-on.', 'mxchat')
+                    'proRequired' => __('This action comes with MxChat Pro.', 'mxchat'),
+                    'addonRequired' => __('This action needs its add-on installed and active.', 'mxchat'),
+                    'getPro' => __('Get MxChat Pro', 'mxchat'),
+                    'getAddon' => __('Download it from your account', 'mxchat'),
+                    'proUrl' => MxChat_Utils::pro_url('actions-card'),
+                    'downloadsUrl' => MxChat_Utils::downloads_url()
                 )
             ));
             break;
@@ -10673,23 +10690,12 @@ private function enqueue_page_specific_assets($current_page, $plugin_url, $versi
 
         case 'mxchat-max':
         case 'mxchat-onboarding':
-            // Onboarding page — uses the shared admin shell PLUS the wizard
-            // overlay (plan-905439). admin-onboarding-wizard.css scopes the
-            // WP-chrome surgery to body.mxchat-onboarding-focused so it only
-            // applies on THIS page. The body class is added below via the
-            // admin_body_class filter.
+            // Setup wizard: the shared admin tokens, the wizard's own styles and
+            // script, and the real chatbot for the live preview beside the steps.
             wp_enqueue_style('mxchat-admin-sidebar-css', $plugin_url . 'css/admin-sidebar.css', array(), $version);
-            wp_enqueue_script('mxchat-admin-sidebar-js', $plugin_url . 'js/admin-sidebar.js', array(), $version, true);
-            wp_localize_script('mxchat-admin-sidebar-js', 'MxChatAdminSidebarI18n', array(
-                'copied' => __('Copied', 'mxchat'),
-            ));
-            // admin-style.css provides the .mxchat-instructions-modal-* classes
-            // the new Behavior step's "View Sample Instructions" modal needs.
-            // Enqueued AFTER admin-sidebar.css but BEFORE the wizard overlay
-            // so the wizard's own rules win where they collide. plan-a2e4d6.
-            wp_enqueue_style('mxchat-admin-style-css', $plugin_url . 'css/admin-style.css', array('mxchat-admin-sidebar-css'), $version);
-            wp_enqueue_style('mxchat-admin-onboarding-wizard-css', $plugin_url . 'css/admin-onboarding-wizard.css', array('mxchat-admin-sidebar-css', 'mxchat-admin-style-css'), $version);
-            wp_enqueue_script('mxchat-admin-onboarding-wizard-js', $plugin_url . 'js/admin-onboarding-wizard.js', array(), $version, true);
+            $this->mxchat_enqueue_preview_chatbot_assets($plugin_url, $version, false);
+            wp_enqueue_style('mxchat-admin-onboarding-wizard-css', $plugin_url . 'css/admin-onboarding-wizard.css', array('mxchat-admin-sidebar-css', 'mxchat-admin-testing-css'), $version);
+            wp_enqueue_script('mxchat-admin-onboarding-wizard-js', $plugin_url . 'js/admin-onboarding-wizard.js', array('mxchat-chat-js'), $version, true);
             break;
        default:
             // Settings page: load the shared shell JS for #hash deep-linking
@@ -10719,76 +10725,91 @@ private function enqueue_page_specific_assets($current_page, $plugin_url, $versi
                 'settings_nonce' => wp_create_nonce('mxchat_save_setting_nonce')
             ]);
 
-            // Testing Tab: Load chatbot assets for the embedded testing chatbot
-            wp_enqueue_style('mxchat-chat-css', $plugin_url . 'css/chat-style.css', array(), $version);
-            wp_enqueue_style('mxchat-admin-testing-css', $plugin_url . 'css/admin-testing-tab.css', array('mxchat-admin-sidebar-css', 'mxchat-chat-css'), $version);
-
-            wp_enqueue_script('mxchat-chat-js', $plugin_url . 'js/chat-script.js', array('jquery'), $version, true);
-            wp_enqueue_script('mxchat-admin-testing-js', $plugin_url . 'js/admin-testing-tab.js', array('jquery', 'mxchat-chat-js'), $version, true);
-
-            // Allow add-ons to enqueue their public CSS/JS for the testing chatbot
-            do_action('mxchat_enqueue_testing_tab_assets');
-
-            // Localize mxchatChat for the chatbot JS (same settings as frontend)
-            $options = get_option('mxchat_options', array());
-            $prompts_options = get_option('mxchat_prompts_options', array());
-            $theme_options = get_option('mxchat_theme_options', array());
-            $ai_theme_active = !empty($theme_options['active_ai_theme_css']);
-            $has_bot_theme_assignments = !empty($theme_options['bot_theme_assignments']);
-            $skip_inline_colors = $ai_theme_active || $has_bot_theme_assignments;
-
-            wp_localize_script('mxchat-chat-js', 'mxchatChat', array(
-                'ajax_url' => admin_url('admin-ajax.php'),
-                'nonce' => wp_create_nonce('mxchat_chat_nonce'),
-                'model' => isset($options['model']) ? $options['model'] : 'gpt-5.6-sol',
-                'enable_streaming_toggle' => isset($options['enable_streaming_toggle']) ? $options['enable_streaming_toggle'] : 'on',
-                'contextual_awareness_toggle' => isset($options['contextual_awareness_toggle']) ? $options['contextual_awareness_toggle'] : 'off',
-                'link_target_toggle' => $options['link_target_toggle'] ?? 'off',
-                'rate_limit_message' => $options['rate_limit_message'] ?? 'Rate limit exceeded. Please try again later.',
-                'complianz_toggle' => isset($options['complianz_toggle']) && $options['complianz_toggle'] === 'on',
-                'user_message_bg_color' => $options['user_message_bg_color'] ?? '#fff',
-                'user_message_font_color' => $options['user_message_font_color'] ?? '#212121',
-                'bot_message_bg_color' => $options['bot_message_bg_color'] ?? '#212121',
-                'bot_message_font_color' => $options['bot_message_font_color'] ?? '#fff',
-                'top_bar_bg_color' => $options['top_bar_bg_color'] ?? '#212121',
-                'send_button_font_color' => $options['send_button_font_color'] ?? '#212121',
-                'close_button_color' => $options['close_button_color'] ?? '#fff',
-                'chatbot_background_color' => $options['chatbot_background_color'] ?? '#212121',
-                'chatbot_bg_color' => $options['chatbot_bg_color'] ?? '#fff',
-                'icon_color' => $options['icon_color'] ?? '#fff',
-                'chat_input_font_color' => $options['chat_input_font_color'] ?? '#212121',
-                'chat_persistence_toggle' => 'off', // Always off for testing chatbot
-                'appendWidgetToBody' => 'off',
-                'live_agent_message_bg_color' => $options['live_agent_message_bg_color'] ?? '#ffffff',
-                'live_agent_message_font_color' => $options['live_agent_message_font_color'] ?? '#333333',
-                'chat_toolbar_toggle' => $options['chat_toolbar_toggle'] ?? 'off',
-                'mode_indicator_bg_color' => $options['mode_indicator_bg_color'] ?? '#767676',
-                'mode_indicator_font_color' => $options['mode_indicator_font_color'] ?? '#ffffff',
-                'toolbar_icon_color' => $options['toolbar_icon_color'] ?? '#212121',
-                'use_pinecone' => $prompts_options['mxchat_use_pinecone'] ?? '0',
-                'email_collection_enabled' => 'off', // No email collection in testing
-                'initial_email_state' => null,
-                'skip_email_check' => true,
-                'pinecone_enabled' => isset($prompts_options['mxchat_use_pinecone']) && $prompts_options['mxchat_use_pinecone'] === '1',
-                'skip_inline_colors' => $skip_inline_colors,
-                'bot_theme_assignments' => $theme_options['bot_theme_assignments'] ?? array()
-            ));
-
-            // Localize testing tab script data
-            wp_localize_script('mxchat-admin-testing-js', 'mxchatAdminTestData', array(
-                'ajaxUrl' => admin_url('admin-ajax.php'),
-                'nonce' => wp_create_nonce('mxchat_test_nonce'),
-                'isAdmin' => true,
-                'testingEnabled' => true
-            ));
-
-            // Add testing enabled flag for the chatbot to return debug data
-            add_action('admin_footer', function() {
-                echo '<script>window.mxchatTestingEnabled = true;</script>';
-            });
+            $this->mxchat_enqueue_preview_chatbot_assets($plugin_url, $version, true);
 
             break;
     }
+}
+/**
+ * Load the real chatbot (styles, script and its settings) on an admin page,
+ * for the Settings Testing tab and the setup wizard's live preview.
+ *
+ * @param bool $with_test_panel Also load the Testing tab's debug panel script.
+ */
+private function mxchat_enqueue_preview_chatbot_assets($plugin_url, $version, $with_test_panel = true) {
+    // Testing Tab: Load chatbot assets for the embedded testing chatbot
+    wp_enqueue_style('mxchat-chat-css', $plugin_url . 'css/chat-style.css', array(), $version);
+    wp_enqueue_style('mxchat-admin-testing-css', $plugin_url . 'css/admin-testing-tab.css', array('mxchat-admin-sidebar-css', 'mxchat-chat-css'), $version);
+
+    wp_enqueue_script('mxchat-chat-js', $plugin_url . 'js/chat-script.js', array('jquery'), $version, true);
+    if ($with_test_panel) {
+        wp_enqueue_script('mxchat-admin-testing-js', $plugin_url . 'js/admin-testing-tab.js', array('jquery', 'mxchat-chat-js'), $version, true);
+    }
+
+    // Allow add-ons to enqueue their public CSS/JS for the testing chatbot
+    do_action('mxchat_enqueue_testing_tab_assets');
+
+    // Localize mxchatChat for the chatbot JS (same settings as frontend)
+    $options = get_option('mxchat_options', array());
+    $prompts_options = get_option('mxchat_prompts_options', array());
+    $theme_options = get_option('mxchat_theme_options', array());
+    $ai_theme_active = !empty($theme_options['active_ai_theme_css']);
+    $has_bot_theme_assignments = !empty($theme_options['bot_theme_assignments']);
+    $skip_inline_colors = $ai_theme_active || $has_bot_theme_assignments;
+
+    wp_localize_script('mxchat-chat-js', 'mxchatChat', array(
+        'ajax_url' => admin_url('admin-ajax.php'),
+        'nonce' => wp_create_nonce('mxchat_chat_nonce'),
+        'model' => isset($options['model']) ? $options['model'] : 'gpt-5.6-sol',
+        'enable_streaming_toggle' => isset($options['enable_streaming_toggle']) ? $options['enable_streaming_toggle'] : 'on',
+        'contextual_awareness_toggle' => isset($options['contextual_awareness_toggle']) ? $options['contextual_awareness_toggle'] : 'off',
+        'link_target_toggle' => $options['link_target_toggle'] ?? 'off',
+        'rate_limit_message' => $options['rate_limit_message'] ?? 'Rate limit exceeded. Please try again later.',
+        'complianz_toggle' => isset($options['complianz_toggle']) && $options['complianz_toggle'] === 'on',
+        'user_message_bg_color' => $options['user_message_bg_color'] ?? '#fff',
+        'user_message_font_color' => $options['user_message_font_color'] ?? '#212121',
+        'bot_message_bg_color' => $options['bot_message_bg_color'] ?? '#212121',
+        'bot_message_font_color' => $options['bot_message_font_color'] ?? '#fff',
+        'top_bar_bg_color' => $options['top_bar_bg_color'] ?? '#212121',
+        'send_button_font_color' => $options['send_button_font_color'] ?? '#212121',
+        'close_button_color' => $options['close_button_color'] ?? '#fff',
+        'chatbot_background_color' => $options['chatbot_background_color'] ?? '#212121',
+        'chatbot_bg_color' => $options['chatbot_bg_color'] ?? '#fff',
+        'icon_color' => $options['icon_color'] ?? '#fff',
+        'chat_input_font_color' => $options['chat_input_font_color'] ?? '#212121',
+        'chat_persistence_toggle' => 'off', // Always off for testing chatbot
+        'appendWidgetToBody' => 'off',
+        'live_agent_message_bg_color' => $options['live_agent_message_bg_color'] ?? '#ffffff',
+        'live_agent_message_font_color' => $options['live_agent_message_font_color'] ?? '#333333',
+        'chat_toolbar_toggle' => $options['chat_toolbar_toggle'] ?? 'off',
+        'mode_indicator_bg_color' => $options['mode_indicator_bg_color'] ?? '#767676',
+        'mode_indicator_font_color' => $options['mode_indicator_font_color'] ?? '#ffffff',
+        'toolbar_icon_color' => $options['toolbar_icon_color'] ?? '#212121',
+        'use_pinecone' => $prompts_options['mxchat_use_pinecone'] ?? '0',
+        'email_collection_enabled' => 'off', // No email collection in testing
+        'initial_email_state' => null,
+        'skip_email_check' => true,
+        'pinecone_enabled' => isset($prompts_options['mxchat_use_pinecone']) && $prompts_options['mxchat_use_pinecone'] === '1',
+        'skip_inline_colors' => $skip_inline_colors,
+        'bot_theme_assignments' => $theme_options['bot_theme_assignments'] ?? array()
+    ));
+
+    if (!$with_test_panel) {
+        return;
+    }
+
+    // Localize testing tab script data
+    wp_localize_script('mxchat-admin-testing-js', 'mxchatAdminTestData', array(
+        'ajaxUrl' => admin_url('admin-ajax.php'),
+        'nonce' => wp_create_nonce('mxchat_test_nonce'),
+        'isAdmin' => true,
+        'testingEnabled' => true
+    ));
+
+    // Add testing enabled flag for the chatbot to return debug data
+    add_action('admin_footer', function() {
+        echo '<script>window.mxchatTestingEnabled = true;</script>';
+    });
 }
 /**
  * The base mxchatAdmin payload shared by every MxChat admin page.
@@ -10923,6 +10944,8 @@ private function localize_page_specific_scripts($current_page) {
                 'settingNonce' => wp_create_nonce('mxchat_save_setting_nonce'),
                 'previewUrl'   => home_url('/?p='),
                 'isActivated'  => $this->is_activated(),
+                'proUrl'       => MxChat_Utils::pro_url('content-seo'),
+                'downloadsUrl' => MxChat_Utils::downloads_url(),
                 'hasAdvancedContent' => apply_filters('mxchat_content_pro_feature', false, 'seo_readability'),
                 'hasGSC'             => apply_filters('mxchat_content_pro_feature', false, 'gsc_integration'),
                 // Whether Search Console is actually LINKED — distinct from hasGSC

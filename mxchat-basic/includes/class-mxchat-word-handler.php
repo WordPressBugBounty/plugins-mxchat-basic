@@ -112,8 +112,16 @@ class MXChat_Word_Handler {
         MxChat_Chat_Documents::note_new_document($session_id, $word_path);
         set_transient('mxchat_include_word_in_context_' . $session_id, true, HOUR_IN_SECONDS);
         
-        $success_message = $this->options['pdf_intent_success_text'] ?? 
-            __("I've processed the document. What questions do you have about it?", 'mxchat');
+        // The saved reply is the PDF one. Unless the owner rewrote it, a Word
+        // upload gets its own wording instead of "I've processed the PDF".
+        $saved_reply = isset($this->options['pdf_intent_success_text']) ? trim((string) $this->options['pdf_intent_success_text']) : '';
+        $pdf_stock = array(
+            "I've processed the PDF. What questions do you have about it?",
+            __("I've processed the PDF. What questions do you have about it?", 'mxchat'),
+        );
+        $success_message = ($saved_reply === '' || in_array($saved_reply, $pdf_stock, true))
+            ? __("I've processed the document. What questions do you have about it?", 'mxchat')
+            : $saved_reply;
         
         $user_message = is_callable($record)
             ? (string) call_user_func($record, $session_id, 'uploaded', $original_filename, $success_message)

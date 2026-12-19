@@ -144,6 +144,17 @@ function dismissLiveAgentNotice() {
     }
 }
 
+// Settings upgrade banner: dismissed per user.
+jQuery(document).on('click', '.mxch-pro-banner-close', function (e) {
+    e.preventDefault();
+    var $btn = jQuery(this);
+    var $banner = $btn.closest('.mxch-pro-banner');
+    $banner.fadeOut(200);
+    if (typeof ajaxurl !== 'undefined') {
+        jQuery.post(ajaxurl, { action: 'mxchat_dismiss_pro_banner', nonce: $btn.data('nonce') });
+    }
+});
+
 // Theme Migration Notice Dismissal Function
 function dismissThemeMigrationNotice() {
     if (typeof jQuery !== 'undefined' && typeof mxchatThemeMigration !== 'undefined') {

@@ -5,7 +5,7 @@ Tags: ai chatbot, chatgpt, woocommerce, customer support, content generation
 Requires at least: 5.3
 Tested up to: 7.2
 Requires PHP: 7.4
-Stable tag: 3.2.32
+Stable tag: 3.2.33
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -302,6 +302,22 @@ Instant alerts for the MxChat mobile app use MxChat's notification service, host
 
 == Changelog ==
 
+= 3.2.33 - December 18, 2026 =
+* New: A rebuilt setup wizard with four short steps and a live preview of your real chatbot beside them. Connect your AI, choose the pages it should read, set its greeting and role, then put it on your site.
+* New: The wizard checks your API key with the provider before saving it, picks the recommended model, and sets up the knowledge base on its own. Claude, xAI and DeepSeek users are asked for the one extra key the knowledge base needs.
+* New: Teach the chatbot your pages, products and latest posts from inside the wizard, then ask it questions in the preview before it goes live.
+* New: After you activate MxChat from the Plugins screen, setup opens once. Set up and Settings links are also added under MxChat on the Plugins screen.
+* Improved: Security hardening for knowledge base entries with a role restriction. We recommend updating if you use role restrictions.
+* Fixed: Text after a less-than sign (for example "less than 5 GPM" written with the sign right before the number) is no longer dropped when products, pages, custom fields, PDFs and web pages are added to the knowledge base. Re-import or re-save affected items once to bring the missing text in.
+* Fixed: WooCommerce product attributes, such as Color or Size, are now added to the knowledge base, so the chatbot can answer questions about them. Attributes hidden from the product page stay out. Re-import your products once after updating.
+* Fixed: Pro actions on the Actions page now explain what they need, with a link, instead of a plain browser alert. Licence holders who still need to install an add-on are sent to their downloads.
+* Fixed: On the Testing tab, Last Query Analysis now fills in when AI Tools and streaming are both on.
+* Fixed: After a visitor uploads a Word document in the chat, the reply no longer says it processed a PDF. If you wrote your own reply text, it is used as before.
+* Fixed: Import status on the Knowledge page now says 1 failure instead of 1 failures.
+* Improved: The chatbot only appears on your site when you choose Go live in the last step. You can also choose to place it yourself with a shortcode.
+* Improved: Upgrade links open the MxChat Pro page directly. The Pro banner has a cleaner look, fits phones, and can be dismissed on the Settings page.
+* Improved: Page imports no longer rely on a text conversion that PHP 8.2 and newer mark as outdated.
+
 = 3.2.32 - December 14, 2026 =
 * Fixed: Auto-Delete Old Transcripts now deletes old chats on schedule. Before, the daily clean-up only ran when an admin page happened to be open at that moment, so on most sites nothing was ever deleted.
 * Fixed: Pages built with Bricks show their real word count and preview in the Knowledge import list, also on hosts where the site cannot load its own pages.
@@ -447,6 +463,9 @@ Instant alerts for the MxChat mobile app use MxChat's notification service, host
 Older releases are archived in the plugin's full version history on WordPress.org.
 
 == Upgrade Notice ==
+
+= 3.2.33 =
+Fixes knowledge base text that was cut off after a less-than sign, adds WooCommerce product attributes to the knowledge base, and brings a rebuilt setup wizard with a live preview of your chatbot. Re-import affected products or pages once after updating. Also includes security hardening, recommended for sites that use role restrictions.
 
 = 3.2.32 =
 Fixes Auto-Delete Old Transcripts, word counts for Bricks pages and long answers cut off by the host, and adds GPT-6.3 Astra and Nano Banana 3.

@@ -1019,6 +1019,30 @@
     opacity: 0.7;
 }
 
+/* A locked card says why, with a link (replaces a plain browser alert). */
+.mxch-type-card.mxch-type-pro:has(.mxch-type-card-note),
+.mxch-type-card.mxch-type-addon:has(.mxch-type-card-note) {
+    opacity: 1;
+}
+
+.mxch-type-info p.mxch-type-card-note {
+    margin: 8px 0 0;
+    font-size: 12px;
+    line-height: 1.5;
+    color: var(--mxch-text-secondary, #64748b);
+}
+
+.mxch-type-card-note a {
+    color: var(--mxch-primary);
+    font-weight: 600;
+    text-decoration: none;
+}
+
+.mxch-type-card-note a:hover,
+.mxch-type-card-note a:focus-visible {
+    text-decoration: underline;
+}
+
 .mxch-type-icon {
     width: 44px;
     height: 44px;

@@ -3354,6 +3354,14 @@ if ($testing_data !== null && !empty($this->current_valid_urls)) {
                 }
 
                 if ($is_streaming) {
+                    // Debug data for the Testing tab, as its own event first, the
+                    // way every other streamed reply sends it (administrators only).
+                    if ($testing_data !== null) {
+                        if ($this->last_url_validation !== null) {
+                            $testing_data['url_validation'] = $this->last_url_validation;
+                        }
+                        echo "data: " . wp_json_encode(array('testing_data' => $testing_data)) . "\n\n";
+                    }
                     // The frontend SSE reader routes any event carrying text/html
                     // to handleNonStreamResponse(), which renders text + html in a
                     // single bot message — so emit one complete event (mirrors the
@@ -8852,7 +8860,7 @@ private function find_relevant_content_wordpress($user_embedding, $bot_id = 'def
         if (!empty($item['source_url']) && $item['source_url'] !== '#') {
             $source_display = $item['source_url'];
         } else {
-            $content_preview = strip_tags($article_content_for_parse);
+            $content_preview = MxChat_Utils::strip_tags_keep_less_than($article_content_for_parse);
             $content_preview = preg_replace('/\s+/', ' ', $content_preview);
             $source_display = substr(trim($content_preview), 0, 50) . '...';
         }
@@ -8863,7 +8871,7 @@ private function find_relevant_content_wordpress($user_embedding, $bot_id = 'def
             'similarity_percentage' => round($item['similarity'] * 100, 2),
             'above_threshold' => $item['similarity'] >= $similarity_threshold,
             'source_display' => $source_display,
-            'content_preview' => substr(strip_tags($parsed_for_display['text'] ?? ''), 0, 100) . '...',
+            'content_preview' => substr(MxChat_Utils::strip_tags_keep_less_than($parsed_for_display['text'] ?? ''), 0, 100) . '...',
             'used_for_context' => false,
             'role_restriction' => $item['role_restriction'],
             'has_access' => $item['has_access'],
@@ -8955,7 +8963,7 @@ private function find_relevant_content_wordpress($user_embedding, $bot_id = 'def
             if (!empty($aug_source_url) && $aug_source_url !== '#') {
                 $aug_source_display = $aug_source_url;
             } else {
-                $aug_preview = preg_replace('/\s+/', ' ', strip_tags($aug_content));
+                $aug_preview = preg_replace('/\s+/', ' ', MxChat_Utils::strip_tags_keep_less_than($aug_content));
                 $aug_source_display = substr(trim($aug_preview), 0, 50) . '...';
             }
             $all_similarities[] = [
@@ -8964,7 +8972,7 @@ private function find_relevant_content_wordpress($user_embedding, $bot_id = 'def
                 'similarity_percentage' => round($aug_similarity * 100, 2),
                 'above_threshold' => $aug_similarity >= $similarity_threshold,
                 'source_display' => $aug_source_display,
-                'content_preview' => substr(strip_tags($aug_parsed['text'] ?? ''), 0, 100) . '...',
+                'content_preview' => substr(MxChat_Utils::strip_tags_keep_less_than($aug_parsed['text'] ?? ''), 0, 100) . '...',
                 'used_for_context' => false,
                 'role_restriction' => $aug_hit['role_restriction'] ?? 'public',
                 'has_access' => $aug_hit['has_access'] ?? true,
@@ -9761,7 +9769,7 @@ private function find_relevant_content_pinecone($user_embedding, $bot_id = 'defa
         if (!empty($match['metadata']['source_url'])) {
             $source_display = $match['metadata']['source_url'];
         } else {
-            $content_preview = strip_tags($match['metadata']['text'] ?? '');
+            $content_preview = MxChat_Utils::strip_tags_keep_less_than($match['metadata']['text'] ?? '');
             $content_preview = preg_replace('/\s+/', ' ', $content_preview);
             $source_display = substr(trim($content_preview), 0, 50) . '...';
         }
@@ -9784,7 +9792,7 @@ private function find_relevant_content_pinecone($user_embedding, $bot_id = 'defa
             'similarity_percentage' => round($match['score'] * 100, 2),
             'above_threshold' => $match['score'] >= $similarity_threshold,
             'source_display' => $source_display,
-            'content_preview' => substr(strip_tags($match['metadata']['text'] ?? ''), 0, 100) . '...',
+            'content_preview' => substr(MxChat_Utils::strip_tags_keep_less_than($match['metadata']['text'] ?? ''), 0, 100) . '...',
             'used_for_context' => in_array($match_id_for_display, $matches_used_for_context),
             'role_restriction' => $role_restriction,
             'has_access' => $has_access,
@@ -10323,7 +10331,7 @@ private function find_relevant_content_pinecone_documents($user_embedding, $bot_
         if (!empty($metadata['source_url'])) {
             $source_display = $metadata['source_url'];
         } else {
-            $content_preview = preg_replace('/\s+/', ' ', strip_tags($metadata['text'] ?? ''));
+            $content_preview = preg_replace('/\s+/', ' ', MxChat_Utils::strip_tags_keep_less_than($metadata['text'] ?? ''));
             $source_display  = substr(trim($content_preview), 0, 50) . '...';
         }
         $is_chunk = !empty($metadata['is_chunked']) || MxChat_Chunker::is_chunk_vector_id($match_id);
@@ -10333,7 +10341,7 @@ private function find_relevant_content_pinecone_documents($user_embedding, $bot_
             'similarity_percentage' => round(((float) $hit['score']) * 100, 2),
             'above_threshold'       => ((float) $hit['score']) >= $similarity_threshold,
             'source_display'        => $source_display,
-            'content_preview'       => substr(strip_tags($metadata['text'] ?? ''), 0, 100) . '...',
+            'content_preview'       => substr(MxChat_Utils::strip_tags_keep_less_than($metadata['text'] ?? ''), 0, 100) . '...',
             'used_for_context'      => in_array($match_id, $matches_used_for_context, true),
             'role_restriction'      => $access['role'],
             'has_access'            => $access['has_access'],
@@ -10408,42 +10416,17 @@ private function find_relevant_content_pinecone_documents($user_embedding, $bot_
 }
 
 private function get_single_vector_role($vector_id, $metadata = array()) {
-    global $wpdb;
-    
     if (empty($vector_id)) {
         return 'public';
     }
     
-    // Check cache first
-    $cache_key = 'mxchat_vector_role_' . $vector_id;
-    $cached_role = wp_cache_get($cache_key, 'mxchat_vector_roles');
-    
-    if ($cached_role !== false) {
-        return $cached_role;
-    }
-    
-    $role_restriction = 'public';
-    
-    // First try Pinecone metadata
+    // A role stored with the vector itself wins.
     if (!empty($metadata['role_restriction'])) {
-        $role_restriction = $metadata['role_restriction'];
-    } else {
-        // Check WordPress table for user-modified roles
-        $roles_table = $wpdb->prefix . 'mxchat_pinecone_roles';
-        $stored_role = $wpdb->get_var($wpdb->prepare(
-            "SELECT role_restriction FROM {$roles_table} WHERE vector_id = %s",
-            $vector_id
-        ));
-        
-        if ($stored_role) {
-            $role_restriction = $stored_role;
-        }
+        return $metadata['role_restriction'];
     }
-    
-    // Cache individual role for 1 hour
-    wp_cache_set($cache_key, $role_restriction, 'mxchat_vector_roles', 3600);
 
-    return $role_restriction;
+    $roles = MxChat_Utils::pinecone_entry_roles(array($vector_id));
+    return $roles[$vector_id] ?? 'public';
 }
 
 /**
@@ -10794,7 +10777,7 @@ private function find_relevant_content_openai_vectorstore($user_query, $bot_id =
                         'similarity_percentage' => round($score * 100, 2),
                         'above_threshold' => true,
                         'source_display' => $filename,
-                        'content_preview' => substr(strip_tags($text_content), 0, 100) . '...',
+                        'content_preview' => substr(MxChat_Utils::strip_tags_keep_less_than($text_content), 0, 100) . '...',
                         'used_for_context' => true,
                         'role_restriction' => 'public',
                         'has_access' => true,
@@ -10844,7 +10827,7 @@ private function find_relevant_content_openai_vectorstore($user_query, $bot_id =
                                             'similarity_percentage' => round($score * 100, 2),
                                             'above_threshold' => true,
                                             'source_display' => $filename,
-                                            'content_preview' => substr(strip_tags($text_content), 0, 100) . '...',
+                                            'content_preview' => substr(MxChat_Utils::strip_tags_keep_less_than($text_content), 0, 100) . '...',
                                             'used_for_context' => true,
                                             'role_restriction' => 'public',
                                             'has_access' => true,
@@ -18112,7 +18095,7 @@ private function get_client_ip() {
  */
 public function mxchat_get_system_info() {
     // Verify nonce for security
-    if (!wp_verify_nonce($_POST['nonce'], 'mxchat_test_nonce')) {
+    if (!wp_verify_nonce(isset($_POST['nonce']) ? sanitize_text_field(wp_unslash($_POST['nonce'])) : '', 'mxchat_test_nonce')) {
         wp_send_json_error(['message' => 'Invalid nonce']);
         return;
     }
@@ -18168,7 +18151,7 @@ public function mxchat_get_system_info() {
  */
 public function mxchat_get_similarity_threshold() {
     // Verify nonce for security
-    if (!wp_verify_nonce($_POST['nonce'], 'mxchat_test_nonce')) {
+    if (!wp_verify_nonce(isset($_POST['nonce']) ? sanitize_text_field(wp_unslash($_POST['nonce'])) : '', 'mxchat_test_nonce')) {
         wp_send_json_error(['message' => 'Invalid nonce']);
         return;
     }
@@ -18195,7 +18178,7 @@ public function mxchat_get_similarity_threshold() {
  */
 public function mxchat_get_kb_status() {
     // Verify nonce for security
-    if (!wp_verify_nonce($_POST['nonce'], 'mxchat_test_nonce')) {
+    if (!wp_verify_nonce(isset($_POST['nonce']) ? sanitize_text_field(wp_unslash($_POST['nonce'])) : '', 'mxchat_test_nonce')) {
         wp_send_json_error(['message' => 'Invalid nonce']);
         return;
     }
@@ -18253,7 +18236,7 @@ public function mxchat_get_kb_status() {
  */
 public function mxchat_start_fresh_session() {
     // Verify nonce for security
-    if (!wp_verify_nonce($_POST['nonce'], 'mxchat_test_nonce')) {
+    if (!wp_verify_nonce(isset($_POST['nonce']) ? sanitize_text_field(wp_unslash($_POST['nonce'])) : '', 'mxchat_test_nonce')) {
         wp_send_json_error(['message' => 'Invalid nonce']);
         return;
     }

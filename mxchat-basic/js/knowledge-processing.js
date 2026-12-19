@@ -759,8 +759,8 @@ function checkForActiveQueues() {
         $card.find('.mxchat-status-badge').remove();
         if (status.failed > 0) {
             $card.find('.mxchat-status-header h4').after(
-                '<span class="mxchat-status-badge mxchat-status-warning" style="margin-left: 10px; padding: 4px 12px; border-radius: 4px; font-size: 12px; font-weight: normal;">⚠️ Completed with ' + 
-                status.failed + ' failures - Refresh to view entries</span>'
+                '<span class="mxchat-status-badge mxchat-status-warning" style="margin-left: 10px; padding: 4px 12px; border-radius: 4px; font-size: 12px; font-weight: normal;">Completed with ' + 
+                status.failed + (Number(status.failed) === 1 ? ' failure' : ' failures') + ' - Refresh to view entries</span>'
             );
         } else {
             $card.find('.mxchat-status-header h4').after(
@@ -776,7 +776,7 @@ function checkForActiveQueues() {
         
         // Update details with final stats
         let detailsHtml = '<div style="background: #f0f7ff; padding: 15px; border-radius: 4px; margin-bottom: 15px;">';
-        detailsHtml += '<h4 style="margin: 0 0 10px 0;">📊 Final Results</h4>';
+        detailsHtml += '<h4 style="margin: 0 0 10px 0;">Final Results</h4>';
         detailsHtml += '<p style="margin: 5px 0;"><strong>Total Pages:</strong> ' + status.total + '</p>';
         detailsHtml += '<p style="margin: 5px 0; color: #2ea44f;"><strong>✓ Successfully Processed:</strong> ' + status.completed + '</p>';
         
@@ -790,7 +790,7 @@ function checkForActiveQueues() {
         // Add error details if there are failures (NO RETRY BUTTON)
         if (status.failed > 0 && status.failed_items && status.failed_items.length > 0) {
             detailsHtml += '<div class="mxchat-error-summary" style="background: #fff3cd; border-left: 4px solid #ffc107; padding: 15px; margin-top: 15px;">';
-            detailsHtml += '<h4 style="margin: 0 0 10px 0; color: #856404;">⚠️ Failed Pages</h4>';
+            detailsHtml += '<h4 style="margin: 0 0 10px 0; color: #856404;">Failed Pages</h4>';
             
             detailsHtml += '<div style="margin-top: 10px; max-height: 400px; overflow-y: auto;">';
             detailsHtml += '<table style="width: 100%; border-collapse: collapse;">';
@@ -837,8 +837,8 @@ function checkForActiveQueues() {
         $card.find('.mxchat-status-badge').remove();
         if (status.failed > 0) {
             $card.find('.mxchat-status-header h4').after(
-                '<span class="mxchat-status-badge mxchat-status-warning" style="margin-left: 10px; padding: 4px 12px; border-radius: 4px; font-size: 12px; font-weight: normal;">⚠️ Completed with ' + 
-                status.failed + ' failures - Refresh to view entries</span>'
+                '<span class="mxchat-status-badge mxchat-status-warning" style="margin-left: 10px; padding: 4px 12px; border-radius: 4px; font-size: 12px; font-weight: normal;">Completed with ' + 
+                status.failed + (Number(status.failed) === 1 ? ' failure' : ' failures') + ' - Refresh to view entries</span>'
             );
         } else {
             $card.find('.mxchat-status-header h4').after(
@@ -854,7 +854,7 @@ function checkForActiveQueues() {
         
         // Update details with final stats
         let detailsHtml = '<div style="background: #f0f7ff; padding: 15px; border-radius: 4px; margin-bottom: 15px;">';
-        detailsHtml += '<h4 style="margin: 0 0 10px 0;">📊 Final Results</h4>';
+        detailsHtml += '<h4 style="margin: 0 0 10px 0;">Final Results</h4>';
         detailsHtml += '<p style="margin: 5px 0;"><strong>Total URLs:</strong> ' + status.total + '</p>';
         detailsHtml += '<p style="margin: 5px 0; color: #2ea44f;"><strong>✓ Successfully Processed:</strong> ' + status.completed + '</p>';
         
@@ -868,7 +868,7 @@ function checkForActiveQueues() {
         // Add error details if there are failures (NO RETRY BUTTON)
         if (status.failed > 0 && status.failed_items && status.failed_items.length > 0) {
             detailsHtml += '<div class="mxchat-error-summary" style="background: #fff3cd; border-left: 4px solid #ffc107; padding: 15px; margin-top: 15px;">';
-            detailsHtml += '<h4 style="margin: 0 0 10px 0; color: #856404;">⚠️ Failed URLs</h4>';
+            detailsHtml += '<h4 style="margin: 0 0 10px 0; color: #856404;">Failed URLs</h4>';
             
             detailsHtml += '<div style="margin-top: 10px; max-height: 400px; overflow-y: auto;">';
             detailsHtml += '<table style="width: 100%; border-collapse: collapse;">';
@@ -951,7 +951,7 @@ function checkForActiveQueues() {
             html += '<div class="mxchat-status-header">';
             html += '<h4>' + cardTitle + '</h4>';
             html += '<div class="mxchat-status-warning" style="background: #fff3cd; color: #856404; padding: 8px 12px; border-radius: 4px; font-size: 13px; margin: 10px 0;">';
-            html += (queueType === 'document' ? '' : '⚠️ ') + '<strong>Keep this tab open</strong> - Processing runs in your browser';
+            html += '<strong>Keep this tab open</strong> - Processing runs in your browser';
             html += '</div>';
             html += '<form method="post" class="mxchat-stop-form" action="' + 
                    mxchatAdmin.admin_url + 'admin-post.php?action=mxchat_stop_processing">';

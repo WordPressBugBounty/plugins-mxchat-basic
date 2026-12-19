@@ -159,7 +159,7 @@ function mxchat_render_pro_page($admin_instance, $addons_config) {
 
             <?php if (!$is_activated): ?>
             <div class="mxch-sidebar-footer">
-                <a href="https://mxchat.ai/" target="_blank" class="mxch-sidebar-upgrade-v2">
+                <a href="<?php echo esc_url(MxChat_Utils::pro_url('pro-page-sidebar')); ?>" target="_blank" rel="noopener" class="mxch-sidebar-upgrade-v2">
                     <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
                     <?php esc_html_e('Pro Upgrade', 'mxchat'); ?>
                 </a>
@@ -170,13 +170,7 @@ function mxchat_render_pro_page($admin_instance, $addons_config) {
         <!-- Main Content Area -->
         <main class="mxch-content mxch-pro-content">
             <?php if (!$is_activated): ?>
-            <div class="mxch-pro-banner">
-                <div class="mxch-pro-banner-content">
-                    <h3 class="mxch-pro-banner-title"><?php esc_html_e('Stop paying $50–200/month for AI chatbot tools.', 'mxchat'); ?></h3>
-                    <p class="mxch-pro-banner-text"><?php esc_html_e('One payment unlocks every MxChat Pro add-on for life — MCP server access for Claude / ChatGPT / Claude Code, WooCommerce sales, Google Search Console insights, AI-generated chatbot themes, lead-capture forms, unlimited bots, image analysis, and more. No renewals. No surprise bills.', 'mxchat'); ?></p>
-                </div>
-                <a href="https://mxchat.ai/" target="_blank" class="mxch-pro-banner-btn"><span><?php esc_html_e('Get Lifetime Access →', 'mxchat'); ?></span></a>
-            </div>
+            <?php echo MxChat_Utils::pro_banner('pro-page-banner'); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped in the helper ?>
             <?php endif; ?>
 
             <!-- Overview Section -->
@@ -298,7 +292,7 @@ function mxchat_render_pro_page($admin_instance, $addons_config) {
                                 <?php endif; ?>
                                 <p class="mxch-field-hint">
                                     <?php esc_html_e("Don't have a license?", 'mxchat'); ?>
-                                    <a href="https://mxchat.ai/" target="_blank"><?php esc_html_e('Get MxChat Pro', 'mxchat'); ?></a>
+                                    <a href="<?php echo esc_url(MxChat_Utils::pro_url('pro-page-license')); ?>" target="_blank" rel="noopener"><?php esc_html_e('Get MxChat Pro', 'mxchat'); ?></a>
                                 </p>
                             </form>
                         <?php endif; ?>
@@ -398,8 +392,8 @@ function mxchat_render_pro_page($admin_instance, $addons_config) {
                                 </a>
                             <?php else: ?>
                                 <!-- No Pro license - Purchase -->
-                                <a href="https://mxchat.ai/" target="_blank" class="mxch-btn mxch-btn-primary mxch-btn-lg">
-                                    <?php esc_html_e('Purchase MxChat', 'mxchat'); ?>
+                                <a href="<?php echo esc_url(MxChat_Utils::pro_url('pro-page-addon')); ?>" target="_blank" rel="noopener" class="mxch-btn mxch-btn-primary mxch-btn-lg">
+                                    <?php esc_html_e('Get MxChat Pro', 'mxchat'); ?>
                                 </a>
                             <?php endif; ?>
                             <a href="<?php echo esc_url($addon['url']); ?>" target="_blank" class="mxch-btn mxch-btn-outline mxch-btn-lg">

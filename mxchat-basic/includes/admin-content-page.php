@@ -690,9 +690,9 @@ function mxchat_render_content_page($admin_instance) {
                             <p class="mxch-field-description"><?php esc_html_e('Automatically find and link to existing blog posts on your site within generated content.', 'mxchat'); ?></p>
                             <?php if (!$pro_internal_linking): ?>
                                 <?php if ($is_activated): ?>
-                                    <a href="https://mxchat.ai/" target="_blank" class="mxch-cg-pro-upgrade-link"><?php esc_html_e('Install Add-on', 'mxchat'); ?></a>
+                                    <a href="<?php echo esc_url(MxChat_Utils::downloads_url()); ?>" target="_blank" rel="noopener" class="mxch-cg-pro-upgrade-link"><?php esc_html_e('Install Add-on', 'mxchat'); ?></a>
                                 <?php else: ?>
-                                    <a href="https://mxchat.ai/" target="_blank" class="mxch-cg-pro-upgrade-link"><?php esc_html_e('Upgrade to Pro', 'mxchat'); ?></a>
+                                    <a href="<?php echo esc_url(MxChat_Utils::pro_url('content')); ?>" target="_blank" rel="noopener" class="mxch-cg-pro-upgrade-link"><?php esc_html_e('Upgrade to Pro', 'mxchat'); ?></a>
                                 <?php endif; ?>
                             <?php endif; ?>
                         </div>
@@ -713,9 +713,9 @@ function mxchat_render_content_page($admin_instance) {
                             <p class="mxch-field-description"><?php esc_html_e('Enable precise editing with tool calling — the AI makes targeted changes instead of rewriting the entire page, improving accuracy and token efficiency. Supports Claude, OpenAI, Gemini, and xAI models.', 'mxchat'); ?></p>
                             <?php if (!$pro_tool_use): ?>
                                 <?php if ($is_activated): ?>
-                                    <a href="https://mxchat.ai/" target="_blank" class="mxch-cg-pro-upgrade-link"><?php esc_html_e('Install Add-on', 'mxchat'); ?></a>
+                                    <a href="<?php echo esc_url(MxChat_Utils::downloads_url()); ?>" target="_blank" rel="noopener" class="mxch-cg-pro-upgrade-link"><?php esc_html_e('Install Add-on', 'mxchat'); ?></a>
                                 <?php else: ?>
-                                    <a href="https://mxchat.ai/" target="_blank" class="mxch-cg-pro-upgrade-link"><?php esc_html_e('Upgrade to Pro', 'mxchat'); ?></a>
+                                    <a href="<?php echo esc_url(MxChat_Utils::pro_url('content')); ?>" target="_blank" rel="noopener" class="mxch-cg-pro-upgrade-link"><?php esc_html_e('Upgrade to Pro', 'mxchat'); ?></a>
                                 <?php endif; ?>
                             <?php endif; ?>
                         </div>
@@ -765,9 +765,9 @@ function mxchat_render_content_page($admin_instance) {
                                 <?php esc_html_e('Connect Google Search Console', 'mxchat'); ?>
                             </button>
                             <?php if ($is_activated): ?>
-                                <a href="https://mxchat.ai/" target="_blank" class="mxch-cg-pro-upgrade-link"><?php esc_html_e('Install Add-on', 'mxchat'); ?></a>
+                                <a href="<?php echo esc_url(MxChat_Utils::downloads_url()); ?>" target="_blank" rel="noopener" class="mxch-cg-pro-upgrade-link"><?php esc_html_e('Install Add-on', 'mxchat'); ?></a>
                             <?php else: ?>
-                                <a href="https://mxchat.ai/" target="_blank" class="mxch-cg-pro-upgrade-link"><?php esc_html_e('Upgrade to Pro', 'mxchat'); ?></a>
+                                <a href="<?php echo esc_url(MxChat_Utils::pro_url('content')); ?>" target="_blank" rel="noopener" class="mxch-cg-pro-upgrade-link"><?php esc_html_e('Upgrade to Pro', 'mxchat'); ?></a>
                             <?php endif; ?>
                         </div>
                         <?php endif; ?>

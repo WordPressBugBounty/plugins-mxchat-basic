@@ -429,10 +429,9 @@ class MxChat_Vectorstore_Manager {
 
         $roles_table = $wpdb->prefix . 'mxchat_pinecone_roles';
         if ($wpdb->get_var($wpdb->prepare('SHOW TABLES LIKE %s', $roles_table)) === $roles_table) {
-            $restriction = $wpdb->get_var($wpdb->prepare(
-                "SELECT role_restriction FROM {$roles_table} WHERE vector_id = %s LIMIT 1",
-                self::entry_key($source_url)
-            ));
+            $key = self::entry_key($source_url);
+            $roles = MxChat_Utils::pinecone_entry_roles(array($key));
+            $restriction = $roles[$key] ?? null;
             if ($restriction !== null && $restriction !== '' && $restriction !== 'public') {
                 return true;
             }

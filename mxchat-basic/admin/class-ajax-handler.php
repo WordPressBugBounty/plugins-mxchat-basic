@@ -274,6 +274,21 @@ public function mxchat_test_provider_key_callback() {
         wp_send_json_error(array('message' => esc_html__('No API key entered or saved for this provider.', 'mxchat')));
     }
 
+    $result = self::check_provider_key($provider, $key);
+    if ($result['ok']) {
+        wp_send_json_success(array('message' => $result['message']));
+    }
+    wp_send_json_error(array('message' => $result['message']));
+}
+
+/**
+ * Checks an API key with the provider's lightest authenticated metadata call
+ * (no generation, no cost). Shared by the Settings test button and the setup
+ * wizard's Save key. Returns array('ok' => bool, 'message' => string); the key
+ * is never logged or echoed.
+ */
+public static function check_provider_key($provider, $key) {
+    $key = trim((string) $key);
     // Lightest authenticated metadata call per provider — model-agnostic, no generation.
     $headers = array();
     switch ($provider) {
@@ -303,7 +318,7 @@ public function mxchat_test_provider_key_callback() {
             $headers = array('x-api-key' => $key, 'anthropic-version' => '2023-06-01');
             break;
         default:
-            wp_send_json_error(array('message' => esc_html__('Unknown provider.', 'mxchat')));
+            return array('ok' => false, 'message' => esc_html__('Unknown provider.', 'mxchat'));
     }
 
     $response = wp_remote_get($url, array(
@@ -312,12 +327,12 @@ public function mxchat_test_provider_key_callback() {
     ));
 
     if (is_wp_error($response)) {
-        wp_send_json_error(array('message' => sprintf(esc_html__('Network error: %s', 'mxchat'), esc_html($response->get_error_message()))));
+        return array('ok' => false, 'message' => sprintf(esc_html__('Network error: %s', 'mxchat'), esc_html($response->get_error_message())));
     }
 
     $code = (int) wp_remote_retrieve_response_code($response);
     if ($code >= 200 && $code < 300) {
-        wp_send_json_success(array('message' => esc_html__('Key is valid.', 'mxchat')));
+        return array('ok' => true, 'message' => esc_html__('Key is valid.', 'mxchat'));
     }
 
     // Surface the provider's own error text when present (trimmed; key never echoed).
@@ -341,13 +356,13 @@ public function mxchat_test_provider_key_callback() {
         $msg = ($detail !== '')
             ? sprintf(esc_html__('Key rejected (HTTP %1$d): %2$s', 'mxchat'), $code, esc_html($detail))
             : sprintf(esc_html__('Key rejected (HTTP %d). Check the API key.', 'mxchat'), $code);
-        wp_send_json_error(array('message' => $msg));
+        return array('ok' => false, 'message' => $msg);
     }
 
     $msg = ($detail !== '')
         ? sprintf(esc_html__('Provider returned HTTP %1$d: %2$s', 'mxchat'), $code, esc_html($detail))
         : sprintf(esc_html__('Provider returned HTTP %d.', 'mxchat'), $code);
-    wp_send_json_error(array('message' => $msg));
+    return array('ok' => false, 'message' => $msg);
 }
 
     // ========================================

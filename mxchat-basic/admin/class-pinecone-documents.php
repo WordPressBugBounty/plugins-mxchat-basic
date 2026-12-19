@@ -1093,7 +1093,7 @@ class MxChat_Pinecone_Documents {
 
     /** Tags out, entities back to characters ("Marks &amp; Spencer" must not search for "amp"). */
     private static function plain_question($text) {
-        return html_entity_decode(strip_tags((string) $text), ENT_QUOTES | ENT_HTML5, 'UTF-8');
+        return html_entity_decode(MxChat_Utils::strip_tags_keep_less_than((string) $text), ENT_QUOTES | ENT_HTML5, 'UTF-8');
     }
 
     /**

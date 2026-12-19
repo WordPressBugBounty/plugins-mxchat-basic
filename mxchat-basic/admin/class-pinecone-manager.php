@@ -870,33 +870,14 @@ private function mxchat_batch_fetch_role_restrictions(&$records, $bot_id = 'defa
         return;
     }
 
-    // Check if bot_id column exists
-    $columns = $wpdb->get_col("SHOW COLUMNS FROM {$roles_table}");
-    $has_bot_id = in_array('bot_id', $columns);
-
-    // Build single query with IN clause
-    $placeholders = implode(',', array_fill(0, count($vector_ids), '%s'));
-
-    if ($has_bot_id) {
-        $query = $wpdb->prepare(
-            "SELECT vector_id, role_restriction FROM {$roles_table} WHERE vector_id IN ({$placeholders}) AND bot_id = %s",
-            array_merge($vector_ids, array($bot_id))
-        );
-    } else {
-        $query = $wpdb->prepare(
-            "SELECT vector_id, role_restriction FROM {$roles_table} WHERE vector_id IN ({$placeholders})",
-            $vector_ids
-        );
-    }
-
-    $results = $wpdb->get_results($query, OBJECT_K);
-
-    // Apply role restrictions to records
+    // The same lookup the chat uses, so the screen shows what visitors get.
+    $roles = MxChat_Utils::pinecone_entry_roles($vector_ids);
     foreach ($records as &$record) {
-        if (isset($results[$record->id])) {
-            $record->role_restriction = $results[$record->id]->role_restriction;
+        if (isset($roles[$record->id]) && $roles[$record->id] !== 'public') {
+            $record->role_restriction = $roles[$record->id];
         }
     }
+    unset($record);
 }
 
 /**

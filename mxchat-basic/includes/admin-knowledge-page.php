@@ -109,7 +109,7 @@ function mxchat_render_knowledge_page($admin_instance, $knowledge_manager, $page
                 </div>
                 <?php if (!$is_activated): ?>
                 <div class="mxch-mobile-menu-footer">
-                    <a href="https://mxchat.ai/" target="_blank" class="mxch-mobile-upgrade-btn">
+                    <a href="<?php echo esc_url(MxChat_Utils::pro_url('knowledge-mobile-menu')); ?>" target="_blank" rel="noopener" class="mxch-mobile-upgrade-btn">
                         <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6"/><path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18"/><path d="M4 22h16"/><path d="M10 14.66V17c0 .55-.47.98-.97 1.21C7.85 18.75 7 20.24 7 22"/><path d="M14 14.66V17c0 .55.47.98.97 1.21C16.15 18.75 17 20.24 17 22"/><path d="M18 2H6v7a6 6 0 0 0 12 0V2Z"/></svg>
                         <?php esc_html_e('Upgrade to Pro', 'mxchat'); ?>
                     </a>
@@ -237,7 +237,7 @@ function mxchat_render_knowledge_page($admin_instance, $knowledge_manager, $page
 
             <?php if (!$is_activated): ?>
             <div class="mxch-sidebar-footer">
-                <a href="https://mxchat.ai/" target="_blank" class="mxch-sidebar-upgrade-v2">
+                <a href="<?php echo esc_url(MxChat_Utils::pro_url('knowledge-sidebar')); ?>" target="_blank" rel="noopener" class="mxch-sidebar-upgrade-v2">
                     <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
                     <?php esc_html_e('Pro Upgrade', 'mxchat'); ?>
                 </a>

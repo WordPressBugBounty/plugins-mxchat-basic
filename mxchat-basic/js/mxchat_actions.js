@@ -1280,19 +1280,31 @@ jQuery(document).ready(function($) {
         });
     }
 
+    // A locked card explains itself in place, with a link to the next step.
+    function showLockedNote($card, text, linkText, url) {
+        $('.mxch-type-card-note').remove();
+        var $note = $('<p class="mxch-type-card-note" role="status"></p>').text(text + ' ');
+        $('<a target="_blank" rel="noopener"></a>').attr('href', url).text(linkText).on('click', function (e) { e.stopPropagation(); }).appendTo($note);
+        $card.find('.mxch-type-info').append($note);
+    }
+
     // Type card click
     $('.mxch-type-card').on('click', function() {
         const $card = $(this);
 
         // Check if pro required
         if ($card.hasClass('mxch-type-pro') && !mxchActionsData.isActivated) {
-            alert(mxchActionsData.i18n.proRequired);
+            showLockedNote($card, mxchActionsData.i18n.proRequired, mxchActionsData.i18n.getPro, mxchActionsData.i18n.proUrl);
             return;
         }
 
         // Check if addon required
         if ($card.hasClass('mxch-type-addon') && $card.data('installed') !== true) {
-            alert(mxchActionsData.i18n.addonRequired);
+            if (mxchActionsData.isActivated) {
+                showLockedNote($card, mxchActionsData.i18n.addonRequired, mxchActionsData.i18n.getAddon, mxchActionsData.i18n.downloadsUrl);
+            } else {
+                showLockedNote($card, mxchActionsData.i18n.proRequired, mxchActionsData.i18n.getPro, mxchActionsData.i18n.proUrl);
+            }
             return;
         }
 
